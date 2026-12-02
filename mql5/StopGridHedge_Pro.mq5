@@ -1,0 +1,946 @@
+//+------------------------------------------------------------------+
+//|                                            StopGridHedge_Pro.mq5 |
+//|                    Symmetric Structural Stop-Grid Hedge EA (MT5) |
+//|           Audited & Verified across 14 Stages (10 Years M1 Data) |
+//+------------------------------------------------------------------+
+#property copyright   "Stop-Grid Hedge Research (Stages 1-14)"
+#property version     "1.00"
+#property description "Directionless Structural Donchian / ATR Stop-Grid Hedge EA"
+#property description "Supports Dual-Engine (Don24h + Don48h+Tilt2x), 120/120 Unbreakable, Cent & 6-Engine Presets"
+#property strict
+
+#include <Trade/Trade.mqh>
+
+//+------------------------------------------------------------------+
+//| Enumerations                                                     |
+//+------------------------------------------------------------------+
+enum ENUM_STRATEGY_PRESET
+{
+   PRESET_XAU_DUAL_CHAMP1   = 0, // [Champ #1] XAUUSD Dual (Don24h + Don48h+Tilt2x) [Recommended]
+   PRESET_XAU_SOLO_120      = 1, // [Champ #2] XAUUSD Solo Don48h+Tilt2x (120/120 Unbreakable)
+   PRESET_XAU_ULTRASAFE     = 2, // [UltraSafe] XAUUSD Don48h(1.1) (DD ~7%, Max 6 Orders)
+   PRESET_XAU_CENT_SMOOTH   = 3, // [Cent Smooth] XAUUSD Dual Don24(1.1)+Don48(1.1) (DD ~11.7%)
+   PRESET_XAU_CLASSIC_AW90  = 4, // [Classic] XAUUSD AW90 (0.90x ATR - 6-Engine Component)
+   PRESET_WTI_OIL           = 5, // [Oil] WTI / USOIL All-Weather (0.90x ATR, LM 2.5, Dyn 1.10)
+   PRESET_BRENT_OIL         = 6, // [Oil] BRENT / UKOIL All-Weather (0.90x ATR, SM 1.2, LM 2.5)
+   PRESET_USDJPY            = 7, // [FX] USDJPY All-Weather (0.60x ATR, SM 1.2, LM 2.0, 3x Lot)
+   PRESET_CUSTOM            = 8  // [Custom] Use Manual Engine 1 & Engine 2 Inputs Below
+};
+
+enum ENUM_ANCHOR_MODE
+{
+   ANCHOR_CLASSIC_ATR = 0, // Classic Centered D1 ATR Grid
+   ANCHOR_DONCHIAN_16 = 1, // Rolling 16-Hour Donchian High/Low
+   ANCHOR_DONCHIAN_24 = 2, // Rolling 24-Hour Donchian High/Low
+   ANCHOR_DONCHIAN_36 = 3, // Rolling 36-Hour Donchian High/Low
+   ANCHOR_DONCHIAN_48 = 4  // Rolling 48-Hour Donchian High/Low
+};
+
+enum ENUM_TILT_MODE
+{
+   TILT_OFF       = 0, // Symmetric (No Trend Tilt)
+   TILT_D1_EMA20  = 1, // TrendFirst Lot Multiplier via D1 EMA(20) [Auto-Flips in Bear]
+   TILT_D1_EMA50  = 2  // TrendFirst Lot Multiplier via D1 EMA(50) [Auto-Flips in Bear]
+};
+
+//+------------------------------------------------------------------+
+//| Input Parameters                                                 |
+//+------------------------------------------------------------------+
+input group "=== 1. Preset & Account Identity ==="
+input ENUM_STRATEGY_PRESET InpPreset         = PRESET_XAU_DUAL_CHAMP1; // Strategy Preset
+input long                 InpMagicBase      = 140001;                 // Base Magic Number (Eng2 = Base + 100)
+input string               InpTradeComment   = "SGH_Pro";              // Order Comment Prefix
+
+input group "=== 2. Risk & Pure Equity Compounding ==="
+input double               InpBaseLot        = 0.01;                   // Base Lot (per 1x Risk Unit)
+input double               InpCompUnitBal    = 0.0;                    // Compounding Unit Balance (0=Fixed Lot, 5000=Comp 2x on $10k, 10000=Comp 1x)
+input double               InpMaxBaseLot     = 0.25;                   // Max Base Lot Cap (Liquidity Guard)
+input double               InpMaxOrderLot    = 20.0;                   // Hard Max Single Order Lot
+input int                  InpMaxOrdersSide  = 15;                     // Max Orders Per Side Safety Cap
+input double               InpEstCommPerLot  = 7.0;                    // Est. Round-Trip Comm per 1.0 Lot (0 for Cent/Spread-Only)
+
+input group "=== 3. Entry Guards & Broker Safety ==="
+input int                  InpUtcOffsetHours = 0;                      // Broker Server Time minus UTC (e.g. +2 or +3; 0 if UTC)
+input int                  InpSessionStartH  = 1;                      // Allowed New-Round Start Hour (UTC, -1=Off)
+input int                  InpSessionEndH    = 20;                     // Allowed New-Round End Hour (UTC, -1=Off)
+input int                  InpFridayCutoffH  = -1;                     // Friday New-Round Cutoff Hour (UTC, -1=Off, 14=21:00 TH)
+input double               InpMaxSpreadPts   = 120.0;                  // Max Spread in Points to Open New Round (0=Off)
+input double               InpMaxH1D1Ratio   = 0.25;                   // Vol Spike Guard: Max H1_ATR / D1_ATR (0=Off)
+input double               InpMaxAtrPctEq    = 8.0;                    // Safety Guard: Block if 1 D1 ATR * BaseLot > X% Equity (0=Off)
+input int                  InpSlippagePts    = 30;                     // Max Order Deviation (Points)
+
+input group "=== 4. Custom Engine 1 Settings (Active when Preset = CUSTOM) ==="
+input bool                 InpE1_Enabled     = true;
+input ENUM_ANCHOR_MODE     InpE1_Anchor      = ANCHOR_DONCHIAN_24;
+input bool                 InpE1_StepFromCh  = true;
+input bool                 InpE1_FirstHalf   = true;
+input ENUM_TILT_MODE       InpE1_Tilt        = TILT_OFF;
+input double               InpE1_TiltMult    = 2.0;
+input double               InpE1_StepAtr     = 0.90;
+input double               InpE1_StepMult    = 1.00;
+input double               InpE1_LotMult     = 2.00;
+input double               InpE1_TargetAtr   = 0.60;
+input double               InpE1_ChMinAtr    = 0.50;
+input double               InpE1_ChMaxAtr    = 1.40;
+
+input group "=== 5. Custom Engine 2 Settings (Active when Preset = CUSTOM) ==="
+input bool                 InpE2_Enabled     = true;
+input ENUM_ANCHOR_MODE     InpE2_Anchor      = ANCHOR_DONCHIAN_48;
+input bool                 InpE2_StepFromCh  = true;
+input bool                 InpE2_FirstHalf   = true;
+input ENUM_TILT_MODE       InpE2_Tilt        = TILT_D1_EMA20;
+input double               InpE2_TiltMult    = 2.0;
+input double               InpE2_StepAtr     = 0.90;
+input double               InpE2_StepMult    = 1.00;
+input double               InpE2_LotMult     = 2.00;
+input double               InpE2_TargetAtr   = 0.60;
+input double               InpE2_ChMinAtr    = 0.50;
+input double               InpE2_ChMaxAtr    = 1.40;
+
+input group "=== 6. Display & Diagnostics ==="
+input bool                 InpShowDashboard  = true;                   // Show On-Chart HUD Panel
+input bool                 InpVerboseLogs    = true;                   // Print Round Open/Close Logs
+
+//+------------------------------------------------------------------+
+//| Structures                                                       |
+//+------------------------------------------------------------------+
+struct EngineConfig
+{
+   bool             enabled;
+   long             magic;
+   string           tag;
+   ENUM_ANCHOR_MODE anchor_mode;
+   bool             step_from_channel;
+   bool             first_half;
+   ENUM_TILT_MODE   tilt_mode;
+   double           tilt_lot_mult;
+   double           lot_scale;     // e.g. 3.0 for USDJPY preset
+   double           step_atr;
+   double           step_mult;
+   double           lot_mult;
+   double           target_atr;
+   double           ch_min_atr;
+   double           ch_max_atr;
+};
+
+struct EngineRuntime
+{
+   bool     active;
+   bool     closing;
+   double   ctr;
+   double   step;
+   double   tgt_money;
+   double   r_base_lot;
+   bool     tilt_applied;
+   int      trend_dir;       // +1 Bull, -1 Bear, 0 Neutral
+   int      b_lvl;
+   int      s_lvl;
+   double   b_off;
+   double   s_off;
+   double   nb_trig;
+   double   ns_trig;
+   datetime open_time;
+   int      rounds_closed_session;
+};
+
+//+------------------------------------------------------------------+
+//| Globals                                                          |
+//+------------------------------------------------------------------+
+CTrade        g_trade;
+EngineConfig  g_cfg[2];
+EngineRuntime g_st[2];
+
+int g_hAtrD1  = INVALID_HANDLE;
+int g_hAtrH1  = INVALID_HANDLE;
+int g_hEma20  = INVALID_HANDLE;
+int g_hEma50  = INVALID_HANDLE;
+
+double g_volMin  = 0.01;
+double g_volMax  = 100.0;
+double g_volStep = 0.01;
+double g_point   = 0.01;
+int    g_digits  = 2;
+double g_tickVal = 1.0;
+double g_tickSz  = 0.01;
+double g_minStepFloor = 1.0;
+
+bool   g_safetyBlocked = false;
+string g_safetyReason  = "";
+
+//+------------------------------------------------------------------+
+//| Utility Functions                                                |
+//+------------------------------------------------------------------+
+double NormalizeLot(double lot)
+{
+   if(g_volStep <= 0.0) return g_volMin;
+   double steps = MathFloor(lot / g_volStep + 0.5);
+   double out   = steps * g_volStep;
+   out = MathMax(g_volMin, MathMin(MathMin(g_volMax, InpMaxOrderLot), out));
+   int vdig = 2;
+   if(g_volStep >= 1.0) vdig = 0;
+   else if(g_volStep >= 0.1) vdig = 1;
+   else if(g_volStep >= 0.01) vdig = 2;
+   else vdig = 3;
+   return NormalizeDouble(out, vdig);
+}
+
+double NormalizePrice(double px)
+{
+   return NormalizeDouble(px, g_digits);
+}
+
+// Convert price move * lot into exact Account Currency (works for Standard, Cent, Oil, JPY!)
+double MoneyForMove(double price_move, double lot)
+{
+   double tv = SymbolInfoDouble(_Symbol, SYMBOL_TRADE_TICK_VALUE);
+   double ts = SymbolInfoDouble(_Symbol, SYMBOL_TRADE_TICK_SIZE);
+   if(tv <= 0.0 || ts <= 0.0) { tv = g_tickVal; ts = g_tickSz; }
+   if(ts <= 0.0) return 0.0;
+   return (price_move / ts) * tv * lot;
+}
+
+double GetIndValue(int handle, int shift)
+{
+   double buf[1];
+   if(CopyBuffer(handle, 0, shift, 1, buf) != 1) return 0.0;
+   return buf[0];
+}
+
+bool GetDonchianCompleted(int hours, double &hi_out, double &lo_out)
+{
+   if(hours <= 0) return false;
+   int hi_idx = iHighest(_Symbol, PERIOD_H1, MODE_HIGH, hours, 1); // shift=1 -> strictly causal!
+   int lo_idx = iLowest(_Symbol, PERIOD_H1, MODE_LOW, hours, 1);
+   if(hi_idx < 1 || lo_idx < 1) return false;
+   hi_out = iHigh(_Symbol, PERIOD_H1, hi_idx);
+   lo_out = iLow(_Symbol, PERIOD_H1, lo_idx);
+   return (hi_out > 0.0 && lo_out > 0.0 && hi_out >= lo_out);
+}
+
+int DonchianHours(ENUM_ANCHOR_MODE mode)
+{
+   switch(mode)
+   {
+      case ANCHOR_DONCHIAN_16: return 16;
+      case ANCHOR_DONCHIAN_24: return 24;
+      case ANCHOR_DONCHIAN_36: return 36;
+      case ANCHOR_DONCHIAN_48: return 48;
+      default: return 0;
+   }
+}
+
+void GetUtcDateTime(int &utc_hour, int &utc_dow)
+{
+   datetime utc_now = TimeCurrent() - (InpUtcOffsetHours * 3600);
+   MqlDateTime dt;
+   TimeToStruct(utc_now, dt);
+   utc_hour = dt.hour;
+   utc_dow  = dt.day_of_week; // 0=Sun, 1=Mon ... 5=Fri, 6=Sat
+}
+
+//+------------------------------------------------------------------+
+//| State Persistence via Persistent MT5 GlobalVariables             |
+//+------------------------------------------------------------------+
+string GvKey(int k, string field)
+{
+   return StringFormat("SGH_%s_%I64d_%s", _Symbol, g_cfg[k].magic, field);
+}
+
+void SaveEngineState(int k)
+{
+   GlobalVariableSet(GvKey(k, "act"),    g_st[k].active ? 1.0 : 0.0);
+   GlobalVariableSet(GvKey(k, "cls"),    g_st[k].closing ? 1.0 : 0.0);
+   GlobalVariableSet(GvKey(k, "ctr"),    g_st[k].ctr);
+   GlobalVariableSet(GvKey(k, "step"),   g_st[k].step);
+   GlobalVariableSet(GvKey(k, "tgt"),    g_st[k].tgt_money);
+   GlobalVariableSet(GvKey(k, "blot"),   g_st[k].r_base_lot);
+   GlobalVariableSet(GvKey(k, "tapp"),   g_st[k].tilt_applied ? 1.0 : 0.0);
+   GlobalVariableSet(GvKey(k, "tdir"),   (double)g_st[k].trend_dir);
+   GlobalVariableSet(GvKey(k, "blvl"),   (double)g_st[k].b_lvl);
+   GlobalVariableSet(GvKey(k, "slvl"),   (double)g_st[k].s_lvl);
+   GlobalVariableSet(GvKey(k, "boff"),   g_st[k].b_off);
+   GlobalVariableSet(GvKey(k, "soff"),   g_st[k].s_off);
+   GlobalVariableSet(GvKey(k, "nb"),     g_st[k].nb_trig);
+   GlobalVariableSet(GvKey(k, "ns"),     g_st[k].ns_trig);
+   GlobalVariableSet(GvKey(k, "ots"),    (double)g_st[k].open_time);
+}
+
+bool LoadEngineState(int k)
+{
+   if(!GlobalVariableCheck(GvKey(k, "act"))) return false;
+   g_st[k].active       = (GlobalVariableGet(GvKey(k, "act")) > 0.5);
+   g_st[k].closing      = (GlobalVariableGet(GvKey(k, "cls")) > 0.5);
+   g_st[k].ctr          = GlobalVariableGet(GvKey(k, "ctr"));
+   g_st[k].step         = GlobalVariableGet(GvKey(k, "step"));
+   g_st[k].tgt_money    = GlobalVariableGet(GvKey(k, "tgt"));
+   g_st[k].r_base_lot   = GlobalVariableGet(GvKey(k, "blot"));
+   g_st[k].tilt_applied = (GlobalVariableGet(GvKey(k, "tapp")) > 0.5);
+   g_st[k].trend_dir    = (int)MathRound(GlobalVariableGet(GvKey(k, "tdir")));
+   g_st[k].b_lvl        = (int)MathRound(GlobalVariableGet(GvKey(k, "blvl")));
+   g_st[k].s_lvl        = (int)MathRound(GlobalVariableGet(GvKey(k, "slvl")));
+   g_st[k].b_off        = GlobalVariableGet(GvKey(k, "boff"));
+   g_st[k].s_off        = GlobalVariableGet(GvKey(k, "soff"));
+   g_st[k].nb_trig      = GlobalVariableGet(GvKey(k, "nb"));
+   g_st[k].ns_trig      = GlobalVariableGet(GvKey(k, "ns"));
+   g_st[k].open_time    = (datetime)MathRound(GlobalVariableGet(GvKey(k, "ots")));
+   return true;
+}
+
+void ClearEngineState(int k)
+{
+   g_st[k].active       = false;
+   g_st[k].closing      = false;
+   g_st[k].ctr          = 0.0;
+   g_st[k].step         = 0.0;
+   g_st[k].tgt_money    = 0.0;
+   g_st[k].r_base_lot   = InpBaseLot * g_cfg[k].lot_scale;
+   g_st[k].tilt_applied = false;
+   g_st[k].trend_dir    = 0;
+   g_st[k].b_lvl        = 0;
+   g_st[k].s_lvl        = 0;
+   g_st[k].b_off        = 0.0;
+   g_st[k].s_off        = 0.0;
+   g_st[k].nb_trig      = 0.0;
+   g_st[k].ns_trig      = 0.0;
+   g_st[k].open_time    = 0;
+   SaveEngineState(k);
+}
+
+//+------------------------------------------------------------------+
+//| Preset Initialization                                            |
+//+------------------------------------------------------------------+
+void SetupPresets()
+{
+   // Defaults
+   for(int k = 0; k < 2; k++)
+   {
+      g_cfg[k].enabled           = false;
+      g_cfg[k].magic             = InpMagicBase + k * 100;
+      g_cfg[k].tag               = (k == 0 ? "E1" : "E2");
+      g_cfg[k].anchor_mode       = ANCHOR_CLASSIC_ATR;
+      g_cfg[k].step_from_channel = true;
+      g_cfg[k].first_half        = true;
+      g_cfg[k].tilt_mode         = TILT_OFF;
+      g_cfg[k].tilt_lot_mult     = 2.0;
+      g_cfg[k].lot_scale         = 1.0;
+      g_cfg[k].step_atr          = 0.90;
+      g_cfg[k].step_mult         = 1.00;
+      g_cfg[k].lot_mult          = 2.00;
+      g_cfg[k].target_atr        = 0.60;
+      g_cfg[k].ch_min_atr        = 0.50;
+      g_cfg[k].ch_max_atr        = 1.40;
+   }
+
+   switch(InpPreset)
+   {
+      case PRESET_XAU_DUAL_CHAMP1:
+         g_cfg[0].enabled = true;  g_cfg[0].tag = "Don24h";
+         g_cfg[0].anchor_mode = ANCHOR_DONCHIAN_24; g_cfg[0].step_from_channel = true;
+         g_cfg[0].step_mult = 1.00; g_cfg[0].lot_mult = 2.00; g_cfg[0].target_atr = 0.60;
+         g_cfg[0].tilt_mode = TILT_OFF;
+
+         g_cfg[1].enabled = true;  g_cfg[1].tag = "Don48h+T2";
+         g_cfg[1].anchor_mode = ANCHOR_DONCHIAN_48; g_cfg[1].step_from_channel = true;
+         g_cfg[1].step_mult = 1.00; g_cfg[1].lot_mult = 2.00; g_cfg[1].target_atr = 0.60;
+         g_cfg[1].tilt_mode = TILT_D1_EMA20; g_cfg[1].tilt_lot_mult = 2.0;
+         break;
+
+      case PRESET_XAU_SOLO_120:
+         g_cfg[0].enabled = true;  g_cfg[0].tag = "Don48h+T2";
+         g_cfg[0].anchor_mode = ANCHOR_DONCHIAN_48; g_cfg[0].step_from_channel = true;
+         g_cfg[0].step_mult = 1.00; g_cfg[0].lot_mult = 2.00; g_cfg[0].target_atr = 0.60;
+         g_cfg[0].tilt_mode = TILT_D1_EMA20; g_cfg[0].tilt_lot_mult = 2.0;
+         break;
+
+      case PRESET_XAU_ULTRASAFE:
+         g_cfg[0].enabled = true;  g_cfg[0].tag = "Don48h_1.1";
+         g_cfg[0].anchor_mode = ANCHOR_DONCHIAN_48; g_cfg[0].step_from_channel = true;
+         g_cfg[0].step_mult = 1.10; g_cfg[0].lot_mult = 2.00; g_cfg[0].target_atr = 0.60;
+         break;
+
+      case PRESET_XAU_CENT_SMOOTH:
+         g_cfg[0].enabled = true;  g_cfg[0].tag = "Don24h_1.1";
+         g_cfg[0].anchor_mode = ANCHOR_DONCHIAN_24; g_cfg[0].step_from_channel = true;
+         g_cfg[0].step_mult = 1.10; g_cfg[0].lot_mult = 2.00; g_cfg[0].target_atr = 0.60;
+
+         g_cfg[1].enabled = true;  g_cfg[1].tag = "Don48h_1.1";
+         g_cfg[1].anchor_mode = ANCHOR_DONCHIAN_48; g_cfg[1].step_from_channel = true;
+         g_cfg[1].step_mult = 1.10; g_cfg[1].lot_mult = 2.00; g_cfg[1].target_atr = 0.60;
+         break;
+
+      case PRESET_XAU_CLASSIC_AW90:
+         g_cfg[0].enabled = true;  g_cfg[0].tag = "AW90";
+         g_cfg[0].anchor_mode = ANCHOR_CLASSIC_ATR; g_cfg[0].step_from_channel = false;
+         g_cfg[0].first_half = true; g_cfg[0].step_atr = 0.90; g_cfg[0].step_mult = 1.00;
+         g_cfg[0].lot_mult = 2.00; g_cfg[0].target_atr = 0.60;
+         break;
+
+      case PRESET_WTI_OIL:
+         g_cfg[0].enabled = true;  g_cfg[0].tag = "WTI_AW";
+         g_cfg[0].anchor_mode = ANCHOR_CLASSIC_ATR; g_cfg[0].step_from_channel = false;
+         g_cfg[0].first_half = true; g_cfg[0].step_atr = 0.90; g_cfg[0].step_mult = 1.00;
+         g_cfg[0].lot_mult = 2.50; g_cfg[0].target_atr = 1.10;
+         break;
+
+      case PRESET_BRENT_OIL:
+         g_cfg[0].enabled = true;  g_cfg[0].tag = "BRENT_AW";
+         g_cfg[0].anchor_mode = ANCHOR_CLASSIC_ATR; g_cfg[0].step_from_channel = false;
+         g_cfg[0].first_half = false; g_cfg[0].step_atr = 0.90; g_cfg[0].step_mult = 1.20;
+         g_cfg[0].lot_mult = 2.50; g_cfg[0].target_atr = 0.60;
+         break;
+
+      case PRESET_USDJPY:
+         g_cfg[0].enabled = true;  g_cfg[0].tag = "USDJPY_AW";
+         g_cfg[0].anchor_mode = ANCHOR_CLASSIC_ATR; g_cfg[0].step_from_channel = false;
+         g_cfg[0].first_half = false; g_cfg[0].step_atr = 0.60; g_cfg[0].step_mult = 1.20;
+         g_cfg[0].lot_mult = 2.00; g_cfg[0].target_atr = 0.60; g_cfg[0].lot_scale = 3.0;
+         break;
+
+      case PRESET_CUSTOM:
+         g_cfg[0].enabled           = InpE1_Enabled;
+         g_cfg[0].anchor_mode       = InpE1_Anchor;
+         g_cfg[0].step_from_channel = InpE1_StepFromCh;
+         g_cfg[0].first_half        = InpE1_FirstHalf;
+         g_cfg[0].tilt_mode         = InpE1_Tilt;
+         g_cfg[0].tilt_lot_mult     = InpE1_TiltMult;
+         g_cfg[0].step_atr          = InpE1_StepAtr;
+         g_cfg[0].step_mult         = InpE1_StepMult;
+         g_cfg[0].lot_mult          = InpE1_LotMult;
+         g_cfg[0].target_atr        = InpE1_TargetAtr;
+         g_cfg[0].ch_min_atr        = InpE1_ChMinAtr;
+         g_cfg[0].ch_max_atr        = InpE1_ChMaxAtr;
+
+         g_cfg[1].enabled           = InpE2_Enabled;
+         g_cfg[1].anchor_mode       = InpE2_Anchor;
+         g_cfg[1].step_from_channel = InpE2_StepFromCh;
+         g_cfg[1].first_half        = InpE2_FirstHalf;
+         g_cfg[1].tilt_mode         = InpE2_Tilt;
+         g_cfg[1].tilt_lot_mult     = InpE2_TiltMult;
+         g_cfg[1].step_atr          = InpE2_StepAtr;
+         g_cfg[1].step_mult         = InpE2_StepMult;
+         g_cfg[1].lot_mult          = InpE2_LotMult;
+         g_cfg[1].target_atr        = InpE2_TargetAtr;
+         g_cfg[1].ch_min_atr        = InpE2_ChMinAtr;
+         g_cfg[1].ch_max_atr        = InpE2_ChMaxAtr;
+         break;
+   }
+}
+
+//+------------------------------------------------------------------+
+//| Position & Order Inspection Helpers                              |
+//+------------------------------------------------------------------+
+void ScanEngineOrders(long magic, int &buy_pos, int &sell_pos, double &buy_lots, double &sell_lots,
+                      double &net_pnl, ulong &buy_stop_tkt, ulong &sell_stop_tkt,
+                      double &buy_stop_vol, double &sell_stop_vol)
+{
+   buy_pos = 0; sell_pos = 0;
+   buy_lots = 0.0; sell_lots = 0.0;
+   net_pnl = 0.0;
+   buy_stop_tkt = 0; sell_stop_tkt = 0;
+   buy_stop_vol = 0.0; sell_stop_vol = 0.0;
+
+   for(int i = PositionsTotal() - 1; i >= 0; i--)
+   {
+      ulong tkt = PositionGetTicket(i);
+      if(tkt == 0 || !PositionSelectByTicket(tkt)) continue;
+      if(PositionGetString(POSITION_SYMBOL) != _Symbol) continue;
+      if(PositionGetInteger(POSITION_MAGIC) != magic) continue;
+
+      double vol = PositionGetDouble(POSITION_VOLUME);
+      double prf = PositionGetDouble(POSITION_PROFIT);
+      double swp = PositionGetDouble(POSITION_SWAP);
+      long   typ = PositionGetInteger(POSITION_TYPE);
+
+      // Deduct estimated round-trip commission conservatively (exact match to backtest)
+      net_pnl += (prf + swp - InpEstCommPerLot * vol);
+      if(typ == POSITION_TYPE_BUY)  { buy_pos++;  buy_lots  += vol; }
+      if(typ == POSITION_TYPE_SELL) { sell_pos++; sell_lots += vol; }
+   }
+
+   for(int i = OrdersTotal() - 1; i >= 0; i--)
+   {
+      ulong tkt = OrderGetTicket(i);
+      if(tkt == 0 || !OrderSelect(tkt)) continue;
+      if(OrderGetString(ORDER_SYMBOL) != _Symbol) continue;
+      if(OrderGetInteger(ORDER_MAGIC) != magic) continue;
+
+      long   typ = OrderGetInteger(ORDER_TYPE);
+      double vol = OrderGetDouble(ORDER_VOLUME_CURRENT);
+      if(typ == ORDER_TYPE_BUY_STOP)  { buy_stop_tkt  = tkt; buy_stop_vol  = vol; }
+      if(typ == ORDER_TYPE_SELL_STOP) { sell_stop_tkt = tkt; sell_stop_vol = vol; }
+   }
+}
+
+bool CancelAllPending(long magic)
+{
+   bool all_ok = true;
+   for(int i = OrdersTotal() - 1; i >= 0; i--)
+   {
+      ulong tkt = OrderGetTicket(i);
+      if(tkt == 0 || !OrderSelect(tkt)) continue;
+      if(OrderGetString(ORDER_SYMBOL) != _Symbol) continue;
+      if(OrderGetInteger(ORDER_MAGIC) != magic) continue;
+      g_trade.SetExpertMagicNumber(magic);
+      if(!g_trade.OrderDelete(tkt))
+      {
+         all_ok = false;
+         if(InpVerboseLogs) PrintFormat("[SGH] Failed to delete pending #%I64u err=%d", tkt, GetLastError());
+      }
+   }
+   return all_ok;
+}
+
+bool CloseAllPositions(long magic)
+{
+   bool all_ok = true;
+   for(int i = PositionsTotal() - 1; i >= 0; i--)
+   {
+      ulong tkt = PositionGetTicket(i);
+      if(tkt == 0 || !PositionSelectByTicket(tkt)) continue;
+      if(PositionGetString(POSITION_SYMBOL) != _Symbol) continue;
+      if(PositionGetInteger(POSITION_MAGIC) != magic) continue;
+      g_trade.SetExpertMagicNumber(magic);
+      if(!g_trade.PositionClose(tkt, InpSlippagePts))
+      {
+         all_ok = false;
+         if(InpVerboseLogs) PrintFormat("[SGH] Retry close pos #%I64u err=%d", tkt, GetLastError());
+      }
+   }
+   return all_ok;
+}
+
+bool PlacePendingStop(int k, bool is_buy, double trig_px, double lot)
+{
+   double ask = SymbolInfoDouble(_Symbol, SYMBOL_ASK);
+   double bid = SymbolInfoDouble(_Symbol, SYMBOL_BID);
+   long   stops_pts = SymbolInfoInteger(_Symbol, SYMBOL_TRADE_STOPS_LEVEL);
+   double min_dist  = MathMax((double)stops_pts, 5.0) * g_point;
+
+   double px = NormalizePrice(trig_px);
+   lot = NormalizeLot(lot);
+   g_trade.SetExpertMagicNumber(g_cfg[k].magic);
+   string cmt = StringFormat("%s_%s_%s%d", InpTradeComment, g_cfg[k].tag, is_buy ? "B" : "S", (is_buy ? g_st[k].b_lvl + 1 : g_st[k].s_lvl + 1));
+
+   if(is_buy)
+   {
+      // If market already gapped past trigger, execute immediately as Market Buy!
+      if(ask + min_dist >= px)
+         return g_trade.Buy(lot, _Symbol, 0.0, 0.0, 0.0, cmt);
+      return g_trade.BuyStop(lot, px, _Symbol, 0.0, 0.0, ORDER_TIME_GTC, 0, cmt);
+   }
+   else
+   {
+      if(bid - min_dist <= px)
+         return g_trade.Sell(lot, _Symbol, 0.0, 0.0, 0.0, cmt);
+      return g_trade.SellStop(lot, px, _Symbol, 0.0, 0.0, ORDER_TIME_GTC, 0, cmt);
+   }
+}
+
+//+------------------------------------------------------------------+
+//| Entry Guard & Contract Safety Check                              |
+//+------------------------------------------------------------------+
+bool CheckEntryGuards(double atr_d1, double atr_h1, string &why_blocked)
+{
+   why_blocked = "";
+   int utc_h = 0, utc_dow = 0;
+   GetUtcDateTime(utc_h, utc_dow);
+
+   // Weekend / Friday Cutoff Guard
+   if(InpFridayCutoffH >= 0)
+   {
+      if(utc_dow == 0 || utc_dow == 6) { why_blocked = "Weekend"; return false; }
+      if(utc_dow == 5 && utc_h >= InpFridayCutoffH) { why_blocked = "FridayCutoff"; return false; }
+   }
+
+   // Session Window Guard (Default 01:00 - 20:00 UTC avoids Rollover)
+   if(InpSessionStartH >= 0 && InpSessionEndH >= 0)
+   {
+      if(InpSessionStartH < InpSessionEndH)
+      {
+         if(utc_h < InpSessionStartH || utc_h >= InpSessionEndH) { why_blocked = "OutsideSession"; return false; }
+      }
+      else
+      {
+         if(utc_h < InpSessionStartH && utc_h >= InpSessionEndH) { why_blocked = "OutsideSession"; return false; }
+      }
+   }
+
+   // Spread Guard
+   double ask = SymbolInfoDouble(_Symbol, SYMBOL_ASK);
+   double bid = SymbolInfoDouble(_Symbol, SYMBOL_BID);
+   double sp_pts = (ask - bid) / g_point;
+   if(InpMaxSpreadPts > 0.0 && sp_pts > InpMaxSpreadPts)
+   {
+      why_blocked = StringFormat("Spread %.0f>%.0f", sp_pts, InpMaxSpreadPts);
+      return false;
+   }
+
+   // H1/D1 Volatility Spike Guard
+   if(InpMaxH1D1Ratio > 0.0 && atr_d1 > 0.0 && (atr_h1 / atr_d1) > InpMaxH1D1Ratio)
+   {
+      why_blocked = StringFormat("VolSpike %.2f>%.2f", atr_h1 / atr_d1, InpMaxH1D1Ratio);
+      return false;
+   }
+
+   return true;
+}
+
+bool CheckContractSafety(double atr_d1)
+{
+   if(InpMaxAtrPctEq <= 0.0 || atr_d1 <= 0.0) return true;
+   double eq = AccountInfoDouble(ACCOUNT_EQUITY);
+   if(eq <= 0.0) return false;
+   double atr_money = MoneyForMove(atr_d1, InpBaseLot);
+   double pct = (atr_money / eq) * 100.0;
+   if(pct > InpMaxAtrPctEq)
+   {
+      g_safetyBlocked = true;
+      g_safetyReason  = StringFormat("SAFETY STOP: 1 D1 ATR on %.2f lot = %.2f (%.1f%% of Equity > %.1f%%)! Wrong account type (Standard vs Cent)?",
+                                     InpBaseLot, atr_money, pct, InpMaxAtrPctEq);
+      return false;
+   }
+   g_safetyBlocked = false;
+   g_safetyReason  = "";
+   return true;
+}
+
+//+------------------------------------------------------------------+
+//| Core Engine Step Logic                                           |
+//+------------------------------------------------------------------+
+void StartNewRound(int k, double atr_d1)
+{
+   double ask = SymbolInfoDouble(_Symbol, SYMBOL_ASK);
+   double bid = SymbolInfoDouble(_Symbol, SYMBOL_BID);
+   double mid = 0.5 * (ask + bid);
+
+   // Equity-Safe Pure Compounding (uses min(Balance, Equity) so we NEVER scale up into drawdown!)
+   double eff_eq = MathMin(AccountInfoDouble(ACCOUNT_BALANCE), AccountInfoDouble(ACCOUNT_EQUITY));
+   double comp_mult = (InpCompUnitBal > 0.0) ? MathMax(1.0, MathFloor(eff_eq / InpCompUnitBal)) : 1.0;
+   double raw_base  = InpBaseLot * g_cfg[k].lot_scale * comp_mult;
+   double blot      = NormalizeLot(MathMin(raw_base, InpMaxBaseLot * g_cfg[k].lot_scale));
+
+   // Macro Trend Direction via Causal D1 EMA(20/50) shift=1
+   int tdir = 0;
+   if(g_cfg[k].tilt_mode == TILT_D1_EMA20)
+   {
+      double ema = GetIndValue(g_hEma20, 1);
+      if(ema > 0.0) tdir = (mid >= ema) ? 1 : -1;
+   }
+   else if(g_cfg[k].tilt_mode == TILT_D1_EMA50)
+   {
+      double ema = GetIndValue(g_hEma50, 1);
+      if(ema > 0.0) tdir = (mid >= ema) ? 1 : -1;
+   }
+
+   double step = MathMax(g_minStepFloor, atr_d1 * g_cfg[k].step_atr);
+   double ctr  = mid;
+   double b_first = g_cfg[k].first_half ? (0.5 * step) : step;
+   double s_first = b_first;
+
+   int d_hrs = DonchianHours(g_cfg[k].anchor_mode);
+   if(d_hrs > 0)
+   {
+      double dhi = 0.0, dlo = 0.0;
+      if(!GetDonchianCompleted(d_hrs, dhi, dlo)) return; // Wait for H1 history
+      double min_pad = MathMax(g_minStepFloor * 0.5, atr_d1 * 0.20);
+      double bt = MathMax(dhi, ask + min_pad);
+      double st = MathMin(dlo, bid - min_pad);
+      double dw = bt - st;
+      if(g_cfg[k].step_from_channel)
+         step = MathMax(g_minStepFloor, MathMin(atr_d1 * g_cfg[k].ch_max_atr, MathMax(atr_d1 * g_cfg[k].ch_min_atr, dw)));
+      ctr     = 0.5 * (bt + st);
+      b_first = bt - ctr;
+      s_first = ctr - st;
+   }
+
+   double atr_money = MoneyForMove(atr_d1, blot);
+   double min_tgt   = MoneyForMove(g_minStepFloor * 5.0, blot); // proportional floor
+   double tgt       = MathMax(min_tgt * 0.1, g_cfg[k].target_atr * atr_money);
+   if(tgt < 0.50) tgt = 0.50;
+
+   g_st[k].active       = true;
+   g_st[k].closing      = false;
+   g_st[k].ctr          = ctr;
+   g_st[k].step         = step;
+   g_st[k].tgt_money    = tgt;
+   g_st[k].r_base_lot   = blot;
+   g_st[k].tilt_applied = false;
+   g_st[k].trend_dir    = tdir;
+   g_st[k].b_lvl        = 0;
+   g_st[k].s_lvl        = 0;
+   g_st[k].b_off        = b_first;
+   g_st[k].s_off        = s_first;
+   g_st[k].nb_trig      = NormalizePrice(ctr + b_first);
+   g_st[k].ns_trig      = NormalizePrice(ctr - s_first);
+   g_st[k].open_time    = TimeCurrent();
+
+   // Initial BuyStop & SellStop lots (apply TrendFirst preview on level 1!)
+   double b_lot1 = (g_cfg[k].tilt_mode != TILT_OFF && tdir > 0) ? NormalizeLot(blot * g_cfg[k].tilt_lot_mult) : blot;
+   double s_lot1 = (g_cfg[k].tilt_mode != TILT_OFF && tdir < 0) ? NormalizeLot(blot * g_cfg[k].tilt_lot_mult) : blot;
+
+   PlacePendingStop(k, true,  g_st[k].nb_trig, b_lot1);
+   PlacePendingStop(k, false, g_st[k].ns_trig, s_lot1);
+   SaveEngineState(k);
+
+   if(InpVerboseLogs)
+      PrintFormat("[SGH-%s] New Round | Ctr=%.2f Step=%.2f BuyStop=%.2f(%.2f) SellStop=%.2f(%.2f) Tgt=%.2f Trend=%d",
+                  g_cfg[k].tag, ctr, step, g_st[k].nb_trig, b_lot1, g_st[k].ns_trig, s_lot1, tgt, tdir);
+}
+
+void ProcessEngine(int k, double atr_d1, double atr_h1)
+{
+   if(!g_cfg[k].enabled) return;
+
+   int buy_pos, sell_pos;
+   double buy_lots, sell_lots, net_pnl, bs_vol, ss_vol;
+   ulong bs_tkt, ss_tkt;
+   ScanEngineOrders(g_cfg[k].magic, buy_pos, sell_pos, buy_lots, sell_lots, net_pnl, bs_tkt, ss_tkt, bs_vol, ss_vol);
+
+   // 1. Handle In-Progress Round Closing (safe atomic retry loop)
+   if(g_st[k].closing)
+   {
+      CancelAllPending(g_cfg[k].magic);
+      if(buy_pos + sell_pos > 0)
+      {
+         CloseAllPositions(g_cfg[k].magic);
+         return;
+      }
+      g_st[k].rounds_closed_session++;
+      if(InpVerboseLogs) PrintFormat("[SGH-%s] Round Closed Cleanly! Total Session Rounds=%d", g_cfg[k].tag, g_st[k].rounds_closed_session);
+      ClearEngineState(k);
+      return;
+   }
+
+   // 2. If Inactive -> Check Entry Guards & Start New Round
+   if(!g_st[k].active)
+   {
+      // Edge case: orphaned positions exist without state -> reconstruct safely!
+      if(buy_pos + sell_pos > 0)
+      {
+         g_st[k].active = true;
+         g_st[k].ctr    = 0.5 * (SymbolInfoDouble(_Symbol, SYMBOL_ASK) + SymbolInfoDouble(_Symbol, SYMBOL_BID));
+         g_st[k].step   = MathMax(g_minStepFloor, atr_d1 * g_cfg[k].step_atr);
+         g_st[k].r_base_lot = NormalizeLot(InpBaseLot * g_cfg[k].lot_scale);
+         g_st[k].tgt_money  = MathMax(1.0, g_cfg[k].target_atr * MoneyForMove(atr_d1, g_st[k].r_base_lot));
+         g_st[k].b_lvl  = buy_pos;
+         g_st[k].s_lvl  = sell_pos;
+         g_st[k].b_off  = g_st[k].step * MathMax(1, buy_pos);
+         g_st[k].s_off  = g_st[k].step * MathMax(1, sell_pos);
+         g_st[k].nb_trig = NormalizePrice(g_st[k].ctr + g_st[k].b_off);
+         g_st[k].ns_trig = NormalizePrice(g_st[k].ctr - g_st[k].s_off);
+         SaveEngineState(k);
+         return;
+      }
+      // Clean stray pending orders
+      if(bs_tkt != 0 || ss_tkt != 0) CancelAllPending(g_cfg[k].magic);
+
+      string reason;
+      if(CheckContractSafety(atr_d1) && CheckEntryGuards(atr_d1, atr_h1, reason))
+         StartNewRound(k, atr_d1);
+      return;
+   }
+
+   // 3. Active Round -> Check Instant Net Take-Profit FIRST!
+   if((buy_pos + sell_pos) > 0 && net_pnl >= g_st[k].tgt_money)
+   {
+      if(InpVerboseLogs)
+         PrintFormat("[SGH-%s] TP HIT! NetPnL=%.2f >= Tgt=%.2f (B:%d/%.2f S:%d/%.2f) -> Closing All!",
+                     g_cfg[k].tag, net_pnl, g_st[k].tgt_money, buy_pos, buy_lots, sell_pos, sell_lots);
+      g_st[k].closing = true;
+      SaveEngineState(k);
+      CancelAllPending(g_cfg[k].magic);
+      CloseAllPositions(g_cfg[k].magic);
+      return;
+   }
+
+   // 4. Detect Newly Filled Orders & Lock-In TrendFirst Lot Size on Very First Fill!
+   bool state_changed = false;
+
+   if(!g_st[k].tilt_applied && (buy_pos > 0 || sell_pos > 0))
+   {
+      g_st[k].tilt_applied = true;
+      bool first_is_with_trend = (g_cfg[k].tilt_mode != TILT_OFF) &&
+                                 ((buy_pos > 0 && sell_pos == 0 && g_st[k].trend_dir > 0) ||
+                                  (sell_pos > 0 && buy_pos == 0 && g_st[k].trend_dir < 0));
+      if(first_is_with_trend)
+      {
+         g_st[k].r_base_lot = NormalizeLot(g_st[k].r_base_lot * g_cfg[k].tilt_lot_mult);
+         g_st[k].tgt_money  = MathMax(1.0, g_cfg[k].target_atr * MoneyForMove(atr_d1, g_st[k].r_base_lot));
+      }
+      // ALWAYS sync opposite level-1 pending stop volume to exact locked r_base_lot (for 100% symmetric Hedge Lock!)
+      if(buy_pos > 0 && sell_pos == 0 && ss_tkt != 0 && MathAbs(ss_vol - g_st[k].r_base_lot) > 0.0001)
+      {
+         g_trade.SetExpertMagicNumber(g_cfg[k].magic);
+         g_trade.OrderDelete(ss_tkt);
+         ss_tkt = 0;
+      }
+      else if(sell_pos > 0 && buy_pos == 0 && bs_tkt != 0 && MathAbs(bs_vol - g_st[k].r_base_lot) > 0.0001)
+      {
+         g_trade.SetExpertMagicNumber(g_cfg[k].magic);
+         g_trade.OrderDelete(bs_tkt);
+         bs_tkt = 0;
+      }
+      state_changed = true;
+   }
+
+   // Advance Buy grid levels if new Buy position filled
+   if(buy_pos > g_st[k].b_lvl)
+   {
+      while(g_st[k].b_lvl < buy_pos)
+      {
+         g_st[k].b_lvl++;
+         g_st[k].b_off += g_st[k].step * MathPow(g_cfg[k].step_mult, g_st[k].b_lvl - 1);
+      }
+      g_st[k].nb_trig = NormalizePrice(g_st[k].ctr + g_st[k].b_off);
+      state_changed = true;
+   }
+
+   // Advance Sell grid levels if new Sell position filled
+   if(sell_pos > g_st[k].s_lvl)
+   {
+      while(g_st[k].s_lvl < sell_pos)
+      {
+         g_st[k].s_lvl++;
+         g_st[k].s_off += g_st[k].step * MathPow(g_cfg[k].step_mult, g_st[k].s_lvl - 1);
+      }
+      g_st[k].ns_trig = NormalizePrice(g_st[k].ctr - g_st[k].s_off);
+      state_changed = true;
+   }
+
+   // 5. Maintain Pending Stop Orders on Both Sides
+   if(bs_tkt == 0 && g_st[k].b_lvl < InpMaxOrdersSide)
+   {
+      double next_b_lot = NormalizeLot(g_st[k].r_base_lot * MathPow(g_cfg[k].lot_mult, g_st[k].b_lvl));
+      if(g_st[k].b_lvl == 0 && g_st[k].s_lvl == 0 && g_cfg[k].tilt_mode != TILT_OFF && g_st[k].trend_dir > 0)
+         next_b_lot = NormalizeLot(g_st[k].r_base_lot * g_cfg[k].tilt_lot_mult);
+      PlacePendingStop(k, true, g_st[k].nb_trig, next_b_lot);
+   }
+
+   if(ss_tkt == 0 && g_st[k].s_lvl < InpMaxOrdersSide)
+   {
+      double next_s_lot = NormalizeLot(g_st[k].r_base_lot * MathPow(g_cfg[k].lot_mult, g_st[k].s_lvl));
+      if(g_st[k].b_lvl == 0 && g_st[k].s_lvl == 0 && g_cfg[k].tilt_mode != TILT_OFF && g_st[k].trend_dir < 0)
+         next_s_lot = NormalizeLot(g_st[k].r_base_lot * g_cfg[k].tilt_lot_mult);
+      PlacePendingStop(k, false, g_st[k].ns_trig, next_s_lot);
+   }
+
+   if(state_changed) SaveEngineState(k);
+}
+
+//+------------------------------------------------------------------+
+//| On-Chart HUD Dashboard                                           |
+//+------------------------------------------------------------------+
+void UpdateDashboard(double atr_d1, double atr_h1)
+{
+   if(!InpShowDashboard) return;
+   double ask = SymbolInfoDouble(_Symbol, SYMBOL_ASK);
+   double bid = SymbolInfoDouble(_Symbol, SYMBOL_BID);
+   double sp_pts = (ask - bid) / g_point;
+   string guard_msg;
+   bool guard_ok = CheckEntryGuards(atr_d1, atr_h1, guard_msg);
+
+   string txt = StringFormat(
+      "=== StopGridHedge Pro v1.00 (%s) ===\n"
+      "Preset: %s | Balance: %.2f | Equity: %.2f\n"
+      "D1 ATR(14): %.4f | H1/D1: %.2f | Spread: %.0f pts | Guards: %s\n",
+      _Symbol, EnumToString(InpPreset),
+      AccountInfoDouble(ACCOUNT_BALANCE), AccountInfoDouble(ACCOUNT_EQUITY),
+      atr_d1, (atr_d1 > 0.0 ? atr_h1 / atr_d1 : 0.0), sp_pts,
+      (g_safetyBlocked ? g_safetyReason : (guard_ok ? "READY" : "WAIT (" + guard_msg + ")"))
+   );
+
+   for(int k = 0; k < 2; k++)
+   {
+      if(!g_cfg[k].enabled) continue;
+      int bp, sp; double bl, sl, pnl, bv, sv; ulong bt, st;
+      ScanEngineOrders(g_cfg[k].magic, bp, sp, bl, sl, pnl, bt, st, bv, sv);
+      txt += StringFormat(
+         "[%s | Magic:%I64d] %s | B:%d(%.2f) S:%d(%.2f) | PnL: %+.2f / Tgt: +%.2f | Next B:%.2f S:%.2f | Closed:%d\n",
+         g_cfg[k].tag, g_cfg[k].magic,
+         (g_st[k].closing ? "CLOSING" : (g_st[k].active ? "ACTIVE" : "IDLE")),
+         bp, bl, sp, sl, pnl, g_st[k].tgt_money, g_st[k].nb_trig, g_st[k].ns_trig,
+         g_st[k].rounds_closed_session
+      );
+   }
+   Comment(txt);
+}
+
+//+------------------------------------------------------------------+
+//| Expert Initialization Function                                   |
+//+------------------------------------------------------------------+
+int OnInit()
+{
+   // 1. Mandatory Hedging Account Verification
+   if((ENUM_ACCOUNT_MARGIN_MODE)AccountInfoInteger(ACCOUNT_MARGIN_MODE) != ACCOUNT_MARGIN_MODE_RETAIL_HEDGING)
+   {
+      Alert("[StopGridHedge_Pro] ERROR: This EA requires a MT5 HEDGING account! Netting account detected.");
+      return INIT_FAILED;
+   }
+
+   g_volMin  = SymbolInfoDouble(_Symbol, SYMBOL_VOLUME_MIN);
+   g_volMax  = SymbolInfoDouble(_Symbol, SYMBOL_VOLUME_MAX);
+   g_volStep = SymbolInfoDouble(_Symbol, SYMBOL_VOLUME_STEP);
+   g_point   = SymbolInfoDouble(_Symbol, SYMBOL_POINT);
+   g_digits  = (int)SymbolInfoInteger(_Symbol, SYMBOL_DIGITS);
+   g_tickVal = SymbolInfoDouble(_Symbol, SYMBOL_TRADE_TICK_VALUE);
+   g_tickSz  = SymbolInfoDouble(_Symbol, SYMBOL_TRADE_TICK_SIZE);
+   g_minStepFloor = MathMax(g_point * 50.0, g_tickSz * 50.0);
+
+   g_trade.SetDeviationInPoints(InpSlippagePts);
+   g_trade.SetTypeFillingBySymbol(_Symbol);
+
+   SetupPresets();
+
+   // Strictly causal indicator handles
+   g_hAtrD1 = iATR(_Symbol, PERIOD_D1, 14);
+   g_hAtrH1 = iATR(_Symbol, PERIOD_H1, 14);
+   g_hEma20 = iMA(_Symbol, PERIOD_D1, 20, 0, MODE_EMA, PRICE_CLOSE);
+   g_hEma50 = iMA(_Symbol, PERIOD_D1, 50, 0, MODE_EMA, PRICE_CLOSE);
+
+   if(g_hAtrD1 == INVALID_HANDLE || g_hAtrH1 == INVALID_HANDLE || g_hEma20 == INVALID_HANDLE || g_hEma50 == INVALID_HANDLE)
+   {
+      Print("[StopGridHedge_Pro] Failed to create indicator handles!");
+      return INIT_FAILED;
+   }
+
+   // Restore persisted round state after VPS restart
+   for(int k = 0; k < 2; k++)
+   {
+      g_st[k].rounds_closed_session = 0;
+      if(!LoadEngineState(k))
+         ClearEngineState(k);
+   }
+
+   PrintFormat("[StopGridHedge_Pro] Initialized on %s | Preset=%s | ContractSize=%.2f | MinLot=%.2f | CompUnit=%.0f",
+               _Symbol, EnumToString(InpPreset),
+               SymbolInfoDouble(_Symbol, SYMBOL_TRADE_CONTRACT_SIZE), g_volMin, InpCompUnitBal);
+   return INIT_SUCCEEDED;
+}
+
+//+------------------------------------------------------------------+
+//| Expert Deinitialization Function                                 |
+//+------------------------------------------------------------------+
+void OnDeinit(const int reason)
+{
+   if(g_hAtrD1 != INVALID_HANDLE) IndicatorRelease(g_hAtrD1);
+   if(g_hAtrH1 != INVALID_HANDLE) IndicatorRelease(g_hAtrH1);
+   if(g_hEma20 != INVALID_HANDLE) IndicatorRelease(g_hEma20);
+   if(g_hEma50 != INVALID_HANDLE) IndicatorRelease(g_hEma50);
+   Comment("");
+}
+
+//+------------------------------------------------------------------+
+//| Expert Tick Function                                             |
+//+------------------------------------------------------------------+
+void OnTick()
+{
+   double atr_d1 = GetIndValue(g_hAtrD1, 1); // shift=1 -> completed D1 bar (100% causal)
+   double atr_h1 = GetIndValue(g_hAtrH1, 1); // shift=1 -> completed H1 bar (100% causal)
+   if(atr_d1 <= 0.0 || atr_h1 <= 0.0) return;
+
+   for(int k = 0; k < 2; k++)
+      ProcessEngine(k, atr_d1, atr_h1);
+
+   UpdateDashboard(atr_d1, atr_h1);
+}
+//+------------------------------------------------------------------+

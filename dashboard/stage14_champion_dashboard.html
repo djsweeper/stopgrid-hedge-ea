@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stage 14 Champion Dashboard — Stop-Grid Hedge Research (10 Years M1)</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-6xl mx-auto px-3 sm:px-6 py-5 space-y-5">
+    <!-- Header -->
+    <header class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 pb-4 border-b border-[var(--border)]">
+      <div class="space-y-1">
+        <div class="inline-flex items-center gap-2 text-xs font-medium text-[var(--primary)]">
+          <span>STOP-GRID HEDGE • STAGE 1–14 GRAND FINALE</span>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-[var(--foreground)]">
+          Champion Equity, Drawdown &amp; Bear-Market Dashboard
+        </h1>
+        <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
+          M1 Real Bid/Ask 2016–2026 • Real Slippage • 120-Run Multi-Regime Stress Test (Bull, Bear -78.4%, Cent Spread 1.0x–2.5x)
+        </p>
+      </div>
+      <div class="flex items-center gap-2 overflow-x-auto whitespace-nowrap pb-1 sm:pb-0" id="tabBar"></div>
+    </header>
+
+    <!-- KPI Cards -->
+    <section id="kpiGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></section>
+
+    <!-- Series Toggles + Equity & Drawdown Charts -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h2 id="chartTitle" class="text-sm sm:text-base font-semibold text-[var(--foreground)]"></h2>
+          <p id="chartSub" class="text-xs text-[var(--muted-foreground)]"></p>
+        </div>
+        <div id="legendBar" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <div class="relative w-full">
+        <canvas id="eqCanvas" class="w-full block rounded-lg" style="height: 290px;"></canvas>
+        <div id="eqTooltip" class="hidden pointer-events-none absolute z-10 bg-[var(--card)] border border-[var(--border)] rounded-lg shadow-lg px-3 py-2 text-xs space-y-1"></div>
+      </div>
+
+      <div class="pt-2 border-t border-[var(--card-border)]">
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-xs font-medium text-[var(--muted-foreground)]">Underwater Drawdown (%) — แสดงจุดติดลบสะสมจากยอดสูงสุด</span>
+          <span id="ddHint" class="text-xs text-[var(--muted-foreground)]">ชี้บนกราฟเพื่อดูค่าแต่ละช่วงเวลา</span>
+        </div>
+        <canvas id="ddCanvas" class="w-full block rounded-lg" style="height: 145px;"></canvas>
+      </div>
+    </section>
+
+    <!-- Yearly Returns Comparison -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <h2 class="text-sm sm:text-base font-semibold text-[var(--foreground)]">ผลตอบแทนรายปี (Yearly Returns % • 2017–2026)</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">เทียบความสม่ำเสมอรายปีของทุกกลยุทธ์ในหมวดที่เลือก</p>
+        </div>
+      </div>
+      <div class="w-full overflow-x-auto">
+        <canvas id="yrCanvas" class="w-full block" style="min-width: 560px; height: 220px;"></canvas>
+      </div>
+    </section>
+
+    <!-- 120-Run Grand Scorecard Table -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <h2 class="text-sm sm:text-base font-semibold text-[var(--foreground)]">Stage 14A Grand Scorecard — ทดสอบ 120 รอบครบ 6 สภาวะ (XAUUSD)</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">คลิกหัวคอลัมน์เพื่อเรียงลำดับ • รวม Bull 0x/1x Slip, Bear -78.4% 1x Slip, และ Cent Spread 1.0x / 2.0x / 2.5x</p>
+        </div>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-left border-collapse min-w-[720px]">
+          <thead>
+            <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+              <th class="py-2 pr-3 font-medium cursor-pointer hover:text-[var(--foreground)]" data-sort="name">กลยุทธ์ (XAUUSD)</th>
+              <th class="py-2 px-2 font-medium text-right cursor-pointer hover:text-[var(--foreground)]" data-sort="tot_mc">รอด /120</th>
+              <th class="py-2 px-2 font-medium text-right cursor-pointer hover:text-[var(--foreground)]" data-sort="bull_cagr">Bull 1x CAGR</th>
+              <th class="py-2 px-2 font-medium text-right cursor-pointer hover:text-[var(--foreground)]" data-sort="bull_dd">Bull M1 DD</th>
+              <th class="py-2 px-2 font-medium text-right cursor-pointer hover:text-[var(--foreground)]" data-sort="bull_sh">Bull Sharpe</th>
+              <th class="py-2 px-2 font-medium text-right cursor-pointer hover:text-[var(--foreground)]" data-sort="bear_cagr">Bear -78% CAGR</th>
+              <th class="py-2 px-2 font-medium text-right cursor-pointer hover:text-[var(--foreground)]" data-sort="bear_dd">Bear DD</th>
+              <th class="py-2 px-2 font-medium text-right cursor-pointer hover:text-[var(--foreground)]" data-sort="c2_cagr">Cent 2x CAGR</th>
+              <th class="py-2 px-2 font-medium text-right cursor-pointer hover:text-[var(--foreground)]" data-sort="c2_dd">Cent 2x DD</th>
+              <th class="py-2 pl-2 font-medium text-right cursor-pointer hover:text-[var(--foreground)]" data-sort="c2_sh">Cent Sharpe</th>
+            </tr>
+          </thead>
+          <tbody id="scoreBody" class="divide-y divide-[var(--card-border)] font-mono tabular-nums"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+<script>
+const DATA = {"summary":[{"name":"Solo: Don48h(1.0) + Tilt2x","tot_mc":120,"bull_cagr":6.382,"bull_dd":18.31,"bull_cal":0.349,"bull_sh":0.771,"bear_cagr":6.829,"bear_dd":49.96,"bear_mc":20,"c2_cagr":6.226,"c2_dd":17.55,"c2_cal":0.355,"c2_sh":0.693,"c25_mc":20,"c25_dd":17.62},{"name":"Solo: Don48h(1.1) UltraSafe","tot_mc":118,"bull_cagr":3.885,"bull_dd":7.57,"bull_cal":0.514,"bull_sh":0.846,"bear_cagr":4.121,"bear_dd":97.52,"bear_mc":18,"c2_cagr":3.88,"c2_dd":7.07,"c2_cal":0.548,"c2_sh":0.842,"c25_mc":20,"c25_dd":7.13},{"name":"Dual: Don36h(1.0) + Don48h(1.0)","tot_mc":120,"bull_cagr":6.583,"bull_dd":33.08,"bull_cal":0.199,"bull_sh":0.581,"bear_cagr":7.025,"bear_dd":48.19,"bear_mc":20,"c2_cagr":6.448,"c2_dd":31.28,"c2_cal":0.206,"c2_sh":0.58,"c25_mc":20,"c25_dd":31.5},{"name":"Dual: Don24h(1.0) + Don48h(1.0)","tot_mc":117,"bull_cagr":6.667,"bull_dd":18.19,"bull_cal":0.366,"bull_sh":0.726,"bear_cagr":7.466,"bear_dd":48.14,"bear_mc":20,"c2_cagr":6.611,"c2_dd":17.02,"c2_cal":0.388,"c2_sh":0.733,"c25_mc":19,"c25_dd":17.17},{"name":"Dual: Don24h(1.1) + Don48h(1.1)","tot_mc":112,"bull_cagr":6.483,"bull_dd":12.63,"bull_cal":0.512,"bull_sh":0.75,"bear_cagr":7.057,"bear_dd":78.63,"bear_mc":12,"c2_cagr":6.656,"c2_dd":11.65,"c2_cal":0.572,"c2_sh":0.898,"c25_mc":20,"c25_dd":11.89},{"name":"Dual: Don36h + Don48h+Tilt2x","tot_mc":120,"bull_cagr":8.569,"bull_dd":31.91,"bull_cal":0.269,"bull_sh":0.692,"bear_cagr":9.165,"bear_dd":44.73,"bear_mc":20,"c2_cagr":8.413,"c2_dd":30.34,"c2_cal":0.277,"c2_sh":0.666,"c25_mc":20,"c25_dd":30.41},{"name":"Dual: Don24h + Don48h+Tilt2x","tot_mc":117,"bull_cagr":8.635,"bull_dd":17.55,"bull_cal":0.493,"bull_sh":0.851,"bear_cagr":9.554,"bear_dd":44.92,"bear_mc":20,"c2_cagr":8.556,"c2_dd":16.53,"c2_cal":0.518,"c2_sh":0.812,"c25_mc":19,"c25_dd":16.56},{"name":"Dual: Don36h+Tilt2x + Don48h+Tilt2x","tot_mc":120,"bull_cagr":10.03,"bull_dd":44.88,"bull_cal":0.224,"bull_sh":0.599,"bear_cagr":10.737,"bear_dd":41.69,"bear_mc":20,"c2_cagr":9.913,"c2_dd":42.71,"c2_cal":0.232,"c2_sh":0.586,"c25_mc":20,"c25_dd":43.49},{"name":"Dual: Don24h+Tilt2x + Don48h+Tilt2x","tot_mc":109,"bull_cagr":10.057,"bull_dd":22.08,"bull_cal":0.456,"bull_sh":0.765,"bear_cagr":11.281,"bear_dd":40.87,"bear_mc":20,"c2_cagr":10.059,"c2_dd":21.14,"c2_cal":0.474,"c2_sh":0.757,"c25_mc":19,"c25_dd":21.4}],"std":{"t":["2016-11","2017-01","2017-03","2017-05","2017-06","2017-08","2017-10","2017-12","2018-02","2018-04","2018-06","2018-07","2018-09","2018-11","2019-01","2019-03","2019-05","2019-06","2019-08","2019-10","2019-12","2020-02","2020-04","2020-05","2020-07","2020-09","2020-11","2021-01","2021-03","2021-04","2021-06","2021-08","2021-10","2021-12","2022-02","2022-04","2022-05","2022-07","2022-09","2022-11","2023-01","2023-03","2023-04","2023-06","2023-08","2023-10","2023-12","2024-02","2024-03","2024-05","2024-07","2024-09","2024-11","2025-01","2025-02","2025-04","2025-06","2025-08","2025-10","2025-12","2026-01","2026-03","2026-05","2026-07","2026-09","2026-11","2026-11"],"s":{"std_old4":{"e":[9999,10049,9766,10075,9637,10528,10706,8907,10645,10708,10731,11237,10735,11260,11632,12140,12248,12487,12737,12166,12493,12301,13277,13875,14520,13476,12168,12730,11222,15011,15589,15719,15637,14337,13808,16664,15226,15539,16168,18287,18526,18378,19175,19604,19898,20430,20495,21149,21299,22003,22119,22585,22791,23478,23176,24058,22567,23129,24637,24555,25736,26988,26379,27952,28629,27756,27487],"dd":[-0.0,-0.0,-3.1,-0.0,-4.3,-0.8,-1.2,-17.8,-1.8,-3.1,-2.9,-0.9,-5.3,-4.0,-1.0,-0.0,-0.6,-1.5,-0.8,-5.2,-2.7,-4.2,-3.0,-0.7,-0.0,-7.2,-16.2,-12.3,-22.7,-1.0,-0.0,-0.5,-1.0,-9.2,-12.6,-0.0,-9.5,-7.6,-3.9,-0.0,-0.0,-0.8,-0.5,-0.4,-0.0,-0.0,-0.5,-0.5,-0.0,-0.0,-1.1,-0.0,-0.7,-0.0,-2.2,-0.1,-6.6,-4.3,-0.0,-2.0,-0.0,-0.0,-3.1,-0.5,-0.0,-3.8,-4.7],"y":{"2017":-14.79,"2018":27.11,"2019":14.85,"2020":5.1,"2021":11.11,"2022":27.18,"2023":14.82,"2024":11.59,"2025":7.17,"2026":9.43}},"std_new5_2448":{"e":[10023,10171,9646,10703,10685,11081,11148,9681,11254,10958,11850,12079,11540,12105,12586,12869,12904,13376,13794,13547,13436,12861,14560,15578,16242,15361,14178,14799,13508,16958,18081,18322,18509,18595,17693,19904,19675,18025,19779,21381,22078,21914,22614,23522,23958,24506,24695,25566,25748,25966,25548,26927,27342,27748,27746,29351,28749,29026,30756,30512,32948,34225,33294,34779,35456,34584,34314],"dd":[-0.0,-0.0,-6.3,-0.0,-0.8,-0.3,-1.1,-14.2,-2.5,-5.0,-0.0,-0.6,-5.0,-4.0,-1.0,-0.7,-0.8,-1.4,-0.3,-2.8,-3.6,-7.7,-2.8,-0.4,-0.0,-5.4,-12.7,-8.9,-16.8,-2.5,-0.0,-0.6,-0.0,-2.0,-6.8,-0.0,-1.9,-10.1,-1.4,-0.0,-0.0,-1.0,-0.9,-0.0,-0.0,-0.0,-0.3,-0.3,-0.0,-0.2,-2.5,-0.0,-0.0,-0.3,-2.4,-0.0,-2.6,-1.7,-0.0,-2.1,-0.0,-0.0,-4.4,-0.4,-0.0,-3.1,-3.8],"y":{"2017":-5.59,"2018":21.18,"2019":13.91,"2020":14.31,"2021":21.33,"2022":18.05,"2023":17.85,"2024":8.99,"2025":14.62,"2026":8.35}},"std_new6":{"e":[10021,10179,9701,10520,9965,11116,11234,9668,11399,11088,11507,12280,11820,12350,12890,13215,13155,13760,14190,13513,13843,13333,15128,15968,16932,15914,14439,15614,14344,17782,18993,19288,19178,18162,17269,20842,19338,19121,20701,22657,23310,23291,24143,24955,25361,26152,26404,27278,27617,28109,27672,29232,29806,30340,30500,32213,30310,30627,33810,33446,36746,39118,38179,39990,40667,39794,39525],"dd":[-0.0,-0.0,-5.7,-0.0,-5.3,-1.0,-1.5,-15.2,-2.3,-5.2,-1.6,-0.8,-4.5,-4.4,-1.0,-0.5,-1.5,-1.5,-0.4,-5.3,-3.0,-6.6,-3.0,-0.7,-0.0,-6.0,-14.7,-7.8,-15.3,-2.0,-0.0,-0.4,-1.0,-6.2,-10.8,-0.0,-7.6,-8.7,-1.1,-0.0,-0.0,-0.9,-0.7,-0.2,-0.0,-0.0,-0.1,-0.5,-0.0,-0.0,-2.8,-0.0,-0.0,-0.4,-2.0,-0.0,-6.3,-5.3,-0.0,-2.7,-0.0,-0.0,-4.0,-0.3,-0.0,-2.7,-3.4],"y":{"2017":-7.31,"2018":27.43,"2019":14.48,"2020":16.14,"2021":14.76,"2022":26.01,"2023":18.64,"2024":11.85,"2025":16.55,"2026":12.08}},"std_new5_2x":{"e":[10045,10342,9292,11406,11370,12162,12296,9363,12508,11917,13701,14158,13081,14210,15173,15737,15808,16751,17589,17093,16872,15722,19121,21157,22485,20723,18356,19598,17017,23916,26162,26644,27019,27190,25386,29808,29350,26050,29558,32763,34156,33827,35228,37043,37916,39012,39390,41131,41496,41931,41096,43854,44684,45496,45491,48702,47498,48051,51513,51024,55897,58451,56588,59558,60912,59167,58628],"dd":[-0.0,-0.0,-12.2,-0.0,-1.5,-0.6,-1.9,-25.5,-4.3,-8.9,-0.0,-1.1,-8.6,-6.6,-1.6,-1.1,-1.4,-2.3,-0.4,-4.3,-5.6,-12.0,-4.2,-0.6,-0.0,-7.8,-18.4,-12.8,-24.3,-3.5,-0.0,-0.8,-0.0,-2.7,-9.2,-0.0,-2.5,-13.5,-1.8,-0.0,-0.0,-1.2,-1.2,-0.0,-0.0,-0.0,-0.4,-0.4,-0.0,-0.3,-3.1,-0.0,-0.0,-0.4,-2.9,-0.0,-3.1,-2.0,-0.0,-2.5,-0.0,-0.0,-5.2,-0.5,-0.0,-3.6,-4.5],"y":{"2017":-11.09,"2018":44.63,"2019":24.56,"2020":23.1,"2021":31.97,"2022":24.87,"2023":23.26,"2024":11.2,"2025":17.85,"2026":9.91}}}},"cent":{"t":["2016-11","2017-01","2017-03","2017-05","2017-06","2017-08","2017-10","2017-12","2018-02","2018-04","2018-06","2018-07","2018-09","2018-11","2019-01","2019-03","2019-05","2019-06","2019-08","2019-10","2019-12","2020-02","2020-04","2020-05","2020-07","2020-09","2020-11","2021-01","2021-03","2021-04","2021-06","2021-08","2021-10","2021-12","2022-02","2022-04","2022-05","2022-07","2022-09","2022-11","2023-01","2023-03","2023-04","2023-06","2023-08","2023-10","2023-12","2024-02","2024-03","2024-05","2024-07","2024-09","2024-11","2025-01","2025-02","2025-04","2025-06","2025-08","2025-10","2025-12","2026-01","2026-03","2026-05","2026-06"],"s":{"cent_d48_11":{"e":[100.1,100.8,101.1,101.2,101.4,102.2,102.4,101.7,102.8,102.5,103.2,103.5,104.0,103.8,104.5,104.6,104.2,104.7,105.2,104.4,104.7,101.9,106.8,107.6,108.8,109.1,108.7,108.1,110.9,110.1,112.5,113.2,113.4,114.1,112.9,115.3,115.0,115.5,115.6,116.7,116.8,118.1,118.2,119.2,119.6,120.0,120.7,121.2,122.0,121.7,120.5,123.4,124.5,123.6,125.3,128.7,129.5,128.8,133.9,133.0,139.8,143.6,143.0,143.9],"dd":[-0.0,-0.0,-0.0,-0.2,-0.3,-0.0,-0.5,-1.1,-0.2,-0.5,-0.0,-0.0,-0.1,-0.5,-0.0,-0.0,-0.4,-0.1,-0.1,-0.8,-0.6,-3.2,-0.1,-0.1,-0.0,-0.5,-0.8,-2.2,-0.0,-1.2,-0.1,-0.0,-0.1,-0.0,-1.0,-0.0,-0.4,-0.0,-0.4,-0.0,-0.1,-0.0,-0.4,-0.0,-0.0,-0.0,-0.0,-0.1,-0.0,-0.6,-1.6,-0.0,-0.0,-1.2,-0.7,-0.0,-1.0,-1.5,-0.0,-1.2,-0.0,-0.0,-1.8,-1.2],"y":{"2017":1.07,"2018":2.02,"2019":0.11,"2020":6.15,"2021":2.97,"2022":2.68,"2023":3.86,"2024":1.83,"2025":11.0,"2026":5.11}},"cent_d48t":{"e":[100.2,101.5,102.2,102.3,102.6,104.2,104.6,103.4,105.4,102.2,106.2,106.8,107.6,107.1,108.5,106.6,106.4,108.4,109.5,108.8,109.0,106.2,111.5,114.1,115.3,115.4,114.6,113.4,119.0,120.4,121.2,122.4,122.4,123.8,121.4,125.9,125.5,126.4,126.5,128.8,129.1,130.3,131.0,133.0,133.7,134.4,135.6,136.7,138.3,137.7,135.3,141.0,143.2,141.4,144.8,151.0,151.4,150.0,160.2,157.7,171.2,178.5,176.4,178.1],"dd":[-0.0,-0.0,-0.0,-0.4,-0.5,-0.0,-0.9,-2.0,-0.4,-3.4,-0.0,-0.0,-0.1,-1.1,-0.0,-1.8,-2.0,-0.1,-0.1,-0.8,-0.6,-3.1,-0.1,-0.0,-0.0,-1.1,-1.8,-4.1,-0.0,-0.1,-0.3,-0.0,-0.2,-0.0,-1.9,-0.1,-0.8,-0.0,-0.7,-0.0,-0.0,-0.3,-0.7,-0.0,-0.0,-0.0,-0.0,-0.1,-0.0,-1.1,-2.8,-0.0,-0.0,-2.1,-1.1,-0.0,-1.6,-2.5,-0.0,-2.4,-0.0,-0.0,-2.9,-1.9],"y":{"2017":2.09,"2018":4.21,"2019":0.43,"2020":8.77,"2021":4.28,"2022":4.63,"2023":6.16,"2024":3.27,"2025":17.53,"2026":7.64}},"cent_d24_48t":{"e":[100.2,102.2,103.2,103.7,104.0,106.0,104.8,105.6,106.9,103.7,107.8,109.7,110.5,110.2,112.1,110.7,109.8,112.8,114.6,113.7,114.0,111.2,118.7,121.6,123.9,124.3,123.1,124.3,130.2,128.8,133.9,135.5,135.6,137.8,134.7,141.3,140.7,135.4,142.5,142.3,145.6,147.6,147.9,151.5,152.3,154.0,155.9,158.0,160.6,158.8,153.9,164.2,167.1,166.4,170.4,178.7,175.5,174.7,189.9,186.9,207.8,219.0,216.4,219.1],"dd":[-0.0,-0.0,-0.0,-0.1,-0.2,-0.1,-1.8,-1.0,-1.5,-4.4,-0.7,-0.0,-0.2,-1.4,-0.1,-1.6,-2.3,-0.2,-0.1,-0.9,-0.6,-3.1,-0.5,-0.0,-0.0,-1.4,-2.4,-3.3,-0.0,-1.6,-0.4,-0.0,-0.5,-0.0,-2.2,-0.1,-1.1,-4.8,-0.0,-1.4,-0.0,-0.3,-1.1,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-1.6,-4.6,-0.0,-0.0,-1.6,-1.0,-0.0,-2.7,-3.1,-0.0,-2.8,-0.0,-0.0,-3.5,-2.3],"y":{"2017":4.1,"2018":5.23,"2019":1.53,"2020":13.03,"2021":6.93,"2022":5.08,"2023":9.34,"2024":5.59,"2025":20.05,"2026":10.02}},"cent_d24_48t_jpy":{"e":[100.2,103.1,102.1,105.9,106.4,109.3,109.8,95.4,109.1,110.3,115.3,118.1,114.2,114.4,121.0,117.9,111.5,120.9,123.9,119.3,117.5,111.0,127.0,132.0,133.8,134.4,134.8,131.0,142.8,141.8,148.1,148.3,150.3,144.3,138.0,157.2,158.6,154.6,162.0,163.9,164.8,159.0,153.9,173.9,176.1,178.3,181.8,185.0,188.3,188.1,184.9,195.4,196.7,200.2,205.7,214.6,202.9,211.4,226.5,223.9,245.9,257.7,250.3,252.2],"dd":[-0.0,-0.0,-1.5,-0.0,-0.0,-0.3,-1.1,-14.1,-3.9,-2.9,-0.0,-0.0,-3.3,-4.9,-0.2,-3.0,-8.2,-0.9,-0.2,-4.1,-5.5,-10.8,-2.1,-0.0,-0.0,-1.8,-1.5,-6.7,-0.0,-1.2,-0.0,-0.8,-0.0,-5.0,-9.1,-0.0,-0.9,-3.4,-0.0,-0.6,-0.2,-4.3,-7.4,-0.0,-0.0,-0.0,-0.0,-0.2,-0.0,-1.0,-2.7,-0.0,-0.0,-0.6,-0.7,-0.0,-5.8,-1.9,-0.0,-2.4,-0.0,-0.0,-4.7,-4.0],"y":{"2017":-6.89,"2018":15.1,"2019":5.7,"2020":21.34,"2021":5.11,"2022":13.04,"2023":11.29,"2024":8.64,"2025":17.87,"2026":8.31}}}},"xau":{"t":["2016-11","2017-01","2017-03","2017-05","2017-06","2017-08","2017-10","2017-12","2018-02","2018-04","2018-06","2018-07","2018-09","2018-11","2019-01","2019-03","2019-05","2019-06","2019-08","2019-10","2019-12","2020-02","2020-04","2020-05","2020-07","2020-09","2020-11","2021-01","2021-03","2021-04","2021-06","2021-08","2021-10","2021-12","2022-02","2022-04","2022-05","2022-07","2022-09","2022-11","2023-01","2023-03","2023-04","2023-06","2023-08","2023-10","2023-12","2024-02","2024-03","2024-05","2024-07","2024-09","2024-11","2025-01","2025-02","2025-04","2025-06","2025-08","2025-10","2025-12","2026-01","2026-03","2026-05","2026-06"],"s":{"xau_old":{"e":[9999,10008,10055,9817,9280,10035,10086,9986,10145,10130,9657,10201,10280,10245,10303,10346,10251,10384,10395,9966,10407,10472,10568,10389,10689,10552,10261,10815,10836,10824,10912,10967,10669,9566,9576,10939,9663,11096,10922,11276,11232,11378,11529,11433,11403,11646,11710,11712,11869,12143,12124,12305,12464,12592,12755,12861,11561,11601,13053,12933,13797,14892,14885,15211],"dd":[-0.0,-0.0,-0.0,-2.5,-7.9,-0.7,-0.5,-1.5,-0.0,-0.8,-5.4,-0.2,-0.1,-0.7,-0.3,-0.1,-1.2,-0.1,-0.1,-4.2,-0.4,-0.1,-0.5,-2.2,-0.0,-1.6,-4.3,-0.0,-0.0,-0.4,-0.0,-0.0,-2.7,-12.8,-12.7,-0.8,-12.4,-0.0,-1.7,-0.0,-0.5,-0.3,-0.0,-1.4,-1.7,-0.0,-0.0,-0.4,-0.0,-0.0,-1.2,-0.0,-0.0,-0.9,-0.0,-0.2,-10.3,-10.0,-0.1,-3.1,-0.0,-0.0,-0.5,-0.0],"y":{"2017":-1.71,"2018":5.48,"2019":1.09,"2020":2.98,"2021":-8.15,"2022":14.37,"2023":3.63,"2024":7.91,"2025":7.67,"2026":11.9}},"xau_d48_11":{"e":[10008,10079,10132,10189,10183,10252,10318,10335,10369,10323,10407,10442,10477,10435,10505,10508,10459,10520,10566,10481,10496,10163,10714,10792,10903,10933,10877,10805,11104,11049,11214,11279,11297,11251,11294,11474,11445,11486,11605,11666,11691,11746,11802,11913,11984,12092,12160,12213,12299,12252,12114,12416,12462,12411,12616,12940,12994,12855,13403,13332,14025,14403,14326,14401],"dd":[-0.0,-0.0,-0.0,-0.0,-0.3,-0.0,-0.2,-0.1,-0.2,-0.7,-0.0,-0.0,-0.1,-0.6,-0.0,-0.0,-0.5,-0.1,-0.1,-0.9,-0.8,-4.0,-0.1,-0.1,-0.0,-0.5,-1.0,-2.4,-0.0,-0.9,-0.2,-0.0,-0.1,-1.0,-0.8,-0.0,-0.6,-0.2,-0.0,-0.0,-0.0,-0.3,-0.4,-0.0,-0.0,-0.0,-0.0,-0.1,-0.0,-0.7,-1.8,-0.0,-0.3,-1.5,-0.7,-0.0,-1.0,-2.1,-0.0,-1.3,-0.0,-0.0,-1.9,-1.4],"y":{"2017":3.05,"2018":0.38,"2019":-0.01,"2020":6.14,"2021":2.94,"2022":2.4,"2023":4.79,"2024":1.49,"2025":10.92,"2026":4.84}},"xau_d48t":{"e":[10015,10149,10241,10343,10330,10474,10592,10627,10696,10351,10771,10842,10898,10808,10959,10757,10704,10943,11055,10969,10984,10654,11255,11417,11628,11625,11513,11865,12074,12042,12262,12379,12387,12549,12278,12760,12712,12846,13064,13150,13208,13290,13403,13602,13724,13863,13984,14090,14233,14137,13861,14464,14687,14419,14830,15476,15455,15177,16266,16063,17445,18177,17917,18067],"dd":[-0.0,-0.0,-0.0,-0.0,-0.5,-0.1,-0.4,-0.2,-0.4,-3.6,-0.0,-0.0,-0.2,-1.2,-0.0,-1.9,-2.4,-0.2,-0.1,-0.9,-0.8,-3.8,-0.2,-0.3,-0.0,-1.2,-2.1,-0.7,-0.0,-0.8,-0.3,-0.0,-0.2,-0.0,-2.2,-0.1,-0.8,-0.0,-0.0,-0.0,-0.0,-0.5,-0.7,-0.0,-0.0,-0.0,-0.0,-0.1,-0.0,-1.2,-3.1,-0.0,-0.0,-2.6,-1.1,-0.0,-1.7,-3.5,-0.0,-2.6,-0.0,-0.0,-3.1,-2.3],"y":{"2017":5.63,"2018":1.23,"2019":0.64,"2020":9.12,"2021":4.64,"2022":6.12,"2023":6.43,"2024":2.23,"2025":17.45,"2026":7.09}},"xau_d24_48t":{"e":[10023,10130,9936,10445,10328,10588,10528,10760,10754,10380,10776,11043,11085,11090,11257,11075,10907,11272,11453,11347,11351,11032,11851,12093,12412,12438,12271,12884,13122,12771,13405,13570,13541,13824,13461,14178,14112,13582,14533,14371,14784,14913,14968,15351,15463,15722,15910,16128,16318,16106,15553,16647,17016,16862,17324,18155,17743,17498,19173,18891,21010,22130,21800,22038],"dd":[-0.0,-0.3,-2.7,-0.0,-1.5,-0.2,-1.1,-0.0,-1.6,-5.1,-1.4,-0.0,-0.6,-0.9,-0.1,-1.8,-3.3,-0.2,-0.1,-1.1,-1.0,-3.8,-0.5,-0.6,-0.0,-1.6,-2.9,-0.5,-0.0,-3.2,-0.4,-0.1,-0.6,-0.0,-2.6,-0.1,-1.1,-4.8,-0.0,-1.5,-0.0,-0.7,-1.3,-0.0,-0.0,-0.0,-0.0,-0.2,-0.0,-1.8,-5.2,-0.0,-0.0,-2.0,-1.0,-0.0,-3.1,-4.5,-0.0,-3.1,-0.0,-0.0,-3.7,-2.7],"y":{"2017":7.2,"2018":2.44,"2019":1.12,"2020":13.88,"2021":6.94,"2022":5.82,"2023":10.61,"2024":4.8,"2025":19.77,"2026":9.39}}}},"bear":{"t":["2016-11","2017-01","2017-03","2017-05","2017-06","2017-08","2017-10","2017-12","2018-02","2018-04","2018-06","2018-07","2018-09","2018-11","2019-01","2019-03","2019-05","2019-06","2019-08","2019-10","2019-12","2020-02","2020-04","2020-05","2020-07","2020-09","2020-11","2021-01","2021-03","2021-04","2021-06","2021-08","2021-10","2021-12","2022-02","2022-04","2022-05","2022-07","2022-09","2022-11","2023-01","2023-03","2023-04","2023-06","2023-08","2023-10","2023-12","2024-02","2024-03","2024-05","2024-07","2024-09","2024-11","2025-01","2025-02","2025-04","2025-06","2025-08","2025-10","2025-12","2026-01","2026-03","2026-05","2026-06"],"s":{"bear_aw90":{"e":[9995,10123,10255,10398,10607,10582,6988,10868,11108,11079,9679,11354,11407,11011,11695,11706,11405,11833,11723,11333,10720,6268,12142,12219,12497,12357,11897,11764,12709,12767,12980,13059,12529,10795,10954,13022,13299,13258,13228,13647,13566,13628,13801,13703,13949,14133,14263,14267,14185,14664,14956,15052,15159,15328,15287,15364,13930,13944,15516,15515,15772,15927,15761,15680],"dd":[-0.0,-0.5,-0.0,-0.0,-0.3,-2.6,-35.7,-0.0,-0.0,-2.2,-14.5,-0.6,-1.0,-4.9,-0.0,-0.4,-3.5,-0.4,-1.7,-5.0,-10.1,-47.5,-0.7,-1.2,-0.0,-1.8,-5.4,-7.3,-0.0,-0.3,-0.0,-0.0,-4.1,-17.3,-16.1,-0.8,-0.2,-0.9,-1.8,-0.0,-0.7,-1.1,-0.4,-1.1,-0.0,-0.0,-0.0,-0.4,-1.1,-0.0,-0.0,-0.0,-0.0,-0.1,-0.8,-0.9,-10.2,-10.1,-0.0,-1.0,-0.0,-0.0,-1.1,-1.6],"y":{"2017":9.9,"2018":6.16,"2019":-18.92,"2020":32.45,"2021":-9.44,"2022":20.53,"2023":4.46,"2024":7.55,"2025":2.42,"2026":-0.25}},"bear_d24":{"e":[10030,10293,10479,10668,10371,10728,10986,10644,10725,10637,10531,11124,11152,11195,11449,11467,11147,11516,11560,11533,11389,10687,11946,12092,12270,12339,12233,12651,12699,12744,12819,12877,12884,13039,12687,13284,13262,13399,13591,13098,13664,13776,13691,13968,14034,14257,14354,14535,14628,14531,14230,14331,14511,14901,14939,15018,15159,15147,15317,15340,15485,15525,15326,15226],"dd":[-0.0,-0.0,-0.0,-0.0,-3.3,-0.6,-0.7,-3.7,-3.0,-3.8,-4.8,-0.3,-0.8,-1.4,-0.2,-0.4,-3.2,-0.3,-0.7,-0.9,-2.1,-8.2,-0.0,-0.8,-0.0,-0.6,-1.5,-0.0,-0.0,-0.1,-0.2,-0.1,-0.8,-0.3,-3.0,-0.1,-0.6,-0.0,-0.0,-4.0,-0.0,-0.1,-1.1,-0.0,-0.0,-0.0,-0.0,-0.0,-0.1,-1.1,-3.2,-2.5,-1.9,-0.1,-0.2,-0.3,-0.3,-0.4,-0.0,-0.4,-0.0,-0.0,-1.3,-1.9],"y":{"2017":4.37,"2018":7.56,"2019":-2.22,"2020":12.69,"2021":1.42,"2022":2.8,"2023":10.06,"2024":3.19,"2025":3.59,"2026":-1.42}},"bear_d48t":{"e":[10059,10566,10906,10581,9757,9140,11209,11312,11571,10326,11735,12042,12148,11829,12357,12010,11540,12384,12568,12515,12225,10833,13233,13458,13696,13730,13518,13778,14217,13997,14495,14687,14474,14928,14511,15308,15253,15479,15752,15999,16105,16252,16457,16687,16875,17125,17297,17439,17613,17568,17278,17848,17954,17788,18074,18269,17873,17865,18526,18553,18847,18988,18930,18985],"dd":[-0.0,-0.0,-0.0,-4.0,-11.5,-17.1,-1.1,-0.5,-1.1,-11.7,-0.1,-0.0,-0.5,-3.1,-0.1,-3.2,-7.0,-0.2,-1.2,-1.7,-4.0,-14.9,-0.3,-1.1,-0.0,-1.1,-2.7,-2.8,-0.0,-1.5,-0.4,-0.0,-1.6,-0.0,-2.8,-0.1,-1.1,-0.0,-0.0,-0.0,-0.0,-0.7,-0.7,-0.0,-0.0,-0.0,-0.0,-0.1,-0.0,-0.9,-2.5,-0.0,-0.0,-1.4,-0.6,-0.5,-2.6,-2.7,-0.0,-0.7,-0.0,-0.0,-0.7,-0.4],"y":{"2017":10.3,"2018":7.02,"2019":-4.56,"2020":19.88,"2021":4.33,"2022":8.09,"2023":9.09,"2024":2.03,"2025":5.12,"2026":1.78}},"bear_d24_48t":{"e":[10089,10860,11385,11249,10128,9868,12195,11956,12296,10963,12265,13166,13300,13024,13806,13477,12686,13900,14128,14048,13614,11520,15179,15549,15967,16069,15752,16429,16916,16741,17314,17564,17358,17968,17198,18592,18515,18878,19344,19097,19768,20028,20148,20656,20909,21382,21652,21974,22241,22100,21508,22179,22465,22689,23012,23287,23032,23012,23843,23893,24332,24513,24255,24210],"dd":[-0.0,-0.0,-0.0,-3.4,-13.0,-15.2,-1.6,-3.5,-3.1,-13.7,-3.4,-0.0,-1.1,-3.2,-0.2,-2.9,-8.6,-0.0,-1.7,-2.2,-5.2,-19.8,-0.2,-1.3,-0.0,-1.4,-3.4,-2.0,-0.0,-1.0,-0.5,-0.1,-1.6,-0.0,-4.3,-0.2,-1.3,-0.0,-0.0,-2.0,-0.0,-0.7,-1.1,-0.0,-0.0,-0.0,-0.0,-0.0,-0.0,-1.3,-4.0,-1.0,-0.8,-0.9,-0.5,-0.6,-1.7,-1.8,-0.0,-0.8,-0.0,-0.0,-1.1,-1.3],"y":{"2017":14.31,"2018":13.27,"2019":-5.92,"2020":29.02,"2021":4.73,"2022":8.85,"2023":14.52,"2024":3.73,"2025":6.38,"2026":0.46}}}}};
+
+const TABS = {
+  std: {
+    label: "Standard $10k (4–6 Eng)",
+    title: "พอร์ต Standard $10,000 แชร์มาร์จิ้น (1x Real Slippage + Comm $7 + Swap)",
+    sub: "เทียบพอร์ต 4 สินทรัพย์เก่า vs พอร์ตอัปเกรด 5–6 Engine (Donchian 24h/48h+Tilt2x + WTI + BRENT + USDJPY)",
+    unit: "$",
+    series: [
+      { key: "std_old4", label: "OLD 4-Asset (Classic XAU)", varColor: "--chart-4", kpi: { cagr: "+10.62%", dd: "29.1%", cal: "0.37", sh: "0.56", fin: "$27,487", yrs: "9/10" } },
+      { key: "std_new5_2448", label: "NEW 5-Eng (Don24+48T2)", varColor: "--chart-2", kpi: { cagr: "+13.10%", dd: "22.0%", cal: "0.60", sh: "0.73", fin: "$34,314", yrs: "9/10" } },
+      { key: "std_new6", label: "NEW 6-Eng (Champion 1x)", varColor: "--chart-1", kpi: { cagr: "+14.70%", dd: "20.4%", cal: "0.72", sh: "0.76", fin: "$39,525", yrs: "9/10" } },
+      { key: "std_new5_2x", label: "NEW 5-Eng (2x Turbo)", varColor: "--chart-3", kpi: { cagr: "+19.31%", dd: "35.1%", cal: "0.55", sh: "0.69", fin: "$58,628", yrs: "9/10" } }
+    ]
+  },
+  cent: {
+    label: "Cent $100 (10,000 USC)",
+    title: "พอร์ตบัญชี Cent $100 (10,000 USC • Spread 2.0x = 67 pts • $0 Comm • Swap-Free Gold)",
+    sub: "เงินจริง $100 บนบัญชี Cent — บวกครบ 10/10 ปี บน XAUUSDc Dual-Structure!",
+    unit: "$",
+    series: [
+      { key: "cent_d48_11", label: "Don48h(1.1) UltraSafe", varColor: "--chart-4", kpi: { cagr: "+3.88%", dd: "6.3%", cal: "0.62", sh: "0.85", fin: "$143.86", yrs: "10/10" } },
+      { key: "cent_d48t", label: "Don48h+Tilt2x Solo", varColor: "--chart-2", kpi: { cagr: "+6.23%", dd: "10.5%", cal: "0.59", sh: "0.70", fin: "$178.10", yrs: "10/10" } },
+      { key: "cent_d24_48t", label: "Dual(Don24+48T2) Solo", varColor: "--chart-1", kpi: { cagr: "+8.56%", dd: "10.4%", cal: "0.82", sh: "0.82", fin: "$219.11", yrs: "10/10" } },
+      { key: "cent_d24_48t_jpy", label: "Dual XAUc + USDJPYc", varColor: "--chart-3", kpi: { cagr: "+9.79%", dd: "21.0%", cal: "0.47", sh: "0.59", fin: "$254.94", yrs: "9/10" } }
+    ]
+  },
+  xau: {
+    label: "XAUUSD วิวัฒนาการ",
+    title: "วิวัฒนาการบอททองคำตัวเดียว (XAUUSD • $10,000 • Real Slippage 1x)",
+    sub: "จาก Classic AW90 (Stage 9) สู่ Donchian 48h UltraSafe (DD 7.6%) และ Dual Don24+Don48+Tilt2x (+8.63%, Sh 0.85!)",
+    unit: "$",
+    series: [
+      { key: "xau_old", label: "Classic AW90 (Stage 9)", varColor: "--chart-4", kpi: { cagr: "+4.58%", dd: "19.1%", cal: "0.24", sh: "0.45", fin: "$15,211", yrs: "8/10" } },
+      { key: "xau_d48_11", label: "Don48h(1.1) UltraSafe", varColor: "--chart-2", kpi: { cagr: "+3.88%", dd: "7.6%", cal: "0.51", sh: "0.85", fin: "$14,401", yrs: "9/10" } },
+      { key: "xau_d48t", label: "Don48h+Tilt2x (120/120)", varColor: "--chart-3", kpi: { cagr: "+6.38%", dd: "18.3%", cal: "0.35", sh: "0.77", fin: "$18,067", yrs: "10/10" } },
+      { key: "xau_d24_48t", label: "Dual Don24+Don48T2", varColor: "--chart-1", kpi: { cagr: "+8.63%", dd: "17.6%", cal: "0.49", sh: "0.85", fin: "$22,038", yrs: "10/10" } }
+    ]
+  },
+  bear: {
+    label: "ตลาดหมีจำลอง -78.4%",
+    title: "ทดสอบนรกตลาดหมีทองคำจำลอง -78.4% ($4,300 → $928 • 1x Real Slippage)",
+    sub: "Buy-Only แตก 0/20 แต่ Stop-Grid Hedge + Donchian 24h/48h+Tilt2x กลับทำกำไร +9.55%/ปี ในตลาดขาลง!",
+    unit: "$",
+    series: [
+      { key: "bear_aw90", label: "Classic AW90 (Bear)", varColor: "--chart-4", kpi: { cagr: "+4.81%", dd: "56.3%", cal: "0.09", sh: "0.27", fin: "$15,680", yrs: "7/10" } },
+      { key: "bear_d24", label: "Don24h (DD ต่ำสุด 10.8%!)", varColor: "--chart-2", kpi: { cagr: "+4.41%", dd: "10.8%", cal: "0.41", sh: "0.58", fin: "$15,226", yrs: "8/10" } },
+      { key: "bear_d48t", label: "Don48h+Tilt2x (Bear)", varColor: "--chart-3", kpi: { cagr: "+6.83%", dd: "50.0%", cal: "0.14", sh: "0.42", fin: "$18,985", yrs: "9/10" } },
+      { key: "bear_d24_48t", label: "Dual Don24+48T2 (Bear)", varColor: "--chart-1", kpi: { cagr: "+9.55%", dd: "44.9%", cal: "0.21", sh: "0.56", fin: "$24,210", yrs: "9/10" } }
+    ]
+  }
+};
+
+let activeTab = "std";
+let hiddenKeys = new Set();
+let sortCol = "bull_sh";
+let sortDesc = true;
+let hoverIdx = -1;
+
+function getColor(varName, fallback) {
+  const v = getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
+  return v || fallback;
+}
+function palette(s) {
+  const fb = { "--chart-1": "#3b82f6", "--chart-2": "#10b981", "--chart-3": "#f59e0b", "--chart-4": "#94a3b8" };
+  return getColor(s.varColor, fb[s.varColor] || "#3b82f6");
+}
+
+function renderTabs() {
+  const bar = document.getElementById("tabBar");
+  bar.innerHTML = Object.entries(TABS).map(([id, cfg]) => {
+    const active = id === activeTab;
+    return `<button data-tab="${id}" class="px-3 py-1.5 rounded-lg text-xs font-medium transition-colors border ${
+      active
+        ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-transparent"
+        : "bg-[var(--card)] text-[var(--muted-foreground)] border-[var(--border)] hover:text-[var(--foreground)]"
+    }">${cfg.label}</button>`;
+  }).join("");
+  bar.querySelectorAll("button").forEach(btn => {
+    btn.onclick = () => { activeTab = btn.dataset.tab; hiddenKeys.clear(); hoverIdx = -1; renderAll(); };
+  });
+}
+
+function renderKPIs() {
+  const cfg = TABS[activeTab];
+  document.getElementById("chartTitle").textContent = cfg.title;
+  document.getElementById("chartSub").textContent = cfg.sub;
+  const grid = document.getElementById("kpiGrid");
+  grid.innerHTML = cfg.series.map(s => {
+    const col = palette(s);
+    const dim = hiddenKeys.has(s.key) ? "opacity-45" : "";
+    return `
+      <div data-toggle="${s.key}" class="cursor-pointer bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-1.5 transition-opacity ${dim}">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${col}"></span>
+          <span class="text-xs font-semibold truncate text-[var(--foreground)]">${s.label}</span>
+        </div>
+        <div class="flex items-baseline justify-between">
+          <span class="text-lg font-bold font-mono tabular-nums text-[var(--foreground)]">${s.kpi.cagr}</span>
+          <span class="text-xs font-mono text-[var(--muted-foreground)]">${s.kpi.fin}</span>
+        </div>
+        <div class="flex items-center justify-between text-xs font-mono text-[var(--muted-foreground)] pt-1 border-t border-[var(--card-border)]">
+          <span>DD ${s.kpi.dd}</span>
+          <span>Cal ${s.kpi.cal}</span>
+          <span>Sh ${s.kpi.sh}</span>
+        </div>
+      </div>`;
+  }).join("");
+  grid.querySelectorAll("[data-toggle]").forEach(el => {
+    el.onclick = () => toggleKey(el.dataset.toggle);
+  });
+
+  const leg = document.getElementById("legendBar");
+  leg.innerHTML = cfg.series.map(s => {
+    const col = palette(s);
+    const off = hiddenKeys.has(s.key);
+    return `<button data-leg="${s.key}" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs border border-[var(--border)] transition-opacity ${off ? "opacity-40 line-through" : ""}">
+      <span class="w-2 h-2 rounded-full" style="background:${col}"></span>
+      <span>${s.label}</span>
+    </button>`;
+  }).join("");
+  leg.querySelectorAll("button").forEach(b => b.onclick = () => toggleKey(b.dataset.leg));
+}
+
+function toggleKey(k) {
+  const cfg = TABS[activeTab];
+  if (hiddenKeys.has(k)) hiddenKeys.delete(k);
+  else if (hiddenKeys.size < cfg.series.length - 1) hiddenKeys.add(k);
+  renderKPIs();
+  drawCharts();
+}
+
+function setupCanvas(canvas) {
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  canvas.width = Math.max(300, Math.floor(rect.width * dpr));
+  canvas.height = Math.max(120, Math.floor(rect.height * dpr));
+  const ctx = canvas.getContext("2d");
+  ctx.scale(dpr, dpr);
+  return { ctx, w: rect.width, h: rect.height };
+}
+
+function drawLineChart(canvas, group, seriesList, field, isDD) {
+  const { ctx, w, h } = setupCanvas(canvas);
+  const pad = { l: 58, r: 16, t: 14, b: 26 };
+  const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+  const vis = seriesList.filter(s => !hiddenKeys.has(s.key));
+  const dates = group.t;
+  const n = dates.length;
+
+  let mn = Infinity, mx = -Infinity;
+  vis.forEach(s => {
+    group.s[s.key][field].forEach(v => { if (v < mn) mn = v; if (v > mx) mx = v; });
+  });
+  if (isDD) { mx = 0; mn = Math.min(mn * 1.12, -5); }
+  else { const span = Math.max(1, mx - mn); mn = Math.max(0, mn - span * 0.06); mx = mx + span * 0.06; }
+
+  const fg = getColor("--foreground", "#e2e8f0");
+  const muted = getColor("--muted-foreground", "#94a3b8");
+  const border = getColor("--card-border", "rgba(148,163,184,0.2)");
+
+  ctx.clearRect(0, 0, w, h);
+  ctx.font = "12px ui-monospace, SFMono-Regular, Menlo, monospace";
+
+  // Horizontal grid lines
+  const ticks = isDD ? 4 : 5;
+  for (let i = 0; i <= ticks; i++) {
+    const f = i / ticks;
+    const val = mx - f * (mx - mn);
+    const y = pad.t + f * ph;
+    ctx.strokeStyle = border;
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+    ctx.fillStyle = muted;
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+    const txt = isDD ? `${val.toFixed(0)}%` : (val >= 1000 ? `$${(val/1000).toFixed(1)}k` : `$${val.toFixed(0)}`);
+    ctx.fillText(txt, pad.l - 8, y);
+  }
+
+  // X-axis year labels
+  ctx.fillStyle = muted;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "top";
+  const seenYr = new Set();
+  for (let i = 0; i < n; i++) {
+    const yr = dates[i].slice(0, 4);
+    if (!seenYr.has(yr) && yr >= "2017") {
+      seenYr.add(yr);
+      const x = pad.l + (i / (n - 1)) * pw;
+      if (x > pad.l + 15 && x < w - pad.r - 12) ctx.fillText(yr, x, h - 18);
+    }
+  }
+
+  // Lines
+  vis.forEach(s => {
+    const arr = group.s[s.key][field];
+    const col = palette(s);
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    for (let i = 0; i < n; i++) {
+      const x = pad.l + (i / (n - 1)) * pw;
+      const y = pad.t + ((mx - arr[i]) / (mx - mn)) * ph;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    if (isDD) {
+      ctx.fillStyle = col;
+      ctx.globalAlpha = 0.08;
+      ctx.lineTo(pad.l + pw, pad.t);
+      ctx.lineTo(pad.l, pad.t);
+      ctx.closePath();
+      ctx.fill();
+      ctx.globalAlpha = 1.0;
+    }
+  });
+
+  // Hover crosshair
+  if (hoverIdx >= 0 && hoverIdx < n) {
+    const x = pad.l + (hoverIdx / (n - 1)) * pw;
+    ctx.strokeStyle = muted;
+    ctx.setLineDash([3, 3]);
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+    ctx.setLineDash([]);
+    vis.forEach(s => {
+      const val = group.s[s.key][field][hoverIdx];
+      const y = pad.t + ((mx - val) / (mx - mn)) * ph;
+      ctx.fillStyle = palette(s);
+      ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = fg; ctx.lineWidth = 1; ctx.stroke();
+    });
+  }
+}
+
+function drawYearlyBars() {
+  const canvas = document.getElementById("yrCanvas");
+  const { ctx, w, h } = setupCanvas(canvas);
+  const cfg = TABS[activeTab];
+  const group = DATA[activeTab];
+  const vis = cfg.series.filter(s => !hiddenKeys.has(s.key));
+  const years = ["2017","2018","2019","2020","2021","2022","2023","2024","2025","2026"];
+  const pad = { l: 48, r: 16, t: 16, b: 28 };
+  const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+  let mn = 0, mx = 5;
+  vis.forEach(s => years.forEach(y => {
+    const v = group.s[s.key].y[y] || 0;
+    if (v < mn) mn = v; if (v > mx) mx = v;
+  }));
+  mn = Math.min(0, Math.floor(mn / 5) * 5 - 2);
+  mx = Math.ceil(mx / 5) * 5 + 2;
+
+  const muted = getColor("--muted-foreground", "#94a3b8");
+  const border = getColor("--card-border", "rgba(148,163,184,0.2)");
+  ctx.clearRect(0, 0, w, h);
+  ctx.font = "12px ui-monospace, SFMono-Regular, Menlo, monospace";
+
+  for (let i = 0; i <= 4; i++) {
+    const f = i / 4;
+    const val = mx - f * (mx - mn);
+    const y = pad.t + f * ph;
+    ctx.strokeStyle = border;
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+    ctx.fillStyle = muted; ctx.textAlign = "right"; ctx.textBaseline = "middle";
+    ctx.fillText(`${val.toFixed(0)}%`, pad.l - 6, y);
+  }
+  const y0 = pad.t + ((mx - 0) / (mx - mn)) * ph;
+  ctx.strokeStyle = muted; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(pad.l, y0); ctx.lineTo(w - pad.r, y0); ctx.stroke();
+
+  const gw = pw / years.length;
+  const bw = Math.max(6, (gw * 0.76) / vis.length);
+  years.forEach((yr, yi) => {
+    const gx = pad.l + yi * gw + gw * 0.12;
+    vis.forEach((s, si) => {
+      const v = group.s[s.key].y[yr] || 0;
+      const yv = pad.t + ((mx - v) / (mx - mn)) * ph;
+      ctx.fillStyle = palette(s);
+      ctx.fillRect(gx + si * bw, Math.min(y0, yv), Math.max(3, bw - 2), Math.max(1, Math.abs(yv - y0)));
+    });
+    ctx.fillStyle = muted; ctx.textAlign = "center"; ctx.textBaseline = "top";
+    ctx.fillText(yr, pad.l + (yi + 0.5) * gw, h - 20);
+  });
+}
+
+function drawCharts() {
+  const cfg = TABS[activeTab];
+  const group = DATA[activeTab];
+  drawLineChart(document.getElementById("eqCanvas"), group, cfg.series, "e", false);
+  drawLineChart(document.getElementById("ddCanvas"), group, cfg.series, "dd", true);
+  drawYearlyBars();
+}
+
+function attachHover(canvasId) {
+  const canvas = document.getElementById(canvasId);
+  const tip = document.getElementById("eqTooltip");
+  canvas.addEventListener("mousemove", e => {
+    const rect = canvas.getBoundingClientRect();
+    const padL = 58, padR = 16;
+    const rel = (e.clientX - rect.left - padL) / (rect.width - padL - padR);
+    const group = DATA[activeTab];
+    const n = group.t.length;
+    const idx = Math.max(0, Math.min(n - 1, Math.round(rel * (n - 1))));
+    hoverIdx = idx;
+    drawCharts();
+    const cfg = TABS[activeTab];
+    const vis = cfg.series.filter(s => !hiddenKeys.has(s.key));
+    tip.innerHTML = `<div class="font-semibold text-[var(--foreground)] border-b border-[var(--card-border)] pb-1">${group.t[idx]}</div>` +
+      vis.map(s => {
+        const eq = group.s[s.key].e[idx];
+        const dd = group.s[s.key].dd[idx];
+        const eqStr = activeTab === "cent" ? `$${eq.toFixed(1)}` : `$${eq.toLocaleString()}`;
+        return `<div class="flex items-center justify-between gap-4 font-mono">
+          <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background:${palette(s)}"></span>${s.label}</span>
+          <span>${eqStr} <span class="text-[var(--muted-foreground)]">(${dd.toFixed(1)}%)</span></span>
+        </div>`;
+      }).join("");
+    tip.classList.remove("hidden");
+    const eqRect = document.getElementById("eqCanvas").getBoundingClientRect();
+    const left = Math.min(eqRect.width - tip.offsetWidth - 10, Math.max(64, e.clientX - eqRect.left + 12));
+    tip.style.left = left + "px";
+    tip.style.top = "12px";
+  });
+  canvas.addEventListener("mouseleave", () => {
+    hoverIdx = -1;
+    tip.classList.add("hidden");
+    drawCharts();
+  });
+}
+
+function renderScorecard() {
+  const rows = [...DATA.summary].sort((a, b) => {
+    const av = a[sortCol], bv = b[sortCol];
+    if (typeof av === "string") return sortDesc ? bv.localeCompare(av) : av.localeCompare(bv);
+    return sortDesc ? bv - av : av - bv;
+  });
+  const body = document.getElementById("scoreBody");
+  body.innerHTML = rows.map(r => {
+    const ok120 = r.tot_mc === 120;
+    const badge = ok120
+      ? `<span class="px-1.5 py-0.5 rounded bg-[var(--success)]/15 text-[var(--success)] font-semibold">${r.tot_mc}/120</span>`
+      : `<span class="text-[var(--muted-foreground)]">${r.tot_mc}/120</span>`;
+    return `<tr class="hover:bg-[var(--background)]/60">
+      <td class="py-2 pr-3 font-sans font-medium text-[var(--foreground)]">${r.name}</td>
+      <td class="py-2 px-2 text-right">${badge}</td>
+      <td class="py-2 px-2 text-right text-[var(--success)]">+${r.bull_cagr.toFixed(2)}%</td>
+      <td class="py-2 px-2 text-right">${r.bull_dd.toFixed(1)}%</td>
+      <td class="py-2 px-2 text-right font-semibold">${r.bull_sh.toFixed(2)}</td>
+      <td class="py-2 px-2 text-right text-[var(--success)]">+${r.bear_cagr.toFixed(2)}%</td>
+      <td class="py-2 px-2 text-right">${r.bear_dd.toFixed(1)}%</td>
+      <td class="py-2 px-2 text-right text-[var(--success)]">+${r.c2_cagr.toFixed(2)}%</td>
+      <td class="py-2 px-2 text-right">${r.c2_dd.toFixed(1)}%</td>
+      <td class="py-2 pl-2 text-right font-semibold">${r.c2_sh.toFixed(2)}</td>
+    </tr>`;
+  }).join("");
+}
+
+document.querySelectorAll("th[data-sort]").forEach(th => {
+  th.onclick = () => {
+    const c = th.dataset.sort;
+    if (sortCol === c) sortDesc = !sortDesc;
+    else { sortCol = c; sortDesc = true; }
+    renderScorecard();
+  };
+});
+
+function renderAll() {
+  renderTabs();
+  renderKPIs();
+  drawCharts();
+  renderScorecard();
+}
+
+attachHover("eqCanvas");
+attachHover("ddCanvas");
+window.addEventListener("resize", drawCharts);
+window.addEventListener("themechange", renderAll);
+renderAll();
+</script>
+</body>
+</html>

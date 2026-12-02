@@ -1,0 +1,87 @@
+{
+  "DOLLARIDXUSD": null,
+  "AUDUSD": {
+    "label": "AUDUSD s=1.4 fh=0 sm=1.2 lm=1.5 tv=1.15 d=6",
+    "mc_tot": 20,
+    "mc_full": "12/12",
+    "mc_oos": "8/8",
+    "med_cagr": 1.0844959051431902,
+    "med_dd": 16.965785676556365,
+    "worst_dd": 17.575906644453436,
+    "med_cal": 0.06392738163211201,
+    "med_sh": 0.19143405635557936,
+    "rounds": 81,
+    "max_d": 497.3541666666667,
+    "params": {
+      "first_half": 0,
+      "step_val": 1.4,
+      "step_mult": 1.2,
+      "lot_mult": 1.5,
+      "target_val": 1.15,
+      "decay_orders": 6
+    }
+  },
+  "USDCAD": {
+    "label": "USDCAD s=2.1 fh=1 sm=1.0 lm=2.0 tv=1.15 d=6",
+    "mc_tot": 20,
+    "mc_full": "12/12",
+    "mc_oos": "8/8",
+    "med_cagr": 0.9044532390112603,
+    "med_dd": 16.7893347295951,
+    "worst_dd": 20.11316725033759,
+    "med_cal": 0.05387068802652957,
+    "med_sh": 0.1276193274653507,
+    "rounds": 52,
+    "max_d": 857.9833333333333,
+    "params": {
+      "first_half": 1,
+      "step_val": 2.1,
+      "step_mult": 1.0,
+      "lot_mult": 2.0,
+      "target_val": 1.15,
+      "decay_orders": 6
+    }
+  },
+  "USDCHF": {
+    "label": "USDCHF s=0.95 fh=0 sm=1.0 lm=2.0 tv=0.6 d=0",
+    "mc_tot": 20,
+    "mc_full": "12/12",
+    "mc_oos": "8/8",
+    "med_cagr": 1.2921400032654962,
+    "med_dd": 26.55654340422802,
+    "worst_dd": 28.986126144325365,
+    "med_cal": 0.048656180914350734,
+    "med_sh": 0.1425032049244581,
+    "rounds": 220,
+    "max_d": 287.78333333333336,
+    "params": {
+      "first_half": 0,
+      "step_val": 0.95,
+      "step_mult": 1.0,
+      "lot_mult": 2.0,
+      "target_val": 0.6,
+      "decay_orders": 0
+    }
+  },
+  "NZDUSD": {
+    "label": "NZDUSD s=1.4 fh=0 sm=1.2 lm=2.0 tv=0.6 d=0",
+    "mc_tot": 20,
+    "mc_full": "12/12",
+    "mc_oos": "8/8",
+    "med_cagr": 0.8828268162549779,
+    "med_dd": 8.791351122227113,
+    "worst_dd": 8.886085138001071,
+    "med_cal": 0.10041992338701312,
+    "med_sh": 0.18968831569359434,
+    "rounds": 120,
+    "max_d": 284.68611111111113,
+    "params": {
+      "first_half": 0,
+      "step_val": 1.4,
+      "step_mult": 1.2,
+      "lot_mult": 2.0,
+      "target_val": 0.6,
+      "decay_orders": 0
+    }
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "oil_best": {
+    "BRENTCMDUSD": {
+      "label": "BRENTCMDUSD s=1.75 fh=0 sm=1.2 lm=2.0 tv=1.15 dec=0",
+      "mc_full": "20/20",
+      "mc_oos": "10/10",
+      "mc_tot": 30,
+      "med_cagr": 2.290160678934272,
+      "med_dd": 7.0068002726952745,
+      "worst_dd": 30.82973344340134,
+      "med_calmar": 0.32722122811493254,
+      "med_sharpe": 0.5766808082727412,
+      "med_max_d": 939.9284722222222,
+      "med_slip": 0.0,
+      "min_ml": 15909.212876212516,
+      "sf_cagr": 0.8951135010924149,
+      "params": "s=1.75 fh=0 sm=1.2 lm=2.0 tv=1.15 dec=0"
+    },
+    "LIGHTCMDUSD": {
+      "label": "LIGHTCMDUSD s=0.5 fh=1 sm=1.0 lm=1.5 tv=1.15 dec=0",
+      "mc_full": "20/20",
+      "mc_oos": "10/10",
+      "mc_tot": 30,
+      "med_cagr": 8.908696794404769,
+      "med_dd": 14.701619328455472,
+      "worst_dd": 17.505590321729564,
+      "med_calmar": 0.6071892394310356,
+      "med_sharpe": 0.8299942142622042,
+      "med_max_d": 110.92291666666667,
+      "med_slip": 0.0,
+      "min_ml": 4300.2763788660395,
+      "sf_cagr": 8.71043824559914,
+      "params": "s=0.5 fh=1 sm=1.0 lm=1.5 tv=1.15 dec=0"
+    }
+  },
+  "portfolios": [
+    {
+      "name": "6-Asset Tuned All-In (Equal Weight)",
+      "assets": [
+        "XAUUSD",
+        "EURUSD",
+        "GBPUSD",
+        "USDJPY",
+        "BRENTCMDUSD",
+        "LIGHTCMDUSD"
+      ],
+      "avg_corr": 0.0031981611181799135,
+      "end": 17819.765277884162,
+      "cagr": 7.0181384925488866,
+      "dd": 7.34151262529563,
+      "calmar": 0.9559526559100997,
+      "sharpe": 1.0260589969162217
+    },
+    {
+      "name": "4-Asset Top-Calmar (XAU + WTI + BRENT + USDJPY)",
+      "assets": [
+        "XAUUSD",
+        "LIGHTCMDUSD",
+        "BRENTCMDUSD",
+        "USDJPY"
+      ],
+      "avg_corr": 0.014874830762051131,
+      "end": 19142.624719438245,
+      "cagr": 7.921670828408955,
+      "dd": 4.822728451935008,
+      "calmar": 1.6425703639255427,
+      "sharpe": 1.2193744074369288
+    },
+    {
+      "name": "3-Asset Core (XAU + WTI + GBPUSD)",
+      "assets": [
+        "XAUUSD",
+        "LIGHTCMDUSD",
+        "GBPUSD"
+      ],
+      "avg_corr": -0.0053708290575726165,
+      "end": 19353.256633792244,
+      "cagr": 8.060417358697357,
+      "dd": 5.663564106399281,
+      "calmar": 1.4232058130303253,
+      "sharpe": 1.144395305496687
+    }
+  ]
+}

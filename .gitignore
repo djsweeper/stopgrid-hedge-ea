@@ -1,0 +1,17 @@
+# Compiled binaries & libraries
+*.so
+*.dll
+*.ex5
+*.o
+
+# Large raw market datasets (download separately)
+*.parquet
+*.bin
+*.npz
+data/
+
+# Python environments & caches
+.venv/
+__pycache__/
+*.pyc
+scratch_*
