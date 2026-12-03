@@ -27,17 +27,17 @@
 
 ---
 
-## ส่วนที่ 2: สอบกองทุน FTMO Swing `$100,000` (`CrisisAlpha_CTA_Overlay.mq5 v2.10`)
+## ส่วนที่ 2: สอบกองทุน FTMO Swing `$100,000` (`CrisisAlpha_CTA_Overlay.mq5 v2.11` — 78 ไฟล์ `.set` รวมทั้งชุด!)
 
-### 5. 🏆 `09_FTMO_100k_Turtle55D_Ph1/` & `Ph2/` — **NEW #1 ULTIMATE KING (Stage 21–22!)**
-- **เปิด 3 กราฟ:** `XAUUSD`, `WTI` (`USOIL`), `BRENT` (`UKOIL`) — **Zero Martingale 100%, Hard SL ทุกไม้ (`Sharpe 1.02`, `PF 2.52`)**
-- **Phase 1 (`+10%`):** โหลด `09_FTMO_100k_Turtle55D_Ph1/` → **`PASS 74.3%`, `FD 0.0%`, `FT 0.3%` (ตกแค่ 1/300!), `EvPass 99.6%` (`Med 177d`)**
-- **Phase 2 (`+5%`):** โหลด `09_FTMO_100k_Turtle55D_Ph2/` → **`FD 0.0%`, `FT 0.3%`, `EvPass 99.5%` (`Med 72d`)**
-- **โอกาสสอบผ่านได้พอร์ต Funded รวม (Unlimited Time):** **`99.1%`!!**
+### 5. 🏆 `13_FTMO_100k_OilHalved_55D_King_*` & `14_...Immortal_Ph1/` — **NEW #1 ALL-TIME CHAMPION (Stage 23!)**
+- **หลักการ Correlation-Aware Risk Budget:** หยุดเบิ้ลความเสี่ยงน้ำมันซ้ำ (`WTI + BRENT` Correl `~0.95`) โดยตั้ง **`XAUUSD` = 2× ของน้ำมันแต่ละตัว** (`Sharpe 1.12`, `PF 2.74`, Walk-Forward `H1=1.16 / H2=1.09` นิ่งเท่ากันทั้ง 2 ครึ่ง!)
+- **`13_...King_Ph1/Ph2/Funded/` (`XAU 2.25% / WTI 1.125% / BRENT 1.125%`):**
+  - `Ph1/Ph2 EvPass 99.5%`, **Funded 2Y รอด `100.0%` (`0/120` แตก!)**, ถอนสดเฉลี่ย **`$14,234`**, **EV ต่อค่าสอบ `$540` = `+$14,087` (`+2,609%` ROI) โดยไม่ต้องเก็บ Buffer!**
+- **`14_...Immortal_Ph1/` (`XAU 2.00% / WTI 1.00% / BRENT 1.00%`):**
+  - **สายอมตะ `0 / 720` ไม่เคยตกเลยแม้แต่ครั้งเดียว!** (`0/300` Ph1, `0/300` Ph2, `0/120` Funded 2Y = **`100.0%` ทุกรายการ!**, **EV `+$12,695`**)
 
-### 6. 💰 `10_FTMO_100k_Turtle55D_Funded_150/` & `Funded_175_Buf2k/` — **เครื่องผลิต Payout รายเดือนหลังสอบผ่าน!**
-- **`Funded_150/` (`Risk 1.50%`, ถอนทุกเดือน):** รอดครบ 2 ปี **`100.0%` (`0/120` พอร์ตแตก!)**, ถอนสดเฉลี่ย **`$12,746`**, **EV ต่อค่าสอบ `$540` = `+$12,626` (`+2,338%` ROI)!**
-- **`Funded_175_Buf2k/` (`Risk 1.75%` + เก็บ Buffer `$2,000` ก่อนถอน):** รอดครบ 2 ปี **`99.2%` (`0.0%` FailDay)**, ถอนสดเฉลี่ย **`$14,220`**, **EV ต่อค่าสอบ `$540` = `+$14,087` (`+2,609%` ROI)!**
+### 6. 🐢 `09_FTMO_100k_Turtle55D_Ph1/Ph2/` & `10_...Funded_150/175/` — Equal-Weight Turtle 55D (Stage 21–22)
+- เปิด 3 กราฟ (`XAUUSD, WTI, BRENT`) Risk เท่ากัน `1.50%` → `Funded 2Y Surv 100.0%`, `EV +$12,626` (หรือ `1.75% + $2k Buf`: `Surv 99.2%`, `EV +$14,087`)
 
 ### 7. ⚡ `11_FTMO_100k_Pyr40D_Speed_Ph1/Ph2/` & `12_FTMO_100k_Pyr40D_Balanced_Ph1/` — **สายสปีด Anti-Martingale Pyramiding**
 - **`Pyr40D_Speed` (`40D 1.5% + Pyr2 Step 2.0 ATR, 1.0×`):** ลดเวลาสอบลงเกือบครึ่ง! **`Ph1 PASS 76.0%` ใน `110 วัน`**, **`Ph2 PASS 74.7%` ใน `43 วัน` (`FD 0.0%`, `EvPass 89.6%`)**
