@@ -3,10 +3,10 @@
 //|                    Symmetric Structural Stop-Grid Hedge EA (MT5) |
 //|           Audited & Verified across 16 Stages (10 Years M1 Data) |
 //+------------------------------------------------------------------+
-#property copyright   "Stop-Grid Hedge Research (Stages 1-22)"
-#property version     "1.11"
-#property description "Directionless Structural Donchian / ATR Stop-Grid Hedge EA (v1.11 Audit-Hardened)"
-#property description "Supports 8-Eng SUPER, Dual Champ #1, 120/120 Unbreakable, Cent $100, Vault 30% HUD, Telegram & Prop DailyCut"
+#property copyright   "Stop-Grid Hedge Research (Stages 1-26)"
+#property version     "1.20"
+#property description "Directionless Structural Donchian / ATR Stop-Grid Hedge EA (v1.20 Smooth Comp + DD-Brake)"
+#property description "Supports 8-Eng SUPER, Smooth Comp, DD-Brake, Dual Champ #1, Cent $100, Vault 30% HUD, Telegram & Prop DailyCut"
 #property strict
 
 #include <Trade/Trade.mqh>
@@ -53,9 +53,12 @@ input ENUM_STRATEGY_PRESET InpPreset         = PRESET_XAU_DUAL_CHAMP1; // Strate
 input long                 InpMagicBase      = 140001;                 // Base Magic Number (Eng2 = Base + 100)
 input string               InpTradeComment   = "SGH_Pro";              // Order Comment Prefix
 
-input group "=== 2. Risk & Pure Equity Compounding ==="
+input group "=== 2. Risk, Smooth Compounding & DD-Brake (v1.20) ==="
 input double               InpBaseLot        = 0.01;                   // Base Lot (per 1x Risk Unit)
 input double               InpCompUnitBal    = 0.0;                    // Compounding Unit (0=Fixed, 10000=Comp 1x, 6667=Comp 1.5x, 5000=Comp 2x XAU)
+input bool                 InpSmoothComp     = false;                  // Stage 23 Smooth Continuous Comp (TRUE=eff_eq/Unit, FALSE=Discrete Step)
+input double               InpDdBrakePct     = 0.0;                    // Optional DD-Brake Threshold % (0=Off, 20.0=Throttle new rounds if DD>=20%)
+input double               InpDdBrakeMult    = 0.50;                   // DD-Brake Lot Multiplier when DD >= InpDdBrakePct (e.g. 0.50x)
 input double               InpMaxBaseLot     = 0.25;                   // Max Base Lot Cap (Liquidity Guard)
 input double               InpMaxOrderLot    = 20.0;                   // Hard Max Single Order Lot
 input int                  InpMaxOrdersSide  = 15;                     // Max Orders Per Side Safety Cap
@@ -322,6 +325,13 @@ void InitVaultTracker()
       g_vaultHwm     = GlobalVariableGet(VaultGvKey("hwm"));
       g_vaultCycleTs = (datetime)MathRound(GlobalVariableGet(VaultGvKey("ts")));
    }
+
+   double cur_eq = AccountInfoDouble(ACCOUNT_EQUITY);
+   if(GlobalVariableCheck(VaultGvKey("pk")))
+      g_peakEquity = MathMax(cur_eq, GlobalVariableGet(VaultGvKey("pk")));
+   else
+      g_peakEquity = MathMax(AccountInfoDouble(ACCOUNT_BALANCE), cur_eq);
+   GlobalVariableSet(VaultGvKey("pk"), g_peakEquity);
 }
 
 void GetVaultStatus(double &due_amount, int &days_left)
@@ -673,11 +683,12 @@ void CheckDailyCutAndAlerts()
       g_dailyCutHit = false;
    }
 
-   // Track Peak Equity for Telegram DD Alert
+   // Track Peak Equity for Telegram DD Alert & DD-Brake (persisted across restarts)
    if(eq > g_peakEquity)
    {
       g_peakEquity  = eq;
       g_ddAlertSent = false;
+      GlobalVariableSet(VaultGvKey("pk"), g_peakEquity);
    }
    if(InpAlertDDPct > 0.0 && g_peakEquity > 0.0)
    {
@@ -797,7 +808,20 @@ void StartNewRound(int k, double atr_d1)
    double mid = 0.5 * (ask + bid);
 
    double eff_eq = MathMin(AccountInfoDouble(ACCOUNT_BALANCE), AccountInfoDouble(ACCOUNT_EQUITY));
-   double comp_mult = (InpCompUnitBal > 0.0) ? MathMax(1.0, MathFloor(eff_eq / InpCompUnitBal)) : 1.0;
+   double comp_mult = 1.0;
+   if(InpCompUnitBal > 0.0)
+   {
+      if(InpSmoothComp)
+         comp_mult = MathMax(1.0, eff_eq / InpCompUnitBal);
+      else
+         comp_mult = MathMax(1.0, MathFloor(eff_eq / InpCompUnitBal));
+   }
+   if(InpDdBrakePct > 0.0 && g_peakEquity > 0.0)
+   {
+      double dd_pct = (g_peakEquity - eff_eq) / g_peakEquity * 100.0;
+      if(dd_pct >= InpDdBrakePct)
+         comp_mult = MathMax(0.25, comp_mult * InpDdBrakeMult);
+   }
    double raw_base  = InpBaseLot * g_cfg[k].lot_scale * comp_mult;
    double blot      = NormalizeLot(MathMin(raw_base, InpMaxBaseLot * g_cfg[k].lot_scale));
 
@@ -1025,14 +1049,19 @@ void UpdateDashboard(double atr_d1, double atr_h1)
                                    InpVaultSkimPct, InpVaultCycleDays, g_vaultHwm, vault_due, vault_days);
    }
 
+   double eq_now = AccountInfoDouble(ACCOUNT_EQUITY);
+   double cur_dd = (g_peakEquity > 0.0) ? MathMax(0.0, (g_peakEquity - eq_now) / g_peakEquity * 100.0) : 0.0;
+   string comp_str = (InpCompUnitBal > 0.0) ? StringFormat("%s(%.0f)", InpSmoothComp ? "Smooth" : "Step", InpCompUnitBal) : "Static";
+   string brk_str  = (InpDdBrakePct > 0.0) ? StringFormat("%.0f%%->%.2fx%s", InpDdBrakePct, InpDdBrakeMult, cur_dd >= InpDdBrakePct ? "[ACTIVE]" : "") : "OFF";
+
    string txt = StringFormat(
-      "=== StopGridHedge Pro v1.11 (%s) ===\n"
-      "Preset: %s | Balance: %.2f | Equity: %.2f\n"
-      "D1 ATR(14): %.4f | H1/D1: %.2f | Spread: %.0f pts | Guards: %s\n"
+      "=== StopGridHedge Pro v1.20 (%s) ===\n"
+      "Preset: %s | Balance: %.2f | Equity: %.2f | DD: %.1f%%\n"
+      "Comp: %s | DD-Brake: %s | D1 ATR: %.4f | Spread: %.0f pts | Guards: %s\n"
       "%s",
       _Symbol, EnumToString(InpPreset),
-      AccountInfoDouble(ACCOUNT_BALANCE), AccountInfoDouble(ACCOUNT_EQUITY),
-      atr_d1, (atr_d1 > 0.0 ? atr_h1 / atr_d1 : 0.0), sp_pts,
+      AccountInfoDouble(ACCOUNT_BALANCE), eq_now, cur_dd,
+      comp_str, brk_str, atr_d1, sp_pts,
       (g_safetyBlocked ? g_safetyReason : (guard_ok ? "READY" : "WAIT (" + guard_msg + ")")),
       vault_line
    );
@@ -1097,9 +1126,10 @@ int OnInit()
          ClearEngineState(k);
    }
 
-   PrintFormat("[StopGridHedge_Pro v1.11] Initialized on %s | Preset=%s | ContractSize=%.2f | CompUnit=%.0f | Vault=%.0f%%/%dd | DailyCut=%.1f%%",
+   PrintFormat("[StopGridHedge_Pro v1.20] Initialized on %s | Preset=%s | ContractSize=%.2f | Comp=%.0f(%s) | DDBrake=%.0f%%(%.2fx) | Vault=%.0f%%/%dd | DailyCut=%.1f%%",
                _Symbol, EnumToString(InpPreset),
                SymbolInfoDouble(_Symbol, SYMBOL_TRADE_CONTRACT_SIZE), InpCompUnitBal,
+               InpSmoothComp ? "Smooth" : "Step", InpDdBrakePct, InpDdBrakeMult,
                InpVaultSkimPct, InpVaultCycleDays, InpDailyCutDDPct);
    return INIT_SUCCEEDED;
 }

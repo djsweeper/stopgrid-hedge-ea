@@ -1,12 +1,12 @@
 //+------------------------------------------------------------------+
 //|                                     CrisisAlpha_CTA_Overlay.mq5  |
-//|   Prop-Firm Native Turtle 55D + Pyramid + House-Money EA v2.20   |
+//|   Prop-Firm Native Turtle 55D + Pyramid + House-Money EA v2.21   |
 //|   ZERO Martingale | Hard SL Every Trade | Auto-Target Lock FTMO  |
 //+------------------------------------------------------------------+
-#property copyright   "Stop-Grid Hedge & Prop-Native Research (Stages 16-25)"
-#property version     "2.20"
+#property copyright   "Stop-Grid Hedge & Prop-Native Research (Stages 16-26)"
+#property version     "2.21"
 #property description "100% Prop-Legal Zero-Martingale CTA EA (FTMO / FundedNext / The5ers) & StopGridHedge Overlay"
-#property description "v2.20: Stage 25 House-Money Optimal Control (99.6% Funded, 0/300 Fail, EV +$14,175) + Oil-Halved 55D + Pyramiding"
+#property description "v2.21: Stage 26 Audited House-Money + Optional Dual-Speed 55D->30D + CSV Trade Parity Logger"
 #property strict
 
 #include <Trade/Trade.mqh>
@@ -62,11 +62,12 @@ input double          InpCustomPyrStepAtr   = 1.5;                    // Add Nex
 input double          InpCustomPyrScale     = 0.50;                   // Size Multiplier for Pyramid Units (e.g. 0.50 or 1.00)
 input bool            InpCompoundRisk       = false;                  // FALSE = Fixed Start Bal (Prop), TRUE = min(Bal,Eq) (Live Overlay)
 
-input group "=== 4B. House-Money Optimal Control (Stage 25 — Challenge Speed Boost) ==="
-input double          InpHmUpPct            = 0.0;                    // Boost risk when Profit >= +X% (0=Off, 3.0=Ph1, 1.5=Ph2)
+input group "=== 4B. House-Money Optimal Control (Stages 25-26 — Challenge ONLY!) ==="
+input double          InpHmUpPct            = 0.0;                    // Boost risk when Profit >= +X% (0=Off, 3.0=Ph1, 1.5=Ph2 — Keep 0 on Funded!)
 input double          InpHmUpMult           = 1.75;                   // House-Money Risk Multiplier (e.g. 1.75x)
-input double          InpHmDnPct            = 0.0;                    // Defensive risk cut when DD >= X% (0=Off, 2.0=Recommended)
-input double          InpHmDnMult           = 0.50;                   // Defensive Risk Multiplier (e.g. 0.50x)
+input double          InpHmDnPct            = 0.0;                    // Defensive risk cut when DD >= X% (0=Off, 1.5 or 2.0=Recommended)
+input double          InpHmDnMult           = 0.50;                   // Defensive Risk Multiplier (0.40x or 0.50x)
+input int             InpHmDonDays          = 0;                      // Stage 26 Dual-Speed Donchian when HM Boost active (0=Same, 30=55D->30D)
 
 input group "=== 5. Telegram Bot Alerts (Add https://api.telegram.org to MT5 WebRequest) ==="
 input bool            InpEnableTelegram     = false;                  // Enable Telegram Alerts
@@ -76,6 +77,7 @@ input string          InpTelegramChatId     = "";                     // Telegra
 input group "=== 6. Display & Diagnostics ==="
 input bool            InpShowDashboard      = true;                   // Show FTMO Progress HUD Panel
 input bool            InpVerboseLogs        = true;                   // Print Trade & Guard Logs
+input bool            InpLogTradesCsv       = false;                  // Export Trade-Level CSV to MQL5/Files/CTA_TradeLog_*.csv for Parity Audit
 
 //+------------------------------------------------------------------+
 //| Structures                                                       |
@@ -188,6 +190,24 @@ void SendTelegram(string msg)
    int code = WebRequest("POST", url, "Content-Type: application/x-www-form-urlencoded\r\n", 3000, post_data, result, res_headers);
    if(code != 200 && InpVerboseLogs)
       PrintFormat("[CTA-TG] WebRequest HTTP=%d err=%d", code, GetLastError());
+}
+
+void LogTradeCsv(string event_tag, string hz_tag, string dir_str, double lot, double price, double sl, double atr_d1, double hm_mult)
+{
+   if(!InpLogTradesCsv) return;
+   string fn = StringFormat("CTA_TradeLog_%I64d.csv", AccountInfoInteger(ACCOUNT_LOGIN));
+   bool exists = FileIsExist(fn);
+   int fh = FileOpen(fn, FILE_READ | FILE_WRITE | FILE_CSV | FILE_ANSI, ',');
+   if(fh == INVALID_HANDLE) return;
+   FileSeek(fh, 0, SEEK_END);
+   if(!exists || FileSize(fh) == 0)
+      FileWrite(fh, "UTC_Time", "Symbol", "Horizon", "Event", "Direction", "Lot", "Price", "SL", "ATR_D1", "HM_Mult", "Balance", "Equity");
+   datetime utc_now = TimeCurrent() - (InpUtcOffsetHours * 3600);
+   FileWrite(fh, TimeToString(utc_now, TIME_DATE | TIME_MINUTES), _Symbol, hz_tag, event_tag, dir_str,
+             DoubleToString(lot, 2), DoubleToString(price, g_digits), DoubleToString(sl, g_digits),
+             DoubleToString(atr_d1, g_digits), DoubleToString(hm_mult, 2),
+             DoubleToString(AccountInfoDouble(ACCOUNT_BALANCE), 2), DoubleToString(AccountInfoDouble(ACCOUNT_EQUITY), 2));
+   FileClose(fh);
 }
 
 //+------------------------------------------------------------------+
@@ -495,8 +515,20 @@ void ProcessHorizon(int h, double atr_d1, int utc_h, int utc_dow, int utc_day)
 {
    if(!g_hz[h].enabled) return;
 
+   bool use_comp = (InpPreset == PRESET_SGH_OVERLAY) ? true : InpCompoundRisk;
+   double base_eq = use_comp ? MathMin(AccountInfoDouble(ACCOUNT_BALANCE), AccountInfoDouble(ACCOUNT_EQUITY)) : g_startBal;
+   double hm_mult = 1.0;
+   bool hm_boost_on = false;
+   if(PropGuardsActive() && g_startBal > 0.0)
+   {
+      double ret_pct = (AccountInfoDouble(ACCOUNT_EQUITY) - g_startBal) / g_startBal * 100.0;
+      if(InpHmUpPct > 0.0 && ret_pct >= InpHmUpPct) { hm_mult = InpHmUpMult; hm_boost_on = true; }
+      else if(InpHmDnPct > 0.0 && ret_pct <= -InpHmDnPct) hm_mult = InpHmDnMult;
+   }
+   int eff_don_days = (hm_boost_on && InpHmDonDays > 0) ? InpHmDonDays : g_hz[h].don_days;
+
    double hi = 0.0, lo = 0.0;
-   if(!GetCompletedD1Channel(g_hz[h].don_days, hi, lo)) return;
+   if(!GetCompletedD1Channel(eff_don_days, hi, lo)) return;
 
    double ask = SymbolInfoDouble(_Symbol, SYMBOL_ASK);
    double bid = SymbolInfoDouble(_Symbol, SYMBOL_BID);
@@ -513,20 +545,12 @@ void ProcessHorizon(int h, double atr_d1, int utc_h, int utc_dow, int utc_day)
          g_hz[h].last_exit_day = utc_day;
          GlobalVariableSet(HzGvKey(h, "exd"), (double)utc_day);
          GlobalVariableSet(HzGvKey(h, "units"), 0.0);
+         LogTradeCsv("WKND_CLOSE", g_hz[h].tag, (ptype == POSITION_TYPE_BUY ? "LONG" : "SHORT"), tot_vol, (ptype == POSITION_TYPE_BUY ? bid : ask), best_sl, atr_d1, hm_mult);
          if(InpVerboseLogs) PrintFormat("[CTA-%s] Weekend Close %s (%d units).", g_hz[h].tag, _Symbol, pos_cnt);
       }
       return;
    }
 
-   bool use_comp = (InpPreset == PRESET_SGH_OVERLAY) ? true : InpCompoundRisk;
-   double base_eq = use_comp ? MathMin(AccountInfoDouble(ACCOUNT_BALANCE), AccountInfoDouble(ACCOUNT_EQUITY)) : g_startBal;
-   double hm_mult = 1.0;
-   if(PropGuardsActive() && g_startBal > 0.0)
-   {
-      double ret_pct = (AccountInfoDouble(ACCOUNT_EQUITY) - g_startBal) / g_startBal * 100.0;
-      if(InpHmUpPct > 0.0 && ret_pct >= InpHmUpPct) hm_mult = InpHmUpMult;
-      else if(InpHmDnPct > 0.0 && ret_pct <= -InpHmDnPct) hm_mult = InpHmDnMult;
-   }
    double risk_money   = base_eq * (g_hz[h].risk_pct / 100.0) * hm_mult;
    double risk_per_lot = MoneyForMove(sl_dist, 1.0);
 
@@ -596,6 +620,7 @@ void ProcessHorizon(int h, double atr_d1, int utc_h, int utc_dow, int utc_day)
                   GlobalVariableSet(HzGvKey(h, "units"), (double)cur_units);
                   GlobalVariableSet(HzGvKey(h, "ladd"),  ask);
                   SyncTrailingSLForMagic(g_hz[h].magic, POSITION_TYPE_BUY, new_sl, bid, ask);
+                  LogTradeCsv(StringFormat("PYR_U%d", cur_units), g_hz[h].tag, "LONG", add_lot, ask, new_sl, atr_d1, hm_mult);
                   string msg = StringFormat("[CTA-%s PYR U%d/%d] ADD LONG %s %.2f lot @ %.4f SyncSL=%.4f",
                                             g_hz[h].tag, cur_units, g_hz[h].pyr_max, _Symbol, add_lot, ask, new_sl);
                   if(InpVerboseLogs) Print(msg);
@@ -612,6 +637,7 @@ void ProcessHorizon(int h, double atr_d1, int utc_h, int utc_dow, int utc_day)
                   GlobalVariableSet(HzGvKey(h, "units"), (double)cur_units);
                   GlobalVariableSet(HzGvKey(h, "ladd"),  bid);
                   SyncTrailingSLForMagic(g_hz[h].magic, POSITION_TYPE_SELL, new_sl, bid, ask);
+                  LogTradeCsv(StringFormat("PYR_U%d", cur_units), g_hz[h].tag, "SHORT", add_lot, bid, new_sl, atr_d1, hm_mult);
                   string msg = StringFormat("[CTA-%s PYR U%d/%d] ADD SHORT %s %.2f lot @ %.4f SyncSL=%.4f",
                                             g_hz[h].tag, cur_units, g_hz[h].pyr_max, _Symbol, add_lot, bid, new_sl);
                   if(InpVerboseLogs) Print(msg);
@@ -629,6 +655,7 @@ void ProcessHorizon(int h, double atr_d1, int utc_h, int utc_dow, int utc_day)
       GlobalVariableSet(HzGvKey(h, "units"), 0.0);
       g_hz[h].last_exit_day = utc_day;
       GlobalVariableSet(HzGvKey(h, "exd"), (double)utc_day);
+      LogTradeCsv("SL_EXIT", g_hz[h].tag, "FLAT", 0.0, 0.5 * (bid + ask), 0.0, atr_d1, hm_mult);
       if(InpVerboseLogs)
          PrintFormat("[CTA-%s] Position closed on %s -> Same-day re-entry cooldown active until next UTC day.", g_hz[h].tag, _Symbol);
       return;
@@ -665,7 +692,8 @@ void ProcessHorizon(int h, double atr_d1, int utc_h, int utc_dow, int utc_day)
             GlobalVariableSet(PropGvKey("ltd"), (double)utc_day);
             GlobalVariableSet(PropGvKey("tdc"), (double)g_tradingDaysCnt);
          }
-         string msg = StringFormat("[CTA-%s] LONG %s %.2f lot @ %.4f SL=%.4f (Risk=%.2f%%)", g_hz[h].tag, _Symbol, lot, ask, sl, g_hz[h].risk_pct);
+         LogTradeCsv("ENTRY_U1", g_hz[h].tag, "LONG", lot, ask, sl, atr_d1, hm_mult);
+         string msg = StringFormat("[CTA-%s] LONG %s %.2f lot @ %.4f SL=%.4f (Risk=%.2f%% HM=%.2fx)", g_hz[h].tag, _Symbol, lot, ask, sl, g_hz[h].risk_pct, hm_mult);
          if(InpVerboseLogs) Print(msg);
          SendTelegram(msg);
       }
@@ -687,7 +715,8 @@ void ProcessHorizon(int h, double atr_d1, int utc_h, int utc_dow, int utc_day)
             GlobalVariableSet(PropGvKey("ltd"), (double)utc_day);
             GlobalVariableSet(PropGvKey("tdc"), (double)g_tradingDaysCnt);
          }
-         string msg = StringFormat("[CTA-%s] SHORT %s %.2f lot @ %.4f SL=%.4f (Risk=%.2f%%)", g_hz[h].tag, _Symbol, lot, bid, sl, g_hz[h].risk_pct);
+         LogTradeCsv("ENTRY_U1", g_hz[h].tag, "SHORT", lot, bid, sl, atr_d1, hm_mult);
+         string msg = StringFormat("[CTA-%s] SHORT %s %.2f lot @ %.4f SL=%.4f (Risk=%.2f%% HM=%.2fx)", g_hz[h].tag, _Symbol, lot, bid, sl, g_hz[h].risk_pct, hm_mult);
          if(InpVerboseLogs) Print(msg);
          SendTelegram(msg);
       }
@@ -712,15 +741,16 @@ void UpdateHUD(double atr_d1)
    else if(g_dailySoftPause) st_txt = "DAILY SOFT PAUSED (-2.5%)";
 
    string hm_txt = "OFF";
+   bool hm_boost_on = false;
    if(InpHmUpPct > 0.0 || InpHmDnPct > 0.0)
    {
-      if(InpHmUpPct > 0.0 && tot_ret >= InpHmUpPct) hm_txt = StringFormat("BOOST %.2fx", InpHmUpMult);
+      if(InpHmUpPct > 0.0 && tot_ret >= InpHmUpPct) { hm_txt = StringFormat("BOOST %.2fx", InpHmUpMult); hm_boost_on = true; }
       else if(InpHmDnPct > 0.0 && tot_ret <= -InpHmDnPct) hm_txt = StringFormat("SHIELD %.2fx", InpHmDnMult);
       else hm_txt = "NORMAL 1.00x";
    }
 
    string txt = StringFormat(
-      "=== CrisisAlpha CTA PropFTMO v2.20 (%s) ===\n"
+      "=== CrisisAlpha CTA PropFTMO v2.21 (%s) ===\n"
       "Preset: %s | Status: %s | HouseMoney: %s\n"
       "Progress: %+.2f%% / Target +%.1f%% | StartBal: %.2f | Equity: %.2f\n"
       "Daily DD: %.2f%% (Soft %.1f%% / Hard %.1f%%) | Total DD: %.2f%% (Hard %.1f%%) | Days: %d\n"
@@ -735,8 +765,9 @@ void UpdateHUD(double atr_d1)
    for(int h = 0; h < 3; h++)
    {
       if(!g_hz[h].enabled) continue;
+      int eff_don = (hm_boost_on && InpHmDonDays > 0) ? InpHmDonDays : g_hz[h].don_days;
       double hi = 0.0, lo = 0.0;
-      GetCompletedD1Channel(g_hz[h].don_days, hi, lo);
+      GetCompletedD1Channel(eff_don, hi, lo);
       long pt = -1; double tot_vol = 0.0, avg_opx = 0.0, best_sl = 0.0;
       int pcnt = ScanMagicPositions(g_hz[h].magic, pt, tot_vol, avg_opx, best_sl);
       int cur_u = (pcnt > 0 && GlobalVariableCheck(HzGvKey(h, "units"))) ? (int)MathRound(GlobalVariableGet(HzGvKey(h, "units"))) : pcnt;
@@ -755,7 +786,7 @@ void UpdateHUD(double atr_d1)
          "[%s | Magic:%I64d | Risk:%.2f%%] %s (Lot=%.2f SL=%.4f%s) | %dD Hi=%.4f Lo=%.4f\n",
          g_hz[h].tag, g_hz[h].magic, g_hz[h].risk_pct,
          (pcnt == 0 ? "FLAT" : (pt == POSITION_TYPE_BUY ? "LONG" : "SHORT")),
-         tot_vol, best_sl, pyr_s, g_hz[h].don_days, hi, lo
+         tot_vol, best_sl, pyr_s, eff_don, hi, lo
       );
    }
    Comment(txt);
@@ -781,9 +812,9 @@ int OnInit()
    g_hAtrD1 = iATR(_Symbol, PERIOD_D1, 14);
    if(g_hAtrD1 == INVALID_HANDLE) return INIT_FAILED;
 
-   PrintFormat("[CrisisAlpha_PropFTMO v2.20] Init %s | Preset=%s | StartBal=%.2f | Target=+%.1f%% | PyrMax=%d | HM=+%.1f%%(%.2fx)/-%.1f%%(%.2fx)",
+   PrintFormat("[CrisisAlpha_PropFTMO v2.21] Init %s | Preset=%s | StartBal=%.2f | Target=+%.1f%% | PyrMax=%d | HM=+%.1f%%(%.2fx,Don=%d)/-%.1f%%(%.2fx) | CSV=%s",
                _Symbol, EnumToString(InpPreset), g_startBal, InpPropTargetPct, g_hz[0].pyr_max,
-               InpHmUpPct, InpHmUpMult, InpHmDnPct, InpHmDnMult);
+               InpHmUpPct, InpHmUpMult, InpHmDonDays, InpHmDnPct, InpHmDnMult, InpLogTradesCsv ? "ON" : "OFF");
    return INIT_SUCCEEDED;
 }
 

@@ -451,7 +451,13 @@ class TestMQL5StaticAndParityAudit(unittest.TestCase):
         return s
 
     def test_balanced_syntax_delimiters_both_eas(self):
-        for name, raw in [("StopGridHedge_Pro.mq5", self.sgh_raw), ("CrisisAlpha_CTA_Overlay.mq5", self.cta_raw)]:
+        with open(os.path.join(MQL5_DIR, "scripts", "MT5_BrokerCheck.mq5")) as f:
+            broker_chk = f.read()
+        for name, raw in [
+            ("StopGridHedge_Pro.mq5", self.sgh_raw),
+            ("CrisisAlpha_CTA_Overlay.mq5", self.cta_raw),
+            ("MT5_BrokerCheck.mq5", broker_chk),
+        ]:
             c = self._strip_strings_and_comments(raw)
             self.assertEqual(c.count("{"), c.count("}"), f"Brace mismatch in {name}")
             self.assertEqual(c.count("("), c.count(")"), f"Paren mismatch in {name}")
@@ -481,10 +487,14 @@ class TestMQL5StaticAndParityAudit(unittest.TestCase):
         self.assertIn("g_cfg[0].step_atr = 0.60; g_cfg[0].step_mult = 1.20;", self.sgh_raw)  # USDJPY
         self.assertIn("g_cfg[0].lot_mult = 2.50; g_cfg[0].target_atr = 0.60; g_cfg[0].lot_scale = 3.0;", self.sgh_raw)  # GBP Don48
         self.assertIn("g_cfg[0].lot_mult = 2.00; g_cfg[0].target_atr = 0.60; g_cfg[0].lot_scale = 4.0;", self.sgh_raw)  # NZD Don48
-        # Verify MQL5-BUG-4 fix: CheckContractSafety scales by max_scale across enabled engines!
+        # Verify MQL5-BUG-4 fix & v1.20 Smooth Comp + DD-Brake + persisted peak equity!
         self.assertIn("double check_lot = InpBaseLot * max_scale;", self.sgh_raw)
+        self.assertIn("InpSmoothComp", self.sgh_raw)
+        self.assertIn("InpDdBrakePct", self.sgh_raw)
+        self.assertIn("InpDdBrakeMult", self.sgh_raw)
+        self.assertIn('VaultGvKey("pk")', self.sgh_raw)
 
-    def test_crisisalpha_preset_parity_and_v211_audit_fixes(self):
+    def test_crisisalpha_preset_parity_and_v221_audit_fixes(self):
         # Verify 100% enum backward compatibility 0..4 + new 5..7
         self.assertIn("PRESET_FTMO_KING_20D     = 0", self.cta_raw)
         self.assertIn("PRESET_FTMO_ZEROFAIL_20D = 1", self.cta_raw)
@@ -501,25 +511,39 @@ class TestMQL5StaticAndParityAudit(unittest.TestCase):
         self.assertIn("g_hz[0].pyr_max  = 3;  g_hz[0].pyr_step_atr = 1.5; g_hz[0].pyr_scale = 0.50;", self.cta_raw)
         self.assertIn("g_hz[0].pyr_max  = 2;  g_hz[0].pyr_step_atr = 2.0; g_hz[0].pyr_scale = 1.00;", self.cta_raw)
 
-        # Verify MQL5-BUG-1 fix: same-day post-SL exit cooldown!
+        # Verify MQL5-BUG-1..3 fixes + v2.20 House-Money + v2.21 Dual-Speed & CSV logger!
         self.assertIn('GlobalVariableGet(HzGvKey(h, "units")) > 0.5', self.cta_raw)
         self.assertIn('Same-day re-entry cooldown active', self.cta_raw)
-        # Verify MQL5-BUG-2 fix: multi-chart Daily & Total Hard Shield sync!
         self.assertIn('PropGvKey("dayl")', self.cta_raw)
         self.assertIn("if(g_totalHardLock)\n   {\n      FlattenPositions(false);", self.cta_raw)
         self.assertIn("if(g_dailyHardLock)\n   {\n      FlattenPositions(false);", self.cta_raw)
-        # Verify MQL5-BUG-3 fix: peak-anchored trailing stop & 25.0 max lot + v2.20 House-Money Control!
         self.assertIn('HzGvKey(h, "pk")', self.cta_raw)
         self.assertIn("InpMaxLot             = 25.00;", self.cta_raw)
         self.assertIn("InpHmUpPct", self.cta_raw)
         self.assertIn("InpHmDnPct", self.cta_raw)
+        self.assertIn("InpHmDonDays", self.cta_raw)
+        self.assertIn("InpLogTradesCsv", self.cta_raw)
+        self.assertIn("void LogTradeCsv(", self.cta_raw)
+
+    def test_broker_check_script_coverage(self):
+        with open(os.path.join(MQL5_DIR, "scripts", "MT5_BrokerCheck.mq5")) as f:
+            broker_chk = f.read()
+        for key in [
+            "ACCOUNT_MARGIN_MODE_RETAIL_HEDGING",
+            "SYMBOL_TRADE_CONTRACT_SIZE",
+            "SYMBOL_TRADE_TICK_VALUE",
+            "SYMBOL_TRADE_STOPS_LEVEL",
+            "BrokerAudit_Report.txt",
+            "XAUUSD", "USOIL", "UKOIL", "USDJPY", "GBPUSD", "NZDUSD",
+        ]:
+            self.assertIn(key, broker_chk)
 
 
 # =========================================================================
-# SUITE 5: ALL 114 MT5 UTF-16LE .SET PRESET FILES AUDIT
+# SUITE 5: ALL 127 MT5 UTF-16LE .SET PRESET FILES AUDIT
 # =========================================================================
-class TestAll66PresetSetFiles(unittest.TestCase):
-    def test_all_66_set_files_encoding_keys_and_magics(self):
+class TestAll127PresetSetFiles(unittest.TestCase):
+    def test_all_127_set_files_encoding_keys_and_magics(self):
         def get_inputs(path):
             with open(path) as f:
                 txt = f.read()
@@ -563,14 +587,142 @@ class TestAll66PresetSetFiles(unittest.TestCase):
                 elif "Funded" in folder:
                     self.assertEqual(kv.get("InpPropTargetPct"), "0.0", f"Funded target mismatch in {folder}/{fn}")
 
-                # Unique magic numbers within every multi-chart deployment folder (skip 01_Cent100_Rocket which holds alternative options)
+                # Unique magic numbers within every multi-chart deployment folder
                 if folder != "01_Cent100_Rocket":
                     mb = kv.get("InpMagicBase")
                     self.assertNotIn(mb, magics, f"Duplicate Magic {mb} in {folder}: {magics.get(mb)} vs {fn}")
                     magics[mb] = fn
 
-        self.assertEqual(total, 114, f"Expected 114 verified .set files, found {total}")
+        self.assertEqual(total, 127, f"Expected 127 verified .set files, found {total}")
+
+
+# =========================================================================
+# SUITE 6: STAGE 26 MASTER ENGINE SYNTHETIC ANALYTICAL AUDIT
+# =========================================================================
+class TestStage26MasterEngineMath(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        so, warn = compile_engine("stage26_master_lab.cpp", openmp=True)
+        cls.compile_warnings = warn
+        cls.lib = ctypes.CDLL(so)
+        cls.MAX_A = 16
+
+        class ChalCfg26(ctypes.Structure):
+            _fields_ = [
+                ("n_assets", ctypes.c_int32), ("slots", ctypes.c_int32 * 16), ("risks", ctypes.c_double * 16),
+                ("don_days", ctypes.c_int32), ("hm_don_days", ctypes.c_int32), ("pyr_max", ctypes.c_int32),
+                ("trail_dd_mode", ctypes.c_int32), ("trail_atr", ctypes.c_double), ("pyr_step_atr", ctypes.c_double),
+                ("pyr_scale", ctypes.c_double), ("hm_up_pct", ctypes.c_double), ("hm_up_mult", ctypes.c_double),
+                ("hm_dn_pct", ctypes.c_double), ("hm_dn_mult", ctypes.c_double), ("tgt_pct", ctypes.c_double),
+                ("daily_lim_pct", ctypes.c_double), ("total_lim_pct", ctypes.c_double), ("daily_cap_pct", ctypes.c_double),
+                ("max_days", ctypes.c_double), ("slip_mult", ctypes.c_double), ("comm_override", ctypes.c_double),
+                ("end_ts", ctypes.c_int64),
+            ]
+
+        class ChalRes26(ctypes.Structure):
+            _fields_ = [("outcome", ctypes.c_int32), ("days_used", ctypes.c_int32), ("max_dd", ctypes.c_double)]
+
+        class FundCfg26(ctypes.Structure):
+            _fields_ = [
+                ("n_assets", ctypes.c_int32), ("slots", ctypes.c_int32 * 16), ("risks", ctypes.c_double * 16),
+                ("don_days", ctypes.c_int32), ("pyr_max", ctypes.c_int32), ("trail_dd_mode", ctypes.c_int32),
+                ("enable_scaling", ctypes.c_int32), ("trail_atr", ctypes.c_double), ("pyr_step_atr", ctypes.c_double),
+                ("pyr_scale", ctypes.c_double), ("hm_up_pct", ctypes.c_double), ("hm_up_mult", ctypes.c_double),
+                ("hm_dn_pct", ctypes.c_double), ("hm_dn_mult", ctypes.c_double), ("daily_lim_pct", ctypes.c_double),
+                ("total_lim_pct", ctypes.c_double), ("daily_cap_pct", ctypes.c_double), ("horizon_days", ctypes.c_double),
+                ("buffer_usd", ctypes.c_double), ("base_split", ctypes.c_double),
+            ]
+
+        class FundRes26(ctypes.Structure):
+            _fields_ = [
+                ("breached", ctypes.c_int32), ("days_alive", ctypes.c_int32), ("n_payouts", ctypes.c_int32),
+                ("n_scales", ctypes.c_int32), ("trader_cash_usd", ctypes.c_double), ("final_eq", ctypes.c_double),
+                ("final_scale_bal", ctypes.c_double), ("max_dd_pct", ctypes.c_double),
+            ]
+
+        cls.ChalCfg26 = ChalCfg26
+        cls.ChalRes26 = ChalRes26
+        cls.FundCfg26 = FundCfg26
+        cls.FundRes26 = FundRes26
+        cls.lib.load_s26.argtypes = [
+            ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_double, ctypes.c_int,
+            ctypes.c_double, ctypes.c_double, ctypes.c_double, ctypes.c_double, ctypes.c_double, ctypes.c_double,
+        ]
+        cls.lib.run_s26_challenge_mc.argtypes = [
+            ctypes.POINTER(ChalCfg26), ctypes.POINTER(ctypes.c_int64), ctypes.c_int32, ctypes.POINTER(ChalRes26)
+        ]
+        cls.lib.run_s26_funded_mc.argtypes = [
+            ctypes.POINTER(FundCfg26), ctypes.POINTER(ctypes.c_int64), ctypes.c_int32, ctypes.POINTER(FundRes26)
+        ]
+
+    def test_stage26_zero_compiler_warnings(self):
+        self.assertEqual(self.compile_warnings, "")
+
+    def test_1step_trailing_dd_and_ftmo_scaling_plan_exact_math(self):
+        # Synthetic 3-wave uptrend with clean trailing exits so realized balance earns >=2 monthly payouts & >=+10% in 120d!
+        p_up = os.path.join(_BUILD_DIR, "syn_s26_scale.bin")
+        def pfn_up(d, h):
+            # 50-day repeating wave: 12d flat, 28d rally +120 pts (+4.3/d), 10d pullback -35 pts (hits 3.0*10=30pt trail SL -> realizes +90pt gain!)
+            cyc = d // 50
+            rem = d % 50
+            base = 2000.0 + cyc * 90.0
+            if rem < 12:
+                px = base
+            elif rem < 40:
+                px = base + (rem - 12 + h / 24.0) * 4.5
+            else:
+                px = base + 126.0 - (rem - 40 + h / 24.0) * 3.6
+            return (px, px + 0.5, px - 0.5, px + 0.1)
+
+        t0 = write_synthetic_bin(p_up, 250, pfn_up, spread=0.10, atr_d1_val=10.0, atr_h1_val=1.0)
+        self.assertEqual(self.lib.load_s26(0, p_up.encode(), 0, 100.0, 0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0), 0)
+
+        sl = (ctypes.c_int32 * 16)(0)
+        rk = (ctypes.c_double * 16)(0.025)
+        fc_scale = self.FundCfg26(1, sl, rk, 10, 1, 0, 1, 3.0, 1.5, 0.5, 0.0, 1.0, 0.0, 1.0, 5.0, 10.0, 2.5, 220.0, 0.0, 0.80)
+        fc_fixed = self.FundCfg26(1, sl, rk, 10, 1, 0, 0, 3.0, 1.5, 0.5, 0.0, 1.0, 0.0, 1.0, 5.0, 10.0, 2.5, 220.0, 0.0, 0.80)
+        st = (ctypes.c_int64 * 1)(t0 + 10 * 86400)
+        out_s, out_f = (self.FundRes26 * 1)(), (self.FundRes26 * 1)()
+        self.lib.run_s26_funded_mc(ctypes.byref(fc_scale), st, 1, out_s)
+        self.lib.run_s26_funded_mc(ctypes.byref(fc_fixed), st, 1, out_f)
+
+        self.assertEqual(out_s[0].breached, 0)
+        self.assertGreaterEqual(out_s[0].n_scales, 1, "FTMO Scaling Plan failed to trigger +25% scale-up!")
+        self.assertGreaterEqual(out_s[0].final_scale_bal, 125000.0)
+        self.assertGreater(out_s[0].trader_cash_usd, out_f[0].trader_cash_usd, "Scaled 90% account should pay more than fixed 80%!")
+
+        # Synthetic Rally-then-Pullback for 1-Step Uncapped Trailing DD vs Static DD verification
+        p_tr = os.path.join(_BUILD_DIR, "syn_s26_trail.bin")
+        def pfn_tr(d, h):
+            if d < 10:
+                return (2000.0, 2005.0, 1995.0, 2000.0)
+            if d < 12:
+                return (2000.0, 2001.0, 1999.0, 2000.0)
+            if d < 20:
+                # Breakout above 2005 -> rally to 2085 (+80 pts = +$8k -> +8.0% < +10% target!)
+                px = 2005.0 + (d - 12) * 10.0 + h * (10.0 / 24.0)
+                return (px, px + 0.5, px - 0.5, px + 0.2)
+            # Slow multi-day pullback -15 pts/day (-1.5%/day < 5% daily limit, but -7.5% from $108k peak!)
+            px = 2085.0 - (d - 20) * 15.0 - h * (15.0 / 24.0)
+            return (px, px + 0.5, px - 0.5, px - 0.2)
+
+        t1 = write_synthetic_bin(p_tr, 28, pfn_tr, spread=0.10, atr_d1_val=30.0, atr_h1_val=2.0)
+        self.assertEqual(self.lib.load_s26(1, p_tr.encode(), 0, 100.0, 0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0), 0)
+        sl1 = (ctypes.c_int32 * 16)(1)
+        rk1 = (ctypes.c_double * 16)(0.09)  # 1 lot -> $100 per $1 move -> +$8k rally then -$7.5k drop from peak!
+        st1 = (ctypes.c_int64 * 1)(t1 + 10 * 86400)
+
+        # Static 6% ($94k floor) survives because equity stays > $99k!
+        c_stat = self.ChalCfg26(1, sl1, rk1, 10, 0, 1, 0, 3.0, 1.5, 0.5, 0.0, 1.0, 0.0, 1.0, 10.0, 5.0, 6.0, 0.0, 60.0, 1.0, 0.0, 0)
+        # Uncapped Trailing 6% (HWM=$108k -> floor=$101.52k) MUST breach FailTotal (outcome=3)!
+        c_trai = self.ChalCfg26(1, sl1, rk1, 10, 0, 1, 2, 3.0, 1.5, 0.5, 0.0, 1.0, 0.0, 1.0, 10.0, 5.0, 6.0, 0.0, 60.0, 1.0, 0.0, 0)
+        o_stat, o_trai = (self.ChalRes26 * 1)(), (self.ChalRes26 * 1)()
+        self.lib.run_s26_challenge_mc(ctypes.byref(c_stat), st1, 1, o_stat)
+        self.lib.run_s26_challenge_mc(ctypes.byref(c_trai), st1, 1, o_trai)
+        self.assertNotEqual(o_stat[0].outcome, 3, "Static 6% floor should NOT breach above $94k!")
+        self.assertEqual(o_trai[0].outcome, 3, "Uncapped Trailing 6% floor MUST breach FailTotal on -7.5% pullback from peak!")
 
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+

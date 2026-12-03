@@ -1,25 +1,26 @@
-# คู่มือโหลดไฟล์ `.set` สำเร็จรูปใน MetaTrader 5 (66 Verified 1-Click Presets)
+# คู่มือโหลดไฟล์ `.set` สำเร็จรูปใน MetaTrader 5 (127 Verified 1-Click Presets)
 
-ทุกไฟล์ในโฟลเดอร์นี้เข้ารหัสแบบ **UTF-16LE (มาตรฐานแท้ของ MT5)** ตั้งค่า Magic Number แยกไม่ซ้ำกัน, ค่า Commission (`7.0` Standard / `0.0` Cent), Spread Guard, และ Quarterly Vault 30% เรียบร้อยแล้ว — **แค่เปิดกราฟ → ลาก EA ใส่ → กดปุ่ม `Load` → เลือกไฟล์ `.set` → กด `OK`!**
+ทุกไฟล์ในโฟลเดอร์นี้เข้ารหัสแบบ **UTF-16LE (มาตรฐานแท้ของ MT5)** ตั้งค่า Magic Number แยกไม่ซ้ำกัน, ค่า Commission (`7.0` Standard / `0.0` Cent), Spread Guard, และ Quarterly Vault 30% เรียบร้อยแล้ว — **แนะนำให้รันสคริปต์ตรวจโบรกเกอร์ 1 คลิก [`mql5/scripts/MT5_BrokerCheck.mq5`](../scripts/MT5_BrokerCheck.mq5) ก่อน จากนั้นเปิดกราฟ → ลาก EA ใส่ → กดปุ่ม `Load` → เลือกไฟล์ `.set` → กด `OK`!**
 
 ---
 
-## ส่วนที่ 1: พอร์ตส่วนตัว (`StopGridHedge_Pro.mq5 v1.10`)
+## ส่วนที่ 1: พอร์ตส่วนตัว (`StopGridHedge_Pro.mq5 v1.20`)
 
 ### 1. `01_Cent100_Rocket/` — พอร์ต Cent ทุนน้อย `$100` (`10,000 USC`)
 - `Cent100_XAUc_Dual_Static1x.set` → ทองคำตัวเดียว สายเซฟสุด (`$100 → $218`, M1 DD `16.4%`, บวก `10/10` ปี)
 - `Cent100_XAUc_Dual_Comp2x_Vault30.set` → **แนะนำ #1 สำหรับทุน `$100`!** (`$100 → $625`, ถอนคืนทุนสด `$98.43` เข้าแบงก์, บวก `10/10` ปี)
 - `Cent100_3Eng_01_XAUc_Dual_Comp2x.set` + `Cent100_3Eng_02_USDJPYc_Comp2x.set` → 2 กราฟปั้นพอร์ตทะลุ `$1,059` (`10.6×`) + ถอนสด `$146.52` *(ห้ามใส่ GBP/NZD บน Cent!)*
 
-### 2. `02_Std10k_8Eng_SUPER_Static1x/` & `03_Std10k_8Eng_SUPER_Comp1x/`
+### 2. `02_Std10k_8Eng_SUPER_Static1x/`, `03_...Comp1x/` & 🆕 `21_Std10k_8Eng_SUPER_SmoothComp1x/`
 - เปิด 7 กราฟ (`XAUUSD` 2 กราฟ + `WTI`, `BRENT`, `USDJPY`, `GBPUSD`, `NZDUSD`) โหลดไฟล์ `.set` ตามชื่อคู่เงิน
-- **Static `1×`:** `$10k → $44,983` (`+16.24%/ปี`, True M1 DD `21.3%`)
-- **Comp `1.0×`:** `$10k → $156,301` (`+31.67%/ปี`, True M1 DD `36.8%`, `Sharpe 0.92`)
+- **Static `1×` (`02_`):** `$10k → $44,983` (`+16.24%/ปี`, True M1 DD `21.3%`)
+- **Step Comp `1.0×` (`03_`):** `$10k → $156,301` (`+31.67%/ปี`, True M1 DD `36.8%`, `Sharpe 0.92`)
+- **🆕 Smooth Continuous Comp `1.0×` (`21_` — ต้องใช้ EA `v1.20`):** **`$10k → $238,150`** (`+37.3%/ปี`, True M1 DD `38.5%`, **`Calmar 0.97`** — ไร้ขั้นบันได Step-Cliff!)
 
 ### 3. `04_Std10k_HYBRID_6Eng_Comp1x_CTA/` — พอร์ต Hybrid (`StopGridHedge + CTA`)
 - โหลดไฟล์ `SGH_*.set` ใส่ `StopGridHedge_Pro.mq5` (5 กราฟ) + โหลดไฟล์ `CTA_*.set` ใส่ `CrisisAlpha_CTA_Overlay.mq5` (5 กราฟ)
 - ผลลัพธ์ 10 ปี True M1: `$10k → $156,712` (`+31.70%/ปี`, True M1 DD `36.3%`, **`Sharpe 0.93`**)
-- *หมายเหตุ Stage 22:* หากต้องการเพิ่ม `Turtle 55D` คู่กับพอร์ตส่วนตัว แนะนำแยกบัญชี (Sub-Account) เพื่อไม่ให้กำไร CTA ดัน `Comp` ข้ามขั้น Lot ผิดจังหวะ หรือใส่คู่กับ `Static 1×` (`8-Eng Static + 55D 1.5%` ได้ `$53,116`, DD `24.2%`, `Sharpe 0.92`)
+- *กฎเหล็ก Stage 22–23:* ห้ามผสม `StopGridHedge Compounding` กับ `CTA 55D` ในบัญชีเดียวกัน — แนะนำแยก Sub-Account เสมอ!
 
 ### 4. `05_Std10k_6Eng_Comp15x_Vault30/` — สายเร่งกำไรสูงสุด + ถอนสดเข้าแบงก์
 - เปิด 5 กราฟ (`XAU Dual`, `XAU AW90`, `WTI`, `BRENT`, `USDJPY`) โหลด `.set` ใส่ `StopGridHedge_Pro.mq5`
@@ -27,16 +28,16 @@
 
 ---
 
-## ส่วนที่ 2: สอบกองทุน FTMO Swing `$100,000` (`CrisisAlpha_CTA_Overlay.mq5 v2.20` — 114 ไฟล์ `.set` รวมทั้งชุด!)
+## ส่วนที่ 2: สอบกองทุน FTMO Swing `$100,000` (`CrisisAlpha_CTA_Overlay.mq5 v2.21` — 127 ไฟล์ `.set` รวมทั้งชุด!)
 
-### 5. 👑 `19_FTMO_100k_HouseMoney_King_Ph1/Ph2/` & `20_...HouseMoney_Speed_Ph1/Ph2/` — **NEW #1 ALL-TIME CHAMPION (Stage 25!)**
-- **หลักการ House-Money Optimal Control (`v2.20`):** ตอนบวกเกิน `+3%` (Ph1) / `+1.5%` (Ph2) เร่ง Risk `1.75×` ปิดจ๊อบไว; ตอนติดลบต่ำกว่า `-2%` ลด Risk เหลือ `0.50×` กันสอบตก!
-- **👑 `19_...HouseMoney_King` (`OH 55D 3.0/1.5% + HM 1.75×/0.5×`):** **อันดับ 1 ตลอดกาล!**
+### 5. 👑 `22_FTMO_100k_HM_Dual30D_King_Ph1/Ph2/` & `19_...HouseMoney_King` & `20_...HouseMoney_Speed` — **NEW #1 ALL-TIME CHAMPIONS (Stages 25–26!)**
+- **หลักการ House-Money Optimal Control (`v2.21`):** ตอนบวกเกิน `+3%` (Ph1) / `+1.5%` (Ph2) เร่ง Risk `1.75×` ปิดจ๊อบไว; ตอนติดลบต่ำกว่า `-2%` ลด Risk เหลือ `0.50×` กันสอบตก! (ผ่าน Audit Walk-Forward H1 `100.0%` / H2 `98.9%`, `3×` Slippage `99.2%`, 2D Plateau `18/18` จุด!)
+- **👑 `22_...HM_Dual30D_King` (`OH 55D→30D 3.0/1.5% + HM 1.75×/0.5×` — Stage 26 Upgrade!):**
   - **`0 / 300` Ph1 สอบตก (`EvPass 100.0%`, `FD 0.0%`, `FT 0.0%`), โอกาสผ่านรวม `99.6%`!!**
-  - จบ Ph1+Ph2 ใน **`115 + 52 = 167 วัน`** *(เร็วขึ้น 2.5 เดือนเต็ม! ช่วงเทรนด์ `~90 วัน`)*, **EV ทำลายสถิติ `+$14,175` (`+2,625%` ROI)!**
-- **🚀 `20_...HouseMoney_Speed` (`OH 55D 3.0/1.5% + Pyr2 + HM 1.5×/0.5×`):**
-  - จบ Ph1+Ph2 ใน **`87 + 34 = 121 วัน`** *(ช่วงมีเทรนด์ ~`65 วัน` / 2 เดือน!)*, โอกาสผ่านรวม **`84.1%`**, `FT = 0.3%`, **EV `+$11,884`**!
-- ⚠️ **หลังสอบผ่าน:** สลับมาโหลด **`13_FTMO_100k_OilHalved_55D_King_Funded/`** เพื่อรัน Funded กิน Payout แบบ **รอด 2 ปี `100.0%`!**
+  - จบ Ph1+Ph2 ใน **`112 + 41 = 153 วัน`** *(เร็วขึ้นอีก `14 วัน` จาก `19_` โดยไม่เพิ่มความเสี่ยงเลย!)*, **EV `+$14,175`**!
+- **👑 `19_...HouseMoney_King` (`OH 55D 3.0/1.5% + HM 1.75×/0.5×`):** `0/300` Ph1 ตก, ผ่านรวม **`99.6%`**, **`167 วัน`**, **EV `+$14,175`**
+- **🚀 `20_...HouseMoney_Speed` (`OH 55D 3.0/1.5% + Pyr2 + HM 1.5×/0.5×`):** จบ **`121–127 วัน`** *(ช่วงเทรนด์ `~65 วัน`)*, ผ่านรวม **`84%–88%`**, **EV `+$11,884+`**
+- ⚠️ **กฎเหล็ก Stage 26 (ห้ามใช้ House-Money ในพอร์ต Funded!):** หลังสอบผ่านให้สลับมาโหลด **`13_FTMO_100k_OilHalved_55D_King_Funded/`** (Static `2.25/1.125/1.125`, `InpHmUpPct=0.0`) ทันทีเพื่อ **รอด 2 ปี `100.0%` (`0/120` แตก!)**
 
 ### 6. ⚡ `17_FTMO_100k_BLITZ_32D_Ph1/Ph2/` & `18_...BLITZ_26D_Ph1/Ph2/` — **สายซิ่งสุดขีดจบ ~1 เดือน! (เตรียมงบสอบ 3–4 รอบ)**
 - **`17_...BLITZ_32D` (`OH 20D 4/2/2% + Pyr2`, Trail `2.5 ATR`):** จบ Ph1+Ph2 ใน **`20 + 12 = 32 วัน`**, โอกาสผ่านรวม **`33.3%`** (`~3.0` รอบ), **EV `+$4,373`** (ดีที่สุดในกลุ่ม ~1 เดือน!)

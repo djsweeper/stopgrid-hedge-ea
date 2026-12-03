@@ -1,0 +1,615 @@
+{
+  "stage": 26,
+  "description": "Stage 26 Master Audit, Dual-Speed 55D->30D, Funded House-Money, 11-Asset Curated Scan, 1-Step vs FTMO 2-Step, and FTMO Scaling Plan",
+  "section_a1_hm_king_audit": {
+    "full_10y_300": {
+      "ph1_ev": 100.0,
+      "ph1_med": 115,
+      "ph1_fd": 0.0,
+      "ph1_ft": 0.0,
+      "ph2_ev": 99.6,
+      "ph2_med": 52,
+      "comb": 99.6,
+      "tot_days": 167
+    },
+    "wf_h1_18_21_120": {
+      "ph1_ev": 100.0,
+      "ph1_med": 95,
+      "ph1_fd": 0.0,
+      "ph1_ft": 0.0,
+      "ph2_ev": 100.0,
+      "ph2_med": 50,
+      "comb": 100.0,
+      "tot_days": 145
+    },
+    "wf_h2_22_25_120": {
+      "ph1_ev": 100.0,
+      "ph1_med": 141,
+      "ph1_fd": 0.0,
+      "ph1_ft": 0.0,
+      "ph2_ev": 98.9,
+      "ph2_med": 57,
+      "comb": 98.9,
+      "tot_days": 198
+    },
+    "slip3x_comm10": {
+      "ph1_ev": 99.6,
+      "ph1_med": 117,
+      "ph1_fd": 0.3,
+      "ph1_ft": 0.0,
+      "ph2_ev": 99.6,
+      "ph2_med": 52,
+      "comb": 99.2,
+      "tot_days": 169
+    },
+    "mirror_bear_78pct": {
+      "ph1_ev": 37.6,
+      "ph1_med": 119,
+      "ph1_fd": 0.0,
+      "ph1_ft": 29.3,
+      "ph2_ev": 89.4,
+      "ph2_med": 51,
+      "comb": 33.6,
+      "tot_days": 170
+    },
+    "mirror_bear_hm_def15": {
+      "ph1": {
+        "pass_pct": 17.3,
+        "fd": 0.0,
+        "ft": 20.3,
+        "to": 62.3,
+        "ev": 46.0,
+        "med": 117,
+        "p25": 73
+      },
+      "ph2": {
+        "pass_pct": 34.7,
+        "fd": 0.0,
+        "ft": 1.3,
+        "to": 64.0,
+        "ev": 96.3,
+        "med": 49,
+        "p25": 33
+      },
+      "comb_pct": 44.3
+    },
+    "mirror_bear_immortal_static": {
+      "ph1": {
+        "pass_pct": 9.3,
+        "fd": 0.0,
+        "ft": 33.3,
+        "to": 57.3,
+        "ev": 21.9,
+        "med": 263,
+        "p25": 181
+      },
+      "ph2": {
+        "pass_pct": 21.0,
+        "fd": 0.0,
+        "ft": 7.3,
+        "to": 71.7,
+        "ev": 74.1,
+        "med": 77,
+        "p25": 53
+      },
+      "comb_pct": 16.2
+    },
+    "plateau_up_9of9_range": {
+      "min_comb": 97.2,
+      "max_comb": 100.0,
+      "min_days": 158,
+      "max_days": 172,
+      "ft_all_9": 0.0
+    },
+    "plateau_dn_9of9_range": {
+      "min_comb": 95.5,
+      "max_comb": 100.0,
+      "best": {
+        "dn_pct": 1.5,
+        "dn_mult": 0.4,
+        "comb": 100.0,
+        "tot_days": 160,
+        "failures_of_600": 0
+      }
+    }
+  },
+  "section_a2_dual_speed": [
+    {
+      "label": "REF: HM_King (55D static)",
+      "ph1_ev": 100.0,
+      "ph1_med": 115,
+      "ph2_ev": 99.6,
+      "ph2_med": 52,
+      "comb": 99.6,
+      "tot_days": 167,
+      "fd": 0.0,
+      "ev_usd": 14175
+    },
+    {
+      "label": "DUAL-2: 55D->30D when HM (+3%, 1.75x)",
+      "ph1_ev": 100.0,
+      "ph1_med": 112,
+      "ph2_ev": 99.6,
+      "ph2_med": 41,
+      "comb": 99.6,
+      "tot_days": 153,
+      "fd": 0.0,
+      "ev_usd": 14175
+    },
+    {
+      "label": "DUAL-1: 55D->20D when HM (+3%, 1.75x)",
+      "ph1_ev": 93.2,
+      "ph1_med": 113,
+      "ph2_ev": 99.5,
+      "ph2_med": 37,
+      "comb": 92.7,
+      "tot_days": 150,
+      "fd": 5.7,
+      "ev_usd": 13155
+    },
+    {
+      "label": "DUAL-3: 55D->20D when HM (+3%, 1.50x)",
+      "ph1_ev": 98.0,
+      "ph1_med": 116,
+      "ph2_ev": 99.6,
+      "ph2_med": 39,
+      "comb": 97.6,
+      "tot_days": 155,
+      "fd": 1.7,
+      "ev_usd": 13879
+    },
+    {
+      "label": "DUAL-4: 55D->20D + Pyr2",
+      "ph1_ev": 86.0,
+      "ph1_med": 77,
+      "ph2_ev": 95.4,
+      "ph2_med": 32,
+      "comb": 82.0,
+      "tot_days": 109,
+      "fd": 12.7,
+      "ev_usd": 11575
+    }
+  ],
+  "section_a3_funded_house_money_DISPROVED": {
+    "ref_static_225": {
+      "surv_pct": 100.0,
+      "fd": 0.0,
+      "ft": 0.0,
+      "avg_cash": 13787,
+      "med_cash": 12248,
+      "ev_usd": 13730
+    },
+    "fhm_range_8_variants": {
+      "surv_min": 69.2,
+      "surv_max": 94.2,
+      "fd_min": 5.8,
+      "fd_max": 30.8,
+      "verdict": "DISPROVED \u2014 Never enable House-Money in Funded phase (no absorbing finish line exposes to -5% daily reversal!)"
+    }
+  },
+  "section_b_all_11_assets_curated_scan": [
+    {
+      "name": "REF: Comm-3 (XAU+WTI+BRENT)",
+      "cagr": 6.29,
+      "dd": 8.2,
+      "sharpe": 0.97,
+      "wf_h1": 0.9,
+      "wf_h2": 1.03,
+      "pf": 2.66,
+      "comb": 99.6,
+      "tot_days": 167,
+      "fd": 0.0
+    },
+    {
+      "name": "Comm-3 + USDJPY",
+      "cagr": 6.7,
+      "dd": 11.3,
+      "sharpe": 0.77,
+      "wf_h1": 0.64,
+      "wf_h2": 0.92,
+      "pf": 2.04,
+      "comb": 97.6,
+      "tot_days": 159,
+      "fd": 2.0
+    },
+    {
+      "name": "Comm-3 + GBPUSD",
+      "cagr": 6.08,
+      "dd": 10.1,
+      "sharpe": 0.74,
+      "wf_h1": 0.77,
+      "wf_h2": 0.71,
+      "pf": 2.02,
+      "comb": 97.5,
+      "tot_days": 148,
+      "fd": 1.7
+    },
+    {
+      "name": "Comm-3 + USDCHF",
+      "cagr": 5.0,
+      "dd": 13.1,
+      "sharpe": 0.61,
+      "wf_h1": 0.45,
+      "wf_h2": 0.76,
+      "pf": 1.79,
+      "comb": 94.2,
+      "tot_days": 138,
+      "fd": 0.0
+    },
+    {
+      "name": "Comm-3 + USDCAD",
+      "cagr": 3.91,
+      "dd": 14.0,
+      "sharpe": 0.51,
+      "wf_h1": 0.63,
+      "wf_h2": 0.38,
+      "pf": 1.68,
+      "comb": 97.5,
+      "tot_days": 150,
+      "fd": 1.0
+    },
+    {
+      "name": "Comm-3 + AUDUSD",
+      "cagr": 3.71,
+      "dd": 10.9,
+      "sharpe": 0.47,
+      "wf_h1": 0.54,
+      "wf_h2": 0.4,
+      "pf": 1.53,
+      "comb": 88.1,
+      "tot_days": 129,
+      "fd": 7.3
+    },
+    {
+      "name": "Comm-3 + EURUSD",
+      "cagr": 3.61,
+      "dd": 11.6,
+      "sharpe": 0.46,
+      "wf_h1": 0.19,
+      "wf_h2": 0.71,
+      "pf": 1.58,
+      "comb": 90.4,
+      "tot_days": 157,
+      "fd": 5.0
+    },
+    {
+      "name": "Comm-3 + NZDUSD",
+      "cagr": 3.58,
+      "dd": 12.3,
+      "sharpe": 0.45,
+      "wf_h1": 0.57,
+      "wf_h2": 0.34,
+      "pf": 1.5,
+      "comb": 96.1,
+      "tot_days": 127,
+      "fd": 1.7
+    },
+    {
+      "name": "Comm-3 + DOLLARIDXUSD",
+      "cagr": 2.69,
+      "dd": 20.2,
+      "sharpe": 0.35,
+      "wf_h1": -0.15,
+      "wf_h2": 0.83,
+      "pf": 1.48,
+      "comb": 90.7,
+      "tot_days": 157,
+      "fd": 5.0
+    }
+  ],
+  "section_c1_prop_firm_1step_vs_2step": [
+    {
+      "firm": "FTMO 2-Step Swing (HM_King)",
+      "pass_pct": 99.6,
+      "days": 167,
+      "funded": {
+        "surv_pct": 100.0,
+        "fd": 0.0,
+        "ft": 0.0,
+        "avg_cash": 13787.0,
+        "med_cash": 12248.0,
+        "p10_cash": 6176.0,
+        "p90_cash": 25075.0,
+        "avg_payouts": 6.1,
+        "avg_scales": 0.0,
+        "avg_final_cap": 100000.0,
+        "avg_dd": 9.04,
+        "p95_dd": 12.43
+      },
+      "net_ev": 13730.0
+    },
+    {
+      "firm": "1-Step Static 6% (2.0/1.0 +HM)",
+      "chal": {
+        "pass_pct": 67.3,
+        "fd": 3.3,
+        "ft": 0.3,
+        "to": 29.0,
+        "ev": 94.8,
+        "med": 165,
+        "p25": 109
+      },
+      "funded": {
+        "surv_pct": 99.2,
+        "fd": 0.0,
+        "ft": 0.8,
+        "avg_cash": 9137.0,
+        "med_cash": 8118.0,
+        "p10_cash": 4081.0,
+        "p90_cash": 16576.0,
+        "avg_payouts": 5.9,
+        "avg_scales": 0.0,
+        "avg_final_cap": 100000.0,
+        "avg_dd": 6.13,
+        "p95_dd": 8.44
+      },
+      "net_ev": 8162.0
+    },
+    {
+      "firm": "1-Step Static 6% (2.5/1.25 +HM)",
+      "chal": {
+        "pass_pct": 71.0,
+        "fd": 5.0,
+        "ft": 0.3,
+        "to": 23.7,
+        "ev": 93.0,
+        "med": 135,
+        "p25": 80
+      },
+      "funded": {
+        "surv_pct": 99.2,
+        "fd": 0.0,
+        "ft": 0.8,
+        "avg_cash": 9137.0,
+        "med_cash": 8118.0,
+        "p10_cash": 4081.0,
+        "p90_cash": 16576.0,
+        "avg_payouts": 5.9,
+        "avg_scales": 0.0,
+        "avg_final_cap": 100000.0,
+        "avg_dd": 6.13,
+        "p95_dd": 8.44
+      },
+      "net_ev": 7997.0
+    },
+    {
+      "firm": "1-Step Trail 6% Capped (1.75/0.875)",
+      "chal": {
+        "pass_pct": 46.7,
+        "fd": 0.0,
+        "ft": 10.0,
+        "to": 43.3,
+        "ev": 82.4,
+        "med": 212,
+        "p25": 156
+      },
+      "funded": {
+        "surv_pct": 3.3,
+        "fd": 0.0,
+        "ft": 96.7,
+        "avg_cash": 4820.0,
+        "med_cash": 4507.0,
+        "p10_cash": 2334.0,
+        "p90_cash": 8001.0,
+        "avg_payouts": 3.0,
+        "avg_scales": 0.0,
+        "avg_final_cap": 100000.0,
+        "avg_dd": 3.59,
+        "p95_dd": 4.64
+      },
+      "net_ev": 3472.0
+    },
+    {
+      "firm": "1-Step Trail 6% Capped (2.0/1.0 +HM)",
+      "chal": {
+        "pass_pct": 62.3,
+        "fd": 3.3,
+        "ft": 13.3,
+        "to": 21.0,
+        "ev": 78.9,
+        "med": 155,
+        "p25": 105
+      },
+      "funded": {
+        "surv_pct": 3.3,
+        "fd": 0.0,
+        "ft": 96.7,
+        "avg_cash": 4820.0,
+        "med_cash": 4507.0,
+        "p10_cash": 2334.0,
+        "p90_cash": 8001.0,
+        "avg_payouts": 3.0,
+        "avg_scales": 0.0,
+        "avg_final_cap": 100000.0,
+        "avg_dd": 3.59,
+        "p95_dd": 4.64
+      },
+      "net_ev": 3303.0
+    },
+    {
+      "firm": "1-Step Trail 6% Uncapped (1.75/0.875)",
+      "chal": {
+        "pass_pct": 44.7,
+        "fd": 0.0,
+        "ft": 13.3,
+        "to": 42.0,
+        "ev": 77.0,
+        "med": 207,
+        "p25": 155
+      },
+      "funded": {
+        "surv_pct": 3.3,
+        "fd": 0.0,
+        "ft": 96.7,
+        "avg_cash": 4820.0,
+        "med_cash": 4507.0,
+        "p10_cash": 2334.0,
+        "p90_cash": 8001.0,
+        "avg_payouts": 3.0,
+        "avg_scales": 0.0,
+        "avg_final_cap": 100000.0,
+        "avg_dd": 3.59,
+        "p95_dd": 4.64
+      },
+      "net_ev": 3211.0
+    },
+    {
+      "firm": "1-Step Trail 8% Capped (2.5/1.25 +HM)",
+      "chal": {
+        "pass_pct": 76.3,
+        "fd": 2.7,
+        "ft": 2.7,
+        "to": 18.3,
+        "ev": 93.5,
+        "med": 134,
+        "p25": 80
+      },
+      "funded": {
+        "surv_pct": 3.3,
+        "fd": 0.0,
+        "ft": 96.7,
+        "avg_cash": 6472.0,
+        "med_cash": 6079.0,
+        "p10_cash": 3108.0,
+        "p90_cash": 10646.0,
+        "avg_payouts": 3.0,
+        "avg_scales": 0.0,
+        "avg_final_cap": 100000.0,
+        "avg_dd": 4.78,
+        "p95_dd": 6.28
+      },
+      "net_ev": 5551.0
+    },
+    {
+      "firm": "1-Step Trail 8% Capped (3.0/1.5 +HM)",
+      "chal": {
+        "pass_pct": 76.3,
+        "fd": 6.3,
+        "ft": 11.0,
+        "to": 6.3,
+        "ev": 81.5,
+        "med": 109,
+        "p25": 65
+      },
+      "funded": {
+        "surv_pct": 3.3,
+        "fd": 0.0,
+        "ft": 96.7,
+        "avg_cash": 6472.0,
+        "med_cash": 6079.0,
+        "p10_cash": 3108.0,
+        "p90_cash": 10646.0,
+        "avg_payouts": 3.0,
+        "avg_scales": 0.0,
+        "avg_final_cap": 100000.0,
+        "avg_dd": 4.78,
+        "p95_dd": 6.28
+      },
+      "net_ev": 4775.0
+    }
+  ],
+  "section_c2_ftmo_scaling": [
+    {
+      "label": "2Y Fixed $100k (2.25/1.125 Static)",
+      "horizon_days": 730,
+      "surv_pct": 100.0,
+      "fd": 0.0,
+      "ft": 0.0,
+      "avg_cash": 13787.0,
+      "med_cash": 12248.0,
+      "p10_cash": 6176.0,
+      "p90_cash": 25075.0,
+      "avg_payouts": 6.1,
+      "avg_scales": 0.0,
+      "avg_final_cap": 100000.0,
+      "avg_dd": 9.04,
+      "p95_dd": 12.43,
+      "four_acc_cash": 55148.0
+    },
+    {
+      "label": "2Y FTMO Scaling (2.25/1.125 Static)",
+      "horizon_days": 730,
+      "surv_pct": 100.0,
+      "fd": 0.0,
+      "ft": 0.0,
+      "avg_cash": 16919.0,
+      "med_cash": 14227.0,
+      "p10_cash": 6176.0,
+      "p90_cash": 33222.0,
+      "avg_payouts": 6.1,
+      "avg_scales": 1.42,
+      "avg_final_cap": 135417.0,
+      "avg_dd": 8.76,
+      "p95_dd": 12.43,
+      "four_acc_cash": 67676.0
+    },
+    {
+      "label": "2Y FTMO Scaling (2.50/1.25 Static)",
+      "horizon_days": 730,
+      "surv_pct": 99.2,
+      "fd": 0.0,
+      "ft": 0.8,
+      "avg_cash": 18946.0,
+      "med_cash": 16063.0,
+      "p10_cash": 6768.0,
+      "p90_cash": 37299.0,
+      "avg_payouts": 6.1,
+      "avg_scales": 1.55,
+      "avg_final_cap": 138750.0,
+      "avg_dd": 9.65,
+      "p95_dd": 12.85,
+      "four_acc_cash": 75784.0
+    },
+    {
+      "label": "3Y Fixed $100k (2.25/1.125 Static)",
+      "horizon_days": 1095,
+      "surv_pct": 100.0,
+      "fd": 0.0,
+      "ft": 0.0,
+      "avg_cash": 19115.0,
+      "med_cash": 16465.0,
+      "p10_cash": 10870.0,
+      "p90_cash": 32094.0,
+      "avg_payouts": 9.2,
+      "avg_scales": 0.0,
+      "avg_final_cap": 100000.0,
+      "avg_dd": 9.75,
+      "p95_dd": 12.43,
+      "four_acc_cash": 76460.0
+    },
+    {
+      "label": "3Y FTMO Scaling (2.25/1.125 Static)",
+      "horizon_days": 1095,
+      "surv_pct": 100.0,
+      "fd": 0.0,
+      "ft": 0.0,
+      "avg_cash": 25530.0,
+      "med_cash": 19775.0,
+      "p10_cash": 11670.0,
+      "p90_cash": 48643.0,
+      "avg_payouts": 9.2,
+      "avg_scales": 2.17,
+      "avg_final_cap": 154250.0,
+      "avg_dd": 9.42,
+      "p95_dd": 12.1,
+      "four_acc_cash": 102120.0
+    },
+    {
+      "label": "3Y FTMO Scaling (2.50/1.25 Static)",
+      "horizon_days": 1095,
+      "surv_pct": 100.0,
+      "fd": 0.0,
+      "ft": 0.0,
+      "avg_cash": 29064.0,
+      "med_cash": 21955.0,
+      "p10_cash": 13925.0,
+      "p90_cash": 54985.0,
+      "avg_payouts": 9.3,
+      "avg_scales": 2.46,
+      "avg_final_cap": 161500.0,
+      "avg_dd": 10.41,
+      "p95_dd": 13.35,
+      "four_acc_cash": 116256.0
+    }
+  ]
+}
