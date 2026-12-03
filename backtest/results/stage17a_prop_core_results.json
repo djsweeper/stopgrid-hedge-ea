@@ -1,0 +1,110 @@
+[
+  {
+    "label": "Ph1(+10%, 180d) Core-4 CTA-20D (1.0%)",
+    "pass_pct": 18.0,
+    "fail_day_pct": 0.0,
+    "fail_tot_pct": 0.0,
+    "to_pct": 82.0,
+    "ev_pass_pct": 100.0,
+    "med_days": 112
+  },
+  {
+    "label": "Ph1(+10%, 365d) Core-4 CTA-20D (1.0%)",
+    "pass_pct": 44.4,
+    "fail_day_pct": 0.0,
+    "fail_tot_pct": 0.0,
+    "to_pct": 55.6,
+    "ev_pass_pct": 100.0,
+    "med_days": 210
+  },
+  {
+    "label": "Ph1(+10%, 180d) Core-4 CTA-20D (1.5%)",
+    "pass_pct": 36.8,
+    "fail_day_pct": 0.0,
+    "fail_tot_pct": 9.2,
+    "to_pct": 54.0,
+    "ev_pass_pct": 80.0,
+    "med_days": 80
+  },
+  {
+    "label": "Ph1(+10%, 365d) Core-4 CTA-20D (1.5%)",
+    "pass_pct": 64.6,
+    "fail_day_pct": 0.0,
+    "fail_tot_pct": 10.4,
+    "to_pct": 25.0,
+    "ev_pass_pct": 86.1,
+    "med_days": 147
+  },
+  {
+    "label": "Ph1(+10%, 180d) Core-4 Multi-CTA 5/10/20D",
+    "pass_pct": 46.2,
+    "fail_day_pct": 3.8,
+    "fail_tot_pct": 28.2,
+    "to_pct": 21.8,
+    "ev_pass_pct": 59.1,
+    "med_days": 71
+  },
+  {
+    "label": "Ph1(+10%, 365d) Core-4 Multi-CTA 5/10/20D",
+    "pass_pct": 54.6,
+    "fail_day_pct": 3.8,
+    "fail_tot_pct": 39.2,
+    "to_pct": 2.4,
+    "ev_pass_pct": 55.9,
+    "med_days": 81
+  },
+  {
+    "label": "Ph1(+10%, 180d) Comm-3 (XAU+WTI+BRT) 20D 1.5%",
+    "pass_pct": 31.6,
+    "fail_day_pct": 0.0,
+    "fail_tot_pct": 1.2,
+    "to_pct": 67.2,
+    "ev_pass_pct": 96.3,
+    "med_days": 94
+  },
+  {
+    "label": "Ph1(+10%, 365d) Comm-3 (XAU+WTI+BRT) 20D 1.5%",
+    "pass_pct": 66.8,
+    "fail_day_pct": 0.0,
+    "fail_tot_pct": 7.2,
+    "to_pct": 26.0,
+    "ev_pass_pct": 90.3,
+    "med_days": 189
+  },
+  {
+    "label": "Ph1(+10%, 180d) Comm-3 Multi-CTA 5/10/20D",
+    "pass_pct": 50.0,
+    "fail_day_pct": 1.6,
+    "fail_tot_pct": 30.8,
+    "to_pct": 17.6,
+    "ev_pass_pct": 60.7,
+    "med_days": 60
+  },
+  {
+    "label": "Ph1(+10%, 365d) Comm-3 Multi-CTA 5/10/20D",
+    "pass_pct": 61.4,
+    "fail_day_pct": 1.6,
+    "fail_tot_pct": 36.4,
+    "to_pct": 0.6,
+    "ev_pass_pct": 61.8,
+    "med_days": 77
+  },
+  {
+    "label": "Ph2(+5%,  180d) Comm-3 (XAU+WTI+BRT) 20D 1.5%",
+    "pass_pct": 67.0,
+    "fail_day_pct": 0.0,
+    "fail_tot_pct": 1.2,
+    "to_pct": 31.8,
+    "ev_pass_pct": 98.2,
+    "med_days": 60
+  },
+  {
+    "label": "Ph2(+5%,  180d) Comm-3 Multi-CTA 5/10/20D",
+    "pass_pct": 71.2,
+    "fail_day_pct": 0.6,
+    "fail_tot_pct": 25.4,
+    "to_pct": 2.8,
+    "ev_pass_pct": 73.3,
+    "med_days": 27
+  }
+]
