@@ -1,12 +1,12 @@
 //+------------------------------------------------------------------+
 //|                                     CrisisAlpha_CTA_Overlay.mq5  |
-//|   Prop-Firm Native Turtle 55D + Pyramid + Multi-CTA EA v2.10     |
+//|   Prop-Firm Native Turtle 55D + Pyramid + Multi-CTA EA v2.11     |
 //|   ZERO Martingale | Hard SL Every Trade | Auto-Target Lock FTMO  |
 //+------------------------------------------------------------------+
 #property copyright   "Stop-Grid Hedge & Prop-Native Research (Stages 16-22)"
-#property version     "2.10"
+#property version     "2.11"
 #property description "100% Prop-Legal Zero-Martingale CTA EA (FTMO / FundedNext / The5ers) & StopGridHedge Overlay"
-#property description "NEW v2.10: Turtle System 2 (55D Sharpe 1.02 / 99.1% Funded) & Anti-Martingale Pyramiding (40D Pyr)"
+#property description "v2.11 Audit-Hardened: Turtle 55D King, Anti-Martingale Pyramiding, Multi-Chart Shield Sync & Exact SL Cooldown"
 #property strict
 
 #include <Trade/Trade.mqh>
@@ -50,7 +50,7 @@ input int             InpSessionEndH        = 20;                     // Allowed
 input int             InpCloseFriHourUTC    = -1;                     // Friday Close Hour UTC (-1=FTMO Swing Hold Wknd, 20=FTMO Standard)
 input double          InpMaxSpreadPts       = 150.0;                  // Max Spread in Points to Enter (0=Off)
 input double          InpBreakevenR         = 0.0;                    // Optional Breakeven Stop at +X*R (0=OFF [Default], 1.5 or 2.0)
-input double          InpMaxLot             = 5.00;                   // Hard Max Single Position Lot
+input double          InpMaxLot             = 25.00;                  // Hard Max Single Position Lot (matches C++ backtest 25.0)
 input int             InpSlippagePts        = 30;                     // Max Deviation (Points)
 
 input group "=== 4. Custom / Overlay & Anti-Martingale Pyramiding ==="
@@ -410,6 +410,11 @@ void CheckPropGuards(int utc_day)
       g_propPassedLock = true;
    if(GlobalVariableCheck(PropGvKey("totl")) && GlobalVariableGet(PropGvKey("totl")) > 0.5)
       g_totalHardLock = true;
+   if(GlobalVariableCheck(PropGvKey("dayl")) && (int)MathRound(GlobalVariableGet(PropGvKey("dayl"))) == utc_day)
+   {
+      g_dailyHardLock  = true;
+      g_dailySoftPause = true;
+   }
 
    double tot_ret_pct = (eq - g_startBal) / g_startBal * 100.0;
    double tot_dd_pct  = (g_startBal - eq) / g_startBal * 100.0;
@@ -432,27 +437,38 @@ void CheckPropGuards(int utc_day)
       return;
    }
 
-   // 2. LAYER-2 HARD TOTAL DD FLATTEN (Before -10% Max Loss)
+   // 2. LAYER-2 HARD TOTAL DD FLATTEN (Before -10% Max Loss — synced across ALL charts!)
    if(InpTotalHardFlatten > 0.0 && !g_totalHardLock && tot_dd_pct >= InpTotalHardFlatten)
    {
       g_totalHardLock = true;
       GlobalVariableSet(PropGvKey("totl"), 1.0);
-      FlattenPositions(false);
+      FlattenPositions(InpCloseAllOnTarget);
       string msg = StringFormat("[CTA TOTAL DD SHIELD] Account %I64d Total DD %.2f%% >= %.2f%%! Flattened & locked.",
                                 AccountInfoInteger(ACCOUNT_LOGIN), tot_dd_pct, InpTotalHardFlatten);
       Print(msg); SendTelegram(msg);
       return;
    }
+   if(g_totalHardLock)
+   {
+      FlattenPositions(false);
+      return;
+   }
 
-   // 3. LAYER-2 HARD DAILY DD FLATTEN (Before -5% Daily Loss)
+   // 3. LAYER-2 HARD DAILY DD FLATTEN (Before -5% Daily Loss — synced across ALL charts!)
    if(InpDailyHardFlatten > 0.0 && !g_dailyHardLock && day_dd_pct >= InpDailyHardFlatten)
    {
       g_dailyHardLock  = true;
       g_dailySoftPause = true;
-      FlattenPositions(false);
+      GlobalVariableSet(PropGvKey("dayl"), (double)utc_day);
+      FlattenPositions(InpCloseAllOnTarget);
       string msg = StringFormat("[CTA DAILY HARD SHIELD] %s Daily DD %.2f%% >= %.2f%%! Flattened until next UTC day.",
                                 _Symbol, day_dd_pct, InpDailyHardFlatten);
       Print(msg); SendTelegram(msg);
+      return;
+   }
+   if(g_dailyHardLock)
+   {
+      FlattenPositions(false);
       return;
    }
 
@@ -503,30 +519,41 @@ void ProcessHorizon(int h, double atr_d1, int utc_h, int utc_dow, int utc_day)
 
    if(pos_cnt > 0)
    {
-      // 1) Synchronized Hard Trailing SL across ALL open units (+ optional Breakeven)
+      // 1) Peak-Anchored Synchronized Hard Trailing SL across ALL open units (100% C++ Backtest Parity!)
       double init_r = GlobalVariableCheck(HzGvKey(h, "ir")) ? GlobalVariableGet(HzGvKey(h, "ir")) : sl_dist;
-      double desired_sl = 0.0;
+      double trk_pk = GlobalVariableCheck(HzGvKey(h, "pk")) ? GlobalVariableGet(HzGvKey(h, "pk")) : avg_opx;
+      double desired_sl = best_sl;
       if(ptype == POSITION_TYPE_BUY)
       {
-         desired_sl = NormalizeDouble(bid - sl_dist, g_digits);
+         if(bid > trk_pk)
+         {
+            trk_pk = bid;
+            GlobalVariableSet(HzGvKey(h, "pk"), trk_pk);
+            double cand_sl = NormalizeDouble(trk_pk - sl_dist, g_digits);
+            if(cand_sl > desired_sl) desired_sl = cand_sl;
+         }
          if(InpBreakevenR > 0.0 && init_r > 0.0 && (bid - avg_opx) >= InpBreakevenR * init_r)
          {
             double be_sl = NormalizeDouble(avg_opx + 0.05 * init_r, g_digits);
             if(be_sl > desired_sl) desired_sl = be_sl;
          }
-         if(best_sl > desired_sl) desired_sl = best_sl; // Trailing stop only moves up!
-         SyncTrailingSLForMagic(g_hz[h].magic, ptype, desired_sl, bid, ask);
+         if(desired_sl > 0.0) SyncTrailingSLForMagic(g_hz[h].magic, ptype, desired_sl, bid, ask);
       }
       else if(ptype == POSITION_TYPE_SELL)
       {
-         desired_sl = NormalizeDouble(ask + sl_dist, g_digits);
+         if(ask < trk_pk || trk_pk <= 0.0)
+         {
+            trk_pk = ask;
+            GlobalVariableSet(HzGvKey(h, "pk"), trk_pk);
+            double cand_sl = NormalizeDouble(trk_pk + sl_dist, g_digits);
+            if(desired_sl == 0.0 || cand_sl < desired_sl) desired_sl = cand_sl;
+         }
          if(InpBreakevenR > 0.0 && init_r > 0.0 && (avg_opx - ask) >= InpBreakevenR * init_r)
          {
             double be_sl = NormalizeDouble(avg_opx - 0.05 * init_r, g_digits);
-            if(be_sl < desired_sl) desired_sl = be_sl;
+            if(desired_sl == 0.0 || be_sl < desired_sl) desired_sl = be_sl;
          }
-         if(best_sl > 0.0 && best_sl < desired_sl) desired_sl = best_sl; // Trailing stop only moves down!
-         SyncTrailingSLForMagic(g_hz[h].magic, ptype, desired_sl, bid, ask);
+         if(desired_sl > 0.0) SyncTrailingSLForMagic(g_hz[h].magic, ptype, desired_sl, bid, ask);
       }
 
       // 2) Anti-Martingale Pyramiding (Add ONLY into winning trends!)
@@ -548,7 +575,7 @@ void ProcessHorizon(int h, double atr_d1, int utc_h, int utc_dow, int utc_day)
 
             if(ptype == POSITION_TYPE_BUY && ask >= last_add + g_hz[h].pyr_step_atr * atr_d1)
             {
-               double new_sl = NormalizeDouble(ask - sl_dist, g_digits);
+               double new_sl = NormalizeDouble(bid - sl_dist, g_digits);
                if(best_sl > new_sl) new_sl = best_sl;
                if(g_trade.Buy(add_lot, _Symbol, 0.0, new_sl, 0.0, cmt))
                {
@@ -564,7 +591,7 @@ void ProcessHorizon(int h, double atr_d1, int utc_h, int utc_dow, int utc_day)
             }
             else if(ptype == POSITION_TYPE_SELL && bid <= last_add - g_hz[h].pyr_step_atr * atr_d1)
             {
-               double new_sl = NormalizeDouble(bid + sl_dist, g_digits);
+               double new_sl = NormalizeDouble(ask + sl_dist, g_digits);
                if(best_sl > 0.0 && best_sl < new_sl) new_sl = best_sl;
                if(g_trade.Sell(add_lot, _Symbol, 0.0, new_sl, 0.0, cmt))
                {
@@ -583,9 +610,16 @@ void ProcessHorizon(int h, double atr_d1, int utc_h, int utc_dow, int utc_day)
       return;
    }
 
-   // Flat -> Reset pyramid counter if previous trade closed via SL
+   // Flat -> Detect Broker SL Exit Transition! Enforce Same-Day Cooldown (matches C++ x.tday = b.day_idx!)
    if(GlobalVariableCheck(HzGvKey(h, "units")) && GlobalVariableGet(HzGvKey(h, "units")) > 0.5)
+   {
       GlobalVariableSet(HzGvKey(h, "units"), 0.0);
+      g_hz[h].last_exit_day = utc_day;
+      GlobalVariableSet(HzGvKey(h, "exd"), (double)utc_day);
+      if(InpVerboseLogs)
+         PrintFormat("[CTA-%s] Position closed on %s -> Same-day re-entry cooldown active until next UTC day.", g_hz[h].tag, _Symbol);
+      return;
+   }
 
    // Check all entry guards before opening Unit 1
    if(g_propPassedLock || g_totalHardLock || g_dailyHardLock || g_dailySoftPause) return;
@@ -611,6 +645,7 @@ void ProcessHorizon(int h, double atr_d1, int utc_h, int utc_dow, int utc_day)
          GlobalVariableSet(HzGvKey(h, "ir"),    sl_dist);
          GlobalVariableSet(HzGvKey(h, "units"), 1.0);
          GlobalVariableSet(HzGvKey(h, "ladd"),  ask);
+         GlobalVariableSet(HzGvKey(h, "pk"),    ask);
          if(utc_day != g_lastTradedDay)
          {
             g_lastTradedDay = utc_day; g_tradingDaysCnt++;
@@ -632,6 +667,7 @@ void ProcessHorizon(int h, double atr_d1, int utc_h, int utc_dow, int utc_day)
          GlobalVariableSet(HzGvKey(h, "ir"),    sl_dist);
          GlobalVariableSet(HzGvKey(h, "units"), 1.0);
          GlobalVariableSet(HzGvKey(h, "ladd"),  bid);
+         GlobalVariableSet(HzGvKey(h, "pk"),    bid);
          if(utc_day != g_lastTradedDay)
          {
             g_lastTradedDay = utc_day; g_tradingDaysCnt++;
@@ -663,7 +699,7 @@ void UpdateHUD(double atr_d1)
    else if(g_dailySoftPause) st_txt = "DAILY SOFT PAUSED (-2.5%)";
 
    string txt = StringFormat(
-      "=== CrisisAlpha CTA PropFTMO v2.10 (%s) ===\n"
+      "=== CrisisAlpha CTA PropFTMO v2.11 (%s) ===\n"
       "Preset: %s | Status: %s\n"
       "Progress: %+.2f%% / Target +%.1f%% | StartBal: %.2f | Equity: %.2f\n"
       "Daily DD: %.2f%% (Soft %.1f%% / Hard %.1f%%) | Total DD: %.2f%% (Hard %.1f%%) | Days: %d\n"
@@ -724,7 +760,7 @@ int OnInit()
    g_hAtrD1 = iATR(_Symbol, PERIOD_D1, 14);
    if(g_hAtrD1 == INVALID_HANDLE) return INIT_FAILED;
 
-   PrintFormat("[CrisisAlpha_PropFTMO v2.10] Init %s | Preset=%s | StartBal=%.2f | Target=+%.1f%% | PyrMax=%d",
+   PrintFormat("[CrisisAlpha_PropFTMO v2.11] Init %s | Preset=%s | StartBal=%.2f | Target=+%.1f%% | PyrMax=%d",
                _Symbol, EnumToString(InpPreset), g_startBal, InpPropTargetPct, g_hz[0].pyr_max);
    return INIT_SUCCEEDED;
 }

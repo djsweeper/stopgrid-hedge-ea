@@ -3,9 +3,9 @@
 //|                    Symmetric Structural Stop-Grid Hedge EA (MT5) |
 //|           Audited & Verified across 16 Stages (10 Years M1 Data) |
 //+------------------------------------------------------------------+
-#property copyright   "Stop-Grid Hedge Research (Stages 1-16)"
-#property version     "1.10"
-#property description "Directionless Structural Donchian / ATR Stop-Grid Hedge EA (v1.10)"
+#property copyright   "Stop-Grid Hedge Research (Stages 1-22)"
+#property version     "1.11"
+#property description "Directionless Structural Donchian / ATR Stop-Grid Hedge EA (v1.11 Audit-Hardened)"
 #property description "Supports 8-Eng SUPER, Dual Champ #1, 120/120 Unbreakable, Cent $100, Vault 30% HUD, Telegram & Prop DailyCut"
 #property strict
 
@@ -769,13 +769,17 @@ bool CheckContractSafety(double atr_d1)
    if(InpMaxAtrPctEq <= 0.0 || atr_d1 <= 0.0) return true;
    double eq = AccountInfoDouble(ACCOUNT_EQUITY);
    if(eq <= 0.0) return false;
-   double atr_money = MoneyForMove(atr_d1, InpBaseLot);
+   double max_scale = 1.0;
+   for(int k = 0; k < 2; k++)
+      if(g_cfg[k].enabled && g_cfg[k].lot_scale > max_scale) max_scale = g_cfg[k].lot_scale;
+   double check_lot = InpBaseLot * max_scale;
+   double atr_money = MoneyForMove(atr_d1, check_lot);
    double pct = (atr_money / eq) * 100.0;
    if(pct > InpMaxAtrPctEq)
    {
       g_safetyBlocked = true;
       g_safetyReason  = StringFormat("SAFETY STOP: 1 D1 ATR on %.2f lot = %.2f (%.1f%% of Equity > %.1f%%)! Check Standard vs Cent.",
-                                     InpBaseLot, atr_money, pct, InpMaxAtrPctEq);
+                                     check_lot, atr_money, pct, InpMaxAtrPctEq);
       return false;
    }
    g_safetyBlocked = false;
@@ -1022,7 +1026,7 @@ void UpdateDashboard(double atr_d1, double atr_h1)
    }
 
    string txt = StringFormat(
-      "=== StopGridHedge Pro v1.10 (%s) ===\n"
+      "=== StopGridHedge Pro v1.11 (%s) ===\n"
       "Preset: %s | Balance: %.2f | Equity: %.2f\n"
       "D1 ATR(14): %.4f | H1/D1: %.2f | Spread: %.0f pts | Guards: %s\n"
       "%s",
@@ -1093,7 +1097,7 @@ int OnInit()
          ClearEngineState(k);
    }
 
-   PrintFormat("[StopGridHedge_Pro v1.10] Initialized on %s | Preset=%s | ContractSize=%.2f | CompUnit=%.0f | Vault=%.0f%%/%dd | DailyCut=%.1f%%",
+   PrintFormat("[StopGridHedge_Pro v1.11] Initialized on %s | Preset=%s | ContractSize=%.2f | CompUnit=%.0f | Vault=%.0f%%/%dd | DailyCut=%.1f%%",
                _Symbol, EnumToString(InpPreset),
                SymbolInfoDouble(_Symbol, SYMBOL_TRADE_CONTRACT_SIZE), InpCompUnitBal,
                InpVaultSkimPct, InpVaultCycleDays, InpDailyCutDDPct);

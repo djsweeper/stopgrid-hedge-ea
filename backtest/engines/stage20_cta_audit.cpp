@@ -62,11 +62,28 @@ int load_s20(int slot, const char* path, int mirror_bear, double cs, double ms, 
         std::reverse(bl.begin(), bl.end()); std::reverse(bc.begin(), bc.end());
         std::reverse(ao.begin(), ao.end()); std::reverse(ah.begin(), ah.end());
         std::reverse(al.begin(), al.end()); std::reverse(ac.begin(), ac.end());
-        std::reverse(ad1.begin(), ad1.end());
+        // Compute strictly causal D1 ATR(14) on the reversed series itself (zero future ATR shift!)
+        std::vector<double> rev_ad1(n, ad1.back());
+        double r_atr = 0.0, prev_c = 0.5*(bo[0]+ao[0]);
+        double dh = 0.5*(bh[0]+ah[0]), dl = 0.5*(bl[0]+al[0]), dc = 0.5*(bc[0]+ac[0]);
+        int32_t rcd = di[0], dcnt = 0;
         for (size_t i = 0; i < n; ++i) {
             std::swap(bo[i], bc[i]);
             std::swap(ao[i], ac[i]);
+            double mh = 0.5*(bh[i]+ah[i]), ml = 0.5*(bl[i]+al[i]), mc = 0.5*(bc[i]+ac[i]);
+            if (di[i] != rcd) {
+                double tr = std::max(dh - dl, std::max(std::abs(dh - prev_c), std::abs(dl - prev_c)));
+                dcnt++;
+                r_atr = (dcnt <= 14) ? (((dcnt - 1) * r_atr + tr) / dcnt) : (r_atr * (13.0/14.0) + tr * (1.0/14.0));
+                prev_c = dc; rcd = di[i]; dh = mh; dl = ml; dc = mc;
+            } else {
+                if (mh > dh) dh = mh;
+                if (ml < dl) dl = ml;
+                dc = mc;
+            }
+            rev_ad1[i] = (r_atr > 1e-6) ? r_atr : std::max(1e-6, dh - dl);
         }
+        ad1.swap(rev_ad1);
     }
 
     A.bars.resize(n);

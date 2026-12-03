@@ -239,12 +239,13 @@ static TurtleRes21 run_turtle_one(const TurtleCfg21& cfg) {
                 if (x.dir > 0) {
                     if (cb > x.pk) { x.pk = cb; double nsl = x.pk - sld; if (nsl > x.sl) x.sl = nsl; }
                     // Anti-Martingale Pyramiding into WINNING trend!
+                    double trig_l = x.last_ent + cfg.pyr_step_atr * atr;
                     if (cfg.pyr_max > 1 && x.units < cfg.pyr_max && !dpaused && b.utc_h >= 1 && b.utc_h < 20 &&
-                        ca >= x.last_ent + cfg.pyr_step_atr * atr) {
+                        ca >= trig_l) {
                         double r1 = pnl21(sld, 0.5*(cb+ca), A.cs, A.jpy);
                         if (r1 > 1e-6) {
                             double add_l = rlot21((init_b * cfg.risk_pct * cfg.pyr_scale) / r1);
-                            double fill = ca + A.se;
+                            double fill = ((sub == 0 && ca > trig_l) ? ca : trig_l) + A.se;
                             double cc = 0.5*A.comm*add_l;
                             bal -= cc; x.rcm += cc;
                             x.lots += add_l; x.notional += fill * add_l;
@@ -256,12 +257,13 @@ static TurtleRes21 run_turtle_one(const TurtleCfg21& cfg) {
                     if (cb <= x.sl) { cls(s, sub==0 && cb<x.sl ? cb : x.sl); x.tday = b.day_idx; }
                 } else if (x.dir < 0) {
                     if (ca < x.pk) { x.pk = ca; double nsl = x.pk + sld; if (nsl < x.sl) x.sl = nsl; }
+                    double trig_s = x.last_ent - cfg.pyr_step_atr * atr;
                     if (cfg.pyr_max > 1 && x.units < cfg.pyr_max && !dpaused && b.utc_h >= 1 && b.utc_h < 20 &&
-                        cb <= x.last_ent - cfg.pyr_step_atr * atr) {
+                        cb <= trig_s) {
                         double r1 = pnl21(sld, 0.5*(cb+ca), A.cs, A.jpy);
                         if (r1 > 1e-6) {
                             double add_l = rlot21((init_b * cfg.risk_pct * cfg.pyr_scale) / r1);
-                            double fill = cb - A.se;
+                            double fill = ((sub == 0 && cb < trig_s) ? cb : trig_s) - A.se;
                             double cc = 0.5*A.comm*add_l;
                             bal -= cc; x.rcm += cc;
                             x.lots += add_l; x.notional += fill * add_l;
