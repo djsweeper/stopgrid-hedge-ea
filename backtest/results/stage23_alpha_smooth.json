@@ -1,0 +1,635 @@
+{
+  "23b_ensemble": [
+    {
+      "label": "Baseline: Comm-3 20D Solo",
+      "cagr": 5.16,
+      "dd": 10.6,
+      "sh": 0.79,
+      "sh_h1": 1.03,
+      "sh_h2": 0.58,
+      "pf": 1.66,
+      "ph1": {
+        "pass_pct": 67.0,
+        "fd": 0.0,
+        "ft": 8.3,
+        "to": 24.7,
+        "ev_pass": 88.9,
+        "med_d": 189
+      },
+      "ph2": {
+        "pass_pct": 66.0,
+        "fd": 0.0,
+        "ft": 0.7,
+        "to": 33.3,
+        "ev_pass": 99.0,
+        "med_d": 58
+      },
+      "p_funded_pct": 88.0,
+      "funded_150": {
+        "surv2y": 70.0,
+        "fd": 0.0,
+        "ft": 30.0,
+        "avg_cash": 13360.0,
+        "med_cash": 12387.0,
+        "pays": 4.6,
+        "ev_usd": 11693.0,
+        "roi_pct": 2165.0
+      }
+    },
+    {
+      "label": "Baseline: Comm-3 55D Solo (Turtle King)",
+      "cagr": 5.45,
+      "dd": 6.1,
+      "sh": 1.02,
+      "sh_h1": 1.16,
+      "sh_h2": 0.9,
+      "pf": 2.52,
+      "ph1": {
+        "pass_pct": 72.7,
+        "fd": 0.0,
+        "ft": 0.3,
+        "to": 27.0,
+        "ev_pass": 99.5,
+        "med_d": 177
+      },
+      "ph2": {
+        "pass_pct": 62.0,
+        "fd": 0.0,
+        "ft": 0.3,
+        "to": 37.7,
+        "ev_pass": 99.5,
+        "med_d": 69
+      },
+      "p_funded_pct": 99.0,
+      "funded_150": {
+        "surv2y": 100.0,
+        "fd": 0.0,
+        "ft": 0.0,
+        "avg_cash": 12746.0,
+        "med_cash": 12989.0,
+        "pays": 5.5,
+        "ev_usd": 12613.0,
+        "roi_pct": 2336.0
+      }
+    },
+    {
+      "label": "ENSEMBLE 50/50: Comm-3 20D+55D",
+      "cagr": 5.23,
+      "dd": 6.9,
+      "sh": 0.92,
+      "sh_h1": 1.14,
+      "sh_h2": 0.73,
+      "pf": 1.92,
+      "ph1": {
+        "pass_pct": 72.0,
+        "fd": 0.0,
+        "ft": 1.0,
+        "to": 27.0,
+        "ev_pass": 98.6,
+        "med_d": 182
+      },
+      "ph2": {
+        "pass_pct": 61.0,
+        "fd": 0.0,
+        "ft": 0.0,
+        "to": 39.0,
+        "ev_pass": 100.0,
+        "med_d": 69
+      },
+      "p_funded_pct": 98.6,
+      "funded_150": {
+        "surv2y": 97.5,
+        "fd": 0.0,
+        "ft": 2.5,
+        "avg_cash": 12887.0,
+        "med_cash": 12654.0,
+        "pays": 4.7,
+        "ev_usd": 12699.0,
+        "roi_pct": 2352.0
+      }
+    },
+    {
+      "label": "ENSEMBLE 33/67: Comm-3 20D(0.5%)+55D(1.0%)",
+      "cagr": 5.32,
+      "dd": 6.4,
+      "sh": 0.97,
+      "sh_h1": 1.17,
+      "sh_h2": 0.78,
+      "pf": 2.06,
+      "ph1": {
+        "pass_pct": 72.7,
+        "fd": 0.0,
+        "ft": 0.3,
+        "to": 27.0,
+        "ev_pass": 99.5,
+        "med_d": 186
+      },
+      "ph2": {
+        "pass_pct": 58.7,
+        "fd": 0.0,
+        "ft": 0.3,
+        "to": 41.0,
+        "ev_pass": 99.4,
+        "med_d": 67
+      },
+      "p_funded_pct": 98.9,
+      "funded_150": {
+        "surv2y": 100.0,
+        "fd": 0.0,
+        "ft": 0.0,
+        "avg_cash": 12734.0,
+        "med_cash": 12588.0,
+        "pays": 4.8,
+        "ev_usd": 12588.0,
+        "roi_pct": 2331.0
+      }
+    }
+  ],
+  "23c_corr_budget": [
+    {
+      "label": "Equal Comm-3 55D (1.0/1.0/1.0 | FTMO 1.5/1.5/1.5)",
+      "cagr": 5.45,
+      "dd": 6.1,
+      "cal": 0.9,
+      "sh": 1.02,
+      "sh_h1": 1.16,
+      "sh_h2": 0.9,
+      "pf": 2.52,
+      "ph1": {
+        "pass_pct": 72.7,
+        "fd": 0.0,
+        "ft": 0.3,
+        "to": 27.0,
+        "ev_pass": 99.5,
+        "med_d": 177
+      },
+      "ph2": {
+        "pass_pct": 62.0,
+        "fd": 0.0,
+        "ft": 0.3,
+        "to": 37.7,
+        "ev_pass": 99.5,
+        "med_d": 69
+      },
+      "p_funded_pct": 99.0,
+      "funded": {
+        "surv2y": 100.0,
+        "fd": 0.0,
+        "ft": 0.0,
+        "avg_cash": 12746.0,
+        "med_cash": 12989.0,
+        "pays": 5.5,
+        "ev_usd": 12613.0,
+        "roi_pct": 2336.0
+      }
+    },
+    {
+      "label": "Oil-Halved Comm-3 55D (1.5/0.75/0.75 | FTMO 2.25/1.125/1.125)",
+      "cagr": 5.91,
+      "dd": 6.0,
+      "cal": 0.98,
+      "sh": 1.12,
+      "sh_h1": 1.16,
+      "sh_h2": 1.09,
+      "pf": 2.74,
+      "ph1": {
+        "pass_pct": 70.3,
+        "fd": 0.0,
+        "ft": 0.3,
+        "to": 29.3,
+        "ev_pass": 99.5,
+        "med_d": 171
+      },
+      "ph2": {
+        "pass_pct": 66.7,
+        "fd": 0.0,
+        "ft": 0.3,
+        "to": 33.0,
+        "ev_pass": 99.5,
+        "med_d": 72
+      },
+      "p_funded_pct": 99.0,
+      "funded": {
+        "surv2y": 100.0,
+        "fd": 0.0,
+        "ft": 0.0,
+        "avg_cash": 14234.0,
+        "med_cash": 12254.0,
+        "pays": 6.2,
+        "ev_usd": 14087.0,
+        "roi_pct": 2609.0
+      }
+    },
+    {
+      "label": "Oil-Halved Comm-3 Safe (1.5/0.75/0.75 | FTMO 2.0/1.0/1.0)",
+      "cagr": 5.91,
+      "dd": 6.0,
+      "cal": 0.98,
+      "sh": 1.12,
+      "sh_h1": 1.16,
+      "sh_h2": 1.09,
+      "pf": 2.74,
+      "ph1": {
+        "pass_pct": 63.0,
+        "fd": 0.0,
+        "ft": 0.0,
+        "to": 37.0,
+        "ev_pass": 100.0,
+        "med_d": 189
+      },
+      "ph2": {
+        "pass_pct": 63.7,
+        "fd": 0.0,
+        "ft": 0.0,
+        "to": 36.3,
+        "ev_pass": 100.0,
+        "med_d": 78
+      },
+      "p_funded_pct": 100.0,
+      "funded": {
+        "surv2y": 100.0,
+        "fd": 0.0,
+        "ft": 0.0,
+        "avg_cash": 12695.0,
+        "med_cash": 10906.0,
+        "pays": 6.0,
+        "ev_usd": 12695.0,
+        "roi_pct": 2351.0
+      }
+    },
+    {
+      "label": "Gold-Heavy Comm-3 55D (2.0/0.5/0.5 | FTMO 2.5/0.75/0.75)",
+      "cagr": 6.44,
+      "dd": 6.0,
+      "cal": 1.07,
+      "sh": 1.13,
+      "sh_h1": 1.07,
+      "sh_h2": 1.19,
+      "pf": 3.0,
+      "ph1": {
+        "pass_pct": 61.0,
+        "fd": 0.0,
+        "ft": 0.0,
+        "to": 39.0,
+        "ev_pass": 100.0,
+        "med_d": 175
+      },
+      "ph2": {
+        "pass_pct": 69.0,
+        "fd": 0.0,
+        "ft": 0.0,
+        "to": 31.0,
+        "ev_pass": 100.0,
+        "med_d": 78
+      },
+      "p_funded_pct": 100.0,
+      "funded": {
+        "surv2y": 100.0,
+        "fd": 0.0,
+        "ft": 0.0,
+        "avg_cash": 13907.0,
+        "med_cash": 11111.0,
+        "pays": 6.5,
+        "ev_usd": 13907.0,
+        "roi_pct": 2575.0
+      }
+    },
+    {
+      "label": "Oil-Halved Core-4 (+JPY) (1.25/0.625/0.625/0.75 | FTMO 1.8/0.9/0.9/1.0)",
+      "cagr": 5.42,
+      "dd": 5.1,
+      "cal": 1.06,
+      "sh": 1.06,
+      "sh_h1": 1.04,
+      "sh_h2": 1.09,
+      "pf": 2.25,
+      "ph1": {
+        "pass_pct": 58.7,
+        "fd": 0.0,
+        "ft": 0.0,
+        "to": 41.3,
+        "ev_pass": 100.0,
+        "med_d": 189
+      },
+      "ph2": {
+        "pass_pct": 61.3,
+        "fd": 0.0,
+        "ft": 0.0,
+        "to": 38.7,
+        "ev_pass": 100.0,
+        "med_d": 75
+      },
+      "p_funded_pct": 100.0,
+      "funded": {
+        "surv2y": 100.0,
+        "fd": 0.0,
+        "ft": 0.0,
+        "avg_cash": 12909.0,
+        "med_cash": 11334.0,
+        "pays": 7.2,
+        "ev_usd": 12909.0,
+        "roi_pct": 2391.0
+      }
+    },
+    {
+      "label": "Oil-Halved Core-5 (+JPY+EUR) (1.2/0.6/0.6/0.6/0.6 | FTMO 1.8/0.9/0.9/0.9/0.9)",
+      "cagr": 4.58,
+      "dd": 6.1,
+      "cal": 0.76,
+      "sh": 0.85,
+      "sh_h1": 0.75,
+      "sh_h2": 0.95,
+      "pf": 1.77,
+      "ph1": {
+        "pass_pct": 57.7,
+        "fd": 0.0,
+        "ft": 1.0,
+        "to": 41.3,
+        "ev_pass": 98.3,
+        "med_d": 217
+      },
+      "ph2": {
+        "pass_pct": 68.0,
+        "fd": 0.0,
+        "ft": 1.0,
+        "to": 31.0,
+        "ev_pass": 98.6,
+        "med_d": 79
+      },
+      "p_funded_pct": 96.9,
+      "funded": {
+        "surv2y": 99.2,
+        "fd": 0.0,
+        "ft": 0.8,
+        "avg_cash": 10587.0,
+        "med_cash": 10406.0,
+        "pays": 5.7,
+        "ev_usd": 10245.0,
+        "roi_pct": 1897.0
+      }
+    },
+    {
+      "label": "Oil-Halved 20D+55D Ensemble (XAU 1.0+1.0 / Oil 0.5+0.5 each)",
+      "cagr": 5.64,
+      "dd": 5.6,
+      "cal": 1.0,
+      "sh": 0.99,
+      "sh_h1": 1.09,
+      "sh_h2": 0.91,
+      "pf": 1.98,
+      "ph1": {
+        "pass_pct": 59.7,
+        "fd": 0.0,
+        "ft": 0.0,
+        "to": 40.3,
+        "ev_pass": 100.0,
+        "med_d": 202
+      },
+      "ph2": {
+        "pass_pct": 62.3,
+        "fd": 0.0,
+        "ft": 0.0,
+        "to": 37.7,
+        "ev_pass": 100.0,
+        "med_d": 78
+      },
+      "p_funded_pct": 100.0,
+      "funded": {
+        "surv2y": 100.0,
+        "fd": 0.0,
+        "ft": 0.0,
+        "avg_cash": 11830.0,
+        "med_cash": 10161.0,
+        "pays": 5.3,
+        "ev_usd": 11830.0,
+        "roi_pct": 2191.0
+      }
+    }
+  ],
+  "23c_vol_squeeze": [
+    {
+      "label": "No Vol Filter (Baseline)",
+      "min_vr": 0.0,
+      "max_vr": 0.0,
+      "cagr": 5.45,
+      "dd": 6.1,
+      "cal": 0.9,
+      "sh": 1.02,
+      "pf": 2.52,
+      "trades": 155
+    },
+    {
+      "label": "Block Exhausted Blow-off: VolRatio <= 1.20",
+      "min_vr": 0.0,
+      "max_vr": 1.2,
+      "cagr": 5.51,
+      "dd": 5.5,
+      "cal": 1.0,
+      "sh": 1.07,
+      "pf": 2.81,
+      "trades": 141
+    },
+    {
+      "label": "Block Exhausted Blow-off: VolRatio <= 1.40",
+      "min_vr": 0.0,
+      "max_vr": 1.4,
+      "cagr": 5.29,
+      "dd": 6.2,
+      "cal": 0.86,
+      "sh": 1.01,
+      "pf": 2.53,
+      "trades": 148
+    },
+    {
+      "label": "Block Exhausted Blow-off: VolRatio <= 1.60",
+      "min_vr": 0.0,
+      "max_vr": 1.6,
+      "cagr": 5.44,
+      "dd": 6.1,
+      "cal": 0.89,
+      "sh": 1.02,
+      "pf": 2.54,
+      "trades": 153
+    },
+    {
+      "label": "Block Dead Market: VolRatio >= 0.85",
+      "min_vr": 0.85,
+      "max_vr": 0.0,
+      "cagr": 4.39,
+      "dd": 6.6,
+      "cal": 0.66,
+      "sh": 0.84,
+      "pf": 2.11,
+      "trades": 150
+    },
+    {
+      "label": "Sweet-Spot Band: 0.85 <= VolRatio <= 1.50",
+      "min_vr": 0.85,
+      "max_vr": 1.5,
+      "cagr": 4.4,
+      "dd": 6.6,
+      "cal": 0.67,
+      "sh": 0.84,
+      "pf": 2.16,
+      "trades": 147
+    }
+  ],
+  "23a_smooth_comp": [
+    {
+      "label": "6-Eng Comp 1.5x | Discrete (Old Baseline)",
+      "smooth": 0,
+      "brake": 0.0,
+      "blown": false,
+      "tot_usd": 302372.0,
+      "vault_usd": 0.0,
+      "cagr": 40.66,
+      "m1_dd": 45.0,
+      "calmar": 0.9,
+      "sharpe": 0.91
+    },
+    {
+      "label": "6-Eng Comp 1.5x | SMOOTH Continuous",
+      "smooth": 1,
+      "brake": 0.0,
+      "blown": true,
+      "tot_usd": 0.0,
+      "vault_usd": 0.0,
+      "cagr": -100.0,
+      "m1_dd": 100.0,
+      "calmar": -99.0,
+      "sharpe": 0.02
+    },
+    {
+      "label": "6-Eng Comp 1.5x | SMOOTH + DD-Brake 15%",
+      "smooth": 1,
+      "brake": 15.0,
+      "blown": false,
+      "tot_usd": 344892.0,
+      "vault_usd": 0.0,
+      "cagr": 42.52,
+      "m1_dd": 66.9,
+      "calmar": 0.64,
+      "sharpe": 0.84
+    },
+    {
+      "label": "6-Eng Comp 1.5x | SMOOTH + DD-Brake 20%",
+      "smooth": 1,
+      "brake": 20.0,
+      "blown": false,
+      "tot_usd": 341287.0,
+      "vault_usd": 0.0,
+      "cagr": 42.37,
+      "m1_dd": 94.7,
+      "calmar": 0.45,
+      "sharpe": 0.74
+    },
+    {
+      "label": "8-Eng SUPER Comp 1.0x | Discrete (Old Baseline)",
+      "smooth": 0,
+      "brake": 0.0,
+      "blown": false,
+      "tot_usd": 156301.0,
+      "vault_usd": 0.0,
+      "cagr": 31.67,
+      "m1_dd": 36.8,
+      "calmar": 0.86,
+      "sharpe": 0.92
+    },
+    {
+      "label": "8-Eng SUPER Comp 1.0x | SMOOTH Continuous",
+      "smooth": 1,
+      "brake": 0.0,
+      "blown": false,
+      "tot_usd": 238150.0,
+      "vault_usd": 0.0,
+      "cagr": 37.33,
+      "m1_dd": 38.5,
+      "calmar": 0.97,
+      "sharpe": 0.92
+    },
+    {
+      "label": "8-Eng SUPER Comp 1.0x | SMOOTH + DD-Brake 15%",
+      "smooth": 1,
+      "brake": 15.0,
+      "blown": false,
+      "tot_usd": 217442.0,
+      "vault_usd": 0.0,
+      "cagr": 36.09,
+      "m1_dd": 41.9,
+      "calmar": 0.86,
+      "sharpe": 0.89
+    },
+    {
+      "label": "HYBRID 8-Eng Comp 1.0x + 55D(1.0%) | SMOOTH",
+      "smooth": 1,
+      "brake": 0.0,
+      "blown": true,
+      "tot_usd": 0.0,
+      "vault_usd": 0.0,
+      "cagr": -100.0,
+      "m1_dd": 100.0,
+      "calmar": -99.0,
+      "sharpe": -0.52
+    },
+    {
+      "label": "HYBRID 8-Eng Comp 1.0x + 55D(1.5%) | SMOOTH (Was 91.9%!)",
+      "smooth": 1,
+      "brake": 0.0,
+      "blown": false,
+      "tot_usd": 431619.0,
+      "vault_usd": 0.0,
+      "cagr": 45.75,
+      "m1_dd": 72.1,
+      "calmar": 0.63,
+      "sharpe": 0.95
+    },
+    {
+      "label": "HYBRID 8-Eng Comp 1.0x + 55D(1.5%) | SMOOTH + Brake 15%",
+      "smooth": 1,
+      "brake": 15.0,
+      "blown": false,
+      "tot_usd": 383505.0,
+      "vault_usd": 0.0,
+      "cagr": 44.04,
+      "m1_dd": 40.2,
+      "calmar": 1.1,
+      "sharpe": 1.03
+    },
+    {
+      "label": "HYBRID 8-Eng Comp 1.0x + 55D(2.0%) | SMOOTH + Brake 15%",
+      "smooth": 1,
+      "brake": 15.0,
+      "blown": false,
+      "tot_usd": 446061.0,
+      "vault_usd": 0.0,
+      "cagr": 46.24,
+      "m1_dd": 73.4,
+      "calmar": 0.63,
+      "sharpe": 0.95
+    },
+    {
+      "label": "HYBRID 8-Eng + OilHalved 55D(1.5/0.75/0.75) | SMOOTH+B15",
+      "smooth": 1,
+      "brake": 15.0,
+      "blown": true,
+      "tot_usd": 0.0,
+      "vault_usd": 0.0,
+      "cagr": -100.0,
+      "m1_dd": 100.0,
+      "calmar": -99.0,
+      "sharpe": -0.73
+    },
+    {
+      "label": "HYBRID 6-Eng Comp 1.5x + Vault30 + 55D(1.0%) | SMOOTH+B15",
+      "smooth": 1,
+      "brake": 15.0,
+      "blown": false,
+      "tot_usd": 361821.0,
+      "vault_usd": 54717.0,
+      "cagr": 43.2,
+      "m1_dd": 63.8,
+      "calmar": 0.68,
+      "sharpe": 0.92
+    }
+  ]
+}

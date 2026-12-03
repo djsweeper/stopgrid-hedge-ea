@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StopGridHedge &amp; Turtle 55D — Master Control Center v3</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-6xl mx-auto px-3 sm:px-6 py-5 space-y-5 min-w-0">
+
+    <!-- Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div class="space-y-1 min-w-0">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">v3.0 • Stages 1–23</span>
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold border border-[var(--success)] text-[var(--success)]">Audit 13/13 PASS • 0 Look-Ahead</span>
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-medium border border-[var(--border)] text-[var(--muted-foreground)]">78 MT5 .set Presets</span>
+        </div>
+        <h1 class="text-lg sm:text-xl font-bold tracking-tight">StopGridHedge Pro v1.11 &amp; CrisisAlpha CTA v2.11 — Master Control Center</h1>
+        <p class="text-xs text-[var(--muted-foreground)]">10 Years Real M1 Bid/Ask (2016–2026, 38.6M Bars) • 11 Assets • Real Slippage + $7/lot Comm + Rollover Swap</p>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center shrink-0">
+        <div class="bg-[var(--background)] border border-[var(--border)] rounded-lg px-3 py-2">
+          <div class="text-xs text-[var(--muted-foreground)]">NEW CTA King</div>
+          <div class="text-base font-bold font-mono text-[var(--success)]">Sh 1.12</div>
+          <div class="text-xs text-[var(--muted-foreground)]">Oil-Halved 55D</div>
+        </div>
+        <div class="bg-[var(--background)] border border-[var(--border)] rounded-lg px-3 py-2">
+          <div class="text-xs text-[var(--muted-foreground)]">FTMO Funded 2Y</div>
+          <div class="text-base font-bold font-mono text-[var(--primary)]">100.0%</div>
+          <div class="text-xs text-[var(--muted-foreground)]">EV +$14,087</div>
+        </div>
+        <div class="bg-[var(--background)] border border-[var(--border)] rounded-lg px-3 py-2">
+          <div class="text-xs text-[var(--muted-foreground)]">Immortal Track</div>
+          <div class="text-base font-bold font-mono text-[var(--success)]">0 / 720</div>
+          <div class="text-xs text-[var(--muted-foreground)]">Total Failures</div>
+        </div>
+        <div class="bg-[var(--background)] border border-[var(--border)] rounded-lg px-3 py-2">
+          <div class="text-xs text-[var(--muted-foreground)]">Personal 10Y</div>
+          <div class="text-base font-bold font-mono text-[var(--primary)]">$302k</div>
+          <div class="text-xs text-[var(--muted-foreground)]">6-Eng Comp 1.5x</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="flex gap-2 overflow-x-auto whitespace-nowrap pb-1 border-b border-[var(--border)]" role="tablist">
+      <button onclick="switchTab('overview')" id="tab-overview" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold transition cursor-pointer">🏆 Stage 23 Champions</button>
+      <button onclick="switchTab('ftmo')" id="tab-ftmo" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold transition cursor-pointer">🏛️ FTMO &amp; Funded Payout Lab</button>
+      <button onclick="switchTab('flywheel')" id="tab-flywheel" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold transition cursor-pointer">🚀 Wealth Flywheel &amp; Capital Scaler</button>
+      <button onclick="switchTab('presets')" id="tab-presets" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold transition cursor-pointer">⚙️ 1-Click .set Preset Finder (78)</button>
+    </nav>
+
+    <!-- TAB 1: OVERVIEW & STAGE 23 CHAMPIONS -->
+    <section id="panel-overview" class="tab-panel space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- Prop / Zero-Martingale Breakthrough Card -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-bold">🏛️ Prop-Legal Zero-Martingale Champions (Stage 21–23)</h2>
+            <span class="text-xs font-mono text-[var(--success)]">Hard SL Every Trade</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs border-collapse">
+              <thead>
+                <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)] text-left">
+                  <th class="py-2 pr-2">Strategy (2018–2026)</th>
+                  <th class="py-2 px-2 text-right">CAGR</th>
+                  <th class="py-2 px-2 text-right">DD</th>
+                  <th class="py-2 px-2 text-right">Sharpe</th>
+                  <th class="py-2 px-2 text-right">PF</th>
+                  <th class="py-2 pl-2 text-right">WF H1/H2</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[var(--border)] font-mono">
+                <tr class="bg-[var(--background)]">
+                  <td class="py-2 pr-2 font-sans font-semibold text-[var(--success)]">🏆 Oil-Halved Comm-3 55D (1.5/0.75/0.75)</td>
+                  <td class="py-2 px-2 text-right">+5.91%</td>
+                  <td class="py-2 px-2 text-right">6.0%</td>
+                  <td class="py-2 px-2 text-right font-bold text-[var(--success)]">1.12</td>
+                  <td class="py-2 px-2 text-right">2.74</td>
+                  <td class="py-2 pl-2 text-right">1.16 / 1.09</td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-2 font-sans">Gold-Heavy Comm-3 55D (2.0/0.5/0.5)</td>
+                  <td class="py-2 px-2 text-right">+6.44%</td>
+                  <td class="py-2 px-2 text-right">6.0%</td>
+                  <td class="py-2 px-2 text-right font-bold">1.13</td>
+                  <td class="py-2 px-2 text-right">3.00</td>
+                  <td class="py-2 pl-2 text-right">1.07 / 1.19</td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-2 font-sans">Oil-Halved Core-4 55D (+USDJPY)</td>
+                  <td class="py-2 px-2 text-right">+5.42%</td>
+                  <td class="py-2 px-2 text-right text-[var(--success)]">5.1%</td>
+                  <td class="py-2 px-2 text-right">1.06</td>
+                  <td class="py-2 px-2 text-right">2.25</td>
+                  <td class="py-2 pl-2 text-right">1.04 / 1.09</td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-2 font-sans">Equal Comm-3 55D (1.0/1.0/1.0)</td>
+                  <td class="py-2 px-2 text-right">+5.45%</td>
+                  <td class="py-2 px-2 text-right">6.1%</td>
+                  <td class="py-2 px-2 text-right">1.02</td>
+                  <td class="py-2 px-2 text-right">2.52</td>
+                  <td class="py-2 pl-2 text-right">1.16 / 0.90</td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-2 font-sans">Oil-Halved 20D+55D Ensemble</td>
+                  <td class="py-2 px-2 text-right">+5.64%</td>
+                  <td class="py-2 px-2 text-right">5.6%</td>
+                  <td class="py-2 px-2 text-right">0.99</td>
+                  <td class="py-2 px-2 text-right">1.98</td>
+                  <td class="py-2 pl-2 text-right">1.09 / 0.91</td>
+                </tr>
+                <tr class="text-[var(--muted-foreground)]">
+                  <td class="py-2 pr-2 font-sans">Legacy Comm-3 20D (Stage 18)</td>
+                  <td class="py-2 px-2 text-right">+5.16%</td>
+                  <td class="py-2 px-2 text-right">10.6%</td>
+                  <td class="py-2 px-2 text-right">0.79</td>
+                  <td class="py-2 px-2 text-right">1.66</td>
+                  <td class="py-2 pl-2 text-right">1.03 / 0.58</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)]">💡 การลดน้ำหนักน้ำมัน WTI &amp; BRENT ลงครึ่งหนึ่ง (เพราะ Correlation ~0.95) หยุดการเบิ้ลความเสี่ยงน้ำมันซ้ำซ้อน ทำให้ Walk-Forward ครึ่งแรกและครึ่งหลังนิ่งเกือบเท่ากัน (1.16 vs 1.09)!</p>
+        </div>
+
+        <!-- Personal Portfolio True M1 Champions Card -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-bold">💼 Personal Live Champions (True M1 Intraday, $10k)</h2>
+            <span class="text-xs font-mono text-[var(--primary)]">StopGridHedge v1.11</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs border-collapse">
+              <thead>
+                <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)] text-left">
+                  <th class="py-2 pr-2">Portfolio (2016–2026)</th>
+                  <th class="py-2 px-2 text-right">10Y Wealth</th>
+                  <th class="py-2 px-2 text-right">CAGR</th>
+                  <th class="py-2 px-2 text-right">M1 DD</th>
+                  <th class="py-2 pl-2 text-right">Sharpe</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[var(--border)] font-mono">
+                <tr class="bg-[var(--background)]">
+                  <td class="py-2 pr-2 font-sans font-semibold text-[var(--primary)]">🏆 6-Eng Comp 1.5x (Discrete)</td>
+                  <td class="py-2 px-2 text-right font-bold">$302,372</td>
+                  <td class="py-2 px-2 text-right">+40.66%</td>
+                  <td class="py-2 px-2 text-right">45.0%</td>
+                  <td class="py-2 pl-2 text-right">0.91</td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-2 font-sans font-semibold text-[var(--success)]">⚡ 8-Eng SUPER Comp 1.0x (Smooth)</td>
+                  <td class="py-2 px-2 text-right font-bold">$238,150</td>
+                  <td class="py-2 px-2 text-right">+37.33%</td>
+                  <td class="py-2 px-2 text-right">38.5%</td>
+                  <td class="py-2 pl-2 text-right">0.92</td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-2 font-sans">6-Eng Comp 1.5x + Vault 30%</td>
+                  <td class="py-2 px-2 text-right">$221,421</td>
+                  <td class="py-2 px-2 text-right">+36.34%</td>
+                  <td class="py-2 px-2 text-right">50.9%</td>
+                  <td class="py-2 pl-2 text-right">0.88</td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-2 font-sans">8-Eng SUPER Comp 1.0x (Discrete)</td>
+                  <td class="py-2 px-2 text-right">$156,301</td>
+                  <td class="py-2 px-2 text-right">+31.67%</td>
+                  <td class="py-2 px-2 text-right">36.8%</td>
+                  <td class="py-2 pl-2 text-right">0.92</td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-2 font-sans">8-Eng SUPER Static 1x (Safe)</td>
+                  <td class="py-2 px-2 text-right">$44,983</td>
+                  <td class="py-2 px-2 text-right">+16.24%</td>
+                  <td class="py-2 px-2 text-right text-[var(--success)]">21.3%</td>
+                  <td class="py-2 pl-2 text-right">0.82</td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-2 font-sans">Cent $100: 3-Eng Comp 2x + Vault 30%</td>
+                  <td class="py-2 px-2 text-right">$1,059</td>
+                  <td class="py-2 px-2 text-right">+26.64%</td>
+                  <td class="py-2 px-2 text-right">50.5%</td>
+                  <td class="py-2 pl-2 text-right">0.80</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="text-xs text-[var(--warning)]">⚠️ กฎเหล็ก Stage 23A: ห้ามรัน StopGridHedge Compounding ร่วมกับ CTA 55D บน Margin Pool เดียวกัน — ให้แยก Sub-Account เพื่อรักษาระดับ DD ต่ำและได้ Sharpe รวม &gt; 1.15!</p>
+        </div>
+      </div>
+
+      <!-- Visual Chart: Sharpe & Calmar Evolution Stages 16->23 -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-sm font-bold">📈 วิวัฒนาการ Sharpe Ratio &amp; 2-Year Funded Survival (Stage 17 → Stage 23)</h2>
+          <span class="text-xs text-[var(--muted-foreground)]">Hover / Tap bars for exact metrics</span>
+        </div>
+        <div class="w-full overflow-x-auto">
+          <canvas id="evoChart" class="w-full" style="height:240px;"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: FTMO PROP & FUNDED PAYOUT LAB -->
+    <section id="panel-ftmo" class="tab-panel hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] pb-3">
+          <div>
+            <h2 class="text-sm font-bold">🏛️ FTMO $100k Swing Challenge &amp; 2-Year Funded Payout Simulator</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">300 Rolling Challenge Starts (Ph1/Ph2) + 120 Rolling 2-Year Funded Accounts (80% Split, Monthly Payout)</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 text-xs">
+            <label class="flex items-center gap-2">
+              <span class="text-[var(--muted-foreground)]">จำนวนพอร์ต FTMO:</span>
+              <input id="ftmoSlots" type="range" min="1" max="4" value="2" oninput="renderFtmo()" class="accent-[var(--primary)] w-24" />
+              <span id="ftmoSlotsVal" class="font-mono font-bold">2 พอร์ต</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs border-collapse">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)] text-left">
+                <th class="py-2 pr-2">FTMO Strategy ($100k Swing)</th>
+                <th class="py-2 px-2 text-right">Ph1 EvPass</th>
+                <th class="py-2 px-2 text-right">Ph2 EvPass</th>
+                <th class="py-2 px-2 text-right">Funded 2Y Surv</th>
+                <th class="py-2 px-2 text-right">Avg Cash/Port (2Y)</th>
+                <th class="py-2 px-2 text-right">Net EV / $540 Fee</th>
+                <th class="py-2 pl-2 text-right">Est. Total Cash (<span id="hdrSlots">2</span>P)</th>
+              </tr>
+            </thead>
+            <tbody id="ftmoTableBody" class="divide-y divide-[var(--border)] font-mono"></tbody>
+          </table>
+        </div>
+
+        <div class="w-full overflow-x-auto pt-2">
+          <canvas id="ftmoChart" class="w-full" style="height:230px;"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: WEALTH FLYWHEEL & CAPITAL SCALER -->
+    <section id="panel-flywheel" class="tab-panel hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
+          <h2 class="text-sm font-bold">🎛️ Prop-to-Personal Wealth Flywheel Controls</h2>
+          <div class="space-y-3 text-xs">
+            <div>
+              <div class="flex justify-between mb-1">
+                <span class="text-[var(--muted-foreground)]">จำนวนพอร์ต FTMO $100k ($540/พอร์ต)</span>
+                <span id="fwSlotsLbl" class="font-mono font-bold text-[var(--primary)]">3 พอร์ต ($1,620)</span>
+              </div>
+              <input id="fwSlots" type="range" min="1" max="5" value="3" oninput="renderFlywheel()" class="w-full accent-[var(--primary)]" />
+            </div>
+            <div>
+              <div class="flex justify-between mb-1">
+                <span class="text-[var(--muted-foreground)]">สูตรสอบ &amp; รัน Funded FTMO</span>
+              </div>
+              <select id="fwProp" onchange="renderFlywheel()" class="w-full bg-[var(--background)] border border-[var(--border)] rounded-lg px-2.5 py-2 text-xs">
+                <option value="oh_king" selected>🏆 Oil-Halved 55D King (2.25/1.125/1.125 — EV +$14,087, 100% Surv)</option>
+                <option value="oh_imm">🛡️ Oil-Halved 55D Immortal (2.0/1.0/1.0 — 0/720 Fail, EV +$12,695)</option>
+                <option value="core4_imm">🌍 Core-4 +JPY Immortal (1.8/0.9/0.9/1.0 — DD 5.1%, EV +$12,909)</option>
+                <option value="eq_55">🐢 Equal Comm-3 55D (1.5% — EV +$12,613, 100% Surv)</option>
+              </select>
+            </div>
+            <div>
+              <div class="flex justify-between mb-1">
+                <span class="text-[var(--muted-foreground)]">พอร์ตส่วนตัวปลายทาง (รับ Payout ทบต้น)</span>
+              </div>
+              <select id="fwPersonal" onchange="renderFlywheel()" class="w-full bg-[var(--background)] border border-[var(--border)] rounded-lg px-2.5 py-2 text-xs">
+                <option value="s8_static">8-Eng SUPER Static 1x (+16.2%/yr, M1 DD 21.3%)</option>
+                <option value="s8_comp1" selected>8-Eng SUPER Comp 1.0x (+31.7%/yr, M1 DD 36.8%)</option>
+                <option value="s6_comp15">6-Eng Comp 1.5x (+40.7%/yr, M1 DD 45.0%)</option>
+              </select>
+            </div>
+            <div>
+              <div class="flex justify-between mb-1">
+                <span class="text-[var(--muted-foreground)]">เงินทุนส่วนตัวตั้งต้นเพิ่มเติม (USD)</span>
+                <span id="fwInitLbl" class="font-mono font-bold">$0</span>
+              </div>
+              <input id="fwInit" type="range" min="0" max="20000" step="1000" value="0" oninput="renderFlywheel()" class="w-full accent-[var(--primary)]" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-2 border-t border-[var(--border)] text-center">
+            <div class="bg-[var(--background)] border border-[var(--border)] rounded-lg p-2.5">
+              <div class="text-xs text-[var(--muted-foreground)]">ปีที่ 3 (คาดการณ์)</div>
+              <div id="fwY3" class="text-base font-bold font-mono text-[var(--primary)]">$0</div>
+            </div>
+            <div class="bg-[var(--background)] border border-[var(--border)] rounded-lg p-2.5">
+              <div class="text-xs text-[var(--muted-foreground)]">ปีที่ 5 (คาดการณ์)</div>
+              <div id="fwY5" class="text-base font-bold font-mono text-[var(--success)]">$0</div>
+            </div>
+            <div class="bg-[var(--background)] border border-[var(--border)] rounded-lg p-2.5">
+              <div class="text-xs text-[var(--muted-foreground)]">งบเริ่มต้นรวม</div>
+              <div id="fwStart" class="text-sm font-bold font-mono">$1,620</div>
+            </div>
+            <div class="bg-[var(--background)] border border-[var(--border)] rounded-lg p-2.5">
+              <div class="text-xs text-[var(--muted-foreground)]">Payout FTMO สะสม 5Y</div>
+              <div id="fwCash" class="text-sm font-bold font-mono text-[var(--primary)]">$0</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-2 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm font-bold">📊 เส้นทางการเติบโตของทรัพย์สิน 5 ปี (FTMO Payouts → StopGridHedge Compounding)</h2>
+            <span class="text-xs text-[var(--muted-foreground)]">Based on empirical Stage 15–23 net returns</span>
+          </div>
+          <canvas id="fwChart" class="w-full" style="height:290px;"></canvas>
+          <p class="text-xs text-[var(--muted-foreground)]">💡 โมเดลคิดระยะเวลาสอบผ่าน Ph1+Ph2 เฉลี่ย ~8 เดือนแรก ก่อนเริ่มโอน Payout รายเดือนเข้าพอร์ตส่วนตัวทุกเดือน (หักค่าสอบ $540 และคืนค่าสอบใน Payout แรก)</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: 1-CLICK .SET PRESET FINDER (78 FILES) -->
+    <section id="panel-presets" class="tab-panel hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] pb-3">
+          <div>
+            <h2 class="text-sm font-bold">⚙️ 1-Click MT5 Preset Finder (78 Verified UTF-16LE .set Files)</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">เลือกประเภทบัญชีและสไตล์ที่ต้องการ — ระบบจะแสดงโฟลเดอร์ `.set`, กราฟที่ต้องเปิด, และค่าความเสี่ยงที่ Audit แล้ว</p>
+          </div>
+          <div class="flex flex-wrap gap-2 text-xs">
+            <select id="pfType" onchange="renderPresets()" class="bg-[var(--background)] border border-[var(--border)] rounded-lg px-3 py-1.5">
+              <option value="all">ทุกประเภทบัญชี (All 14 Folders)</option>
+              <option value="ftmo_new" selected>🏆 FTMO $100k — Stage 23 Oil-Halved &amp; Turtle 55D</option>
+              <option value="ftmo_pyr">🚀 FTMO $100k — Speed Pyramiding (40D Pyr)</option>
+              <option value="std">💼 Personal Standard ($10,000+)</option>
+              <option value="cent">🪙 Personal Cent ($100 / 10,000 USC)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="presetCards" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    function cssVar(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || '#888';
+    }
+
+    let currentTab = 'overview';
+    function switchTab(id) {
+      currentTab = id;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('panel-' + id).classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.classList.remove('bg-[var(--primary)]', 'text-[var(--primary-foreground)]');
+        b.classList.add('text-[var(--muted-foreground)]', 'hover:bg-[var(--card)]');
+      });
+      const active = document.getElementById('tab-' + id);
+      active.classList.add('bg-[var(--primary)]', 'text-[var(--primary-foreground)]');
+      active.classList.remove('text-[var(--muted-foreground)]', 'hover:bg-[var(--card)]');
+      drawAllCharts();
+    }
+
+    const FTMO_DATA = [
+      { name: '🏆 Oil-Halved 55D King (2.25/1.125/1.125)', ph1: 99.5, ph2: 99.5, surv: 100.0, cash: 14234, ev: 14087, hi: true },
+      { name: '🛡️ Oil-Halved 55D Immortal (2.0/1.0/1.0)', ph1: 100.0, ph2: 100.0, surv: 100.0, cash: 12695, ev: 12695, hi: true },
+      { name: '🌍 Oil-Halved Core-4 +JPY (1.8/0.9/0.9/1.0)', ph1: 100.0, ph2: 100.0, surv: 100.0, cash: 12909, ev: 12909, hi: false },
+      { name: '🥇 Gold-Heavy 55D (2.5/0.75/0.75)', ph1: 100.0, ph2: 100.0, surv: 100.0, cash: 13907, ev: 13907, hi: false },
+      { name: '🐢 Equal Comm-3 55D (1.5/1.5/1.5)', ph1: 99.5, ph2: 99.5, surv: 100.0, cash: 12746, ev: 12613, hi: false },
+      { name: '⚖️ Oil-Halved 20D+55D Ensemble', ph1: 100.0, ph2: 100.0, surv: 100.0, cash: 11830, ev: 11830, hi: false },
+      { name: 'Legacy Comm-3 20D (1.5% Stage 18)', ph1: 88.9, ph2: 99.0, surv: 70.0, cash: 13360, ev: 11693, hi: false },
+    ];
+
+    function renderFtmo() {
+      const slots = parseInt(document.getElementById('ftmoSlots').value, 10);
+      document.getElementById('ftmoSlotsVal').textContent = slots + ' พอร์ต ($' + (slots * 540).toLocaleString() + ')';
+      document.getElementById('hdrSlots').textContent = slots;
+      const tb = document.getElementById('ftmoTableBody');
+      tb.innerHTML = FTMO_DATA.map(d => `
+        <tr class="${d.hi ? 'bg-[var(--background)]' : ''}">
+          <td class="py-2 pr-2 font-sans ${d.hi ? 'font-semibold text-[var(--success)]' : ''}">${d.name}</td>
+          <td class="py-2 px-2 text-right">${d.ph1.toFixed(1)}%</td>
+          <td class="py-2 px-2 text-right">${d.ph2.toFixed(1)}%</td>
+          <td class="py-2 px-2 text-right ${d.surv >= 99 ? 'text-[var(--success)] font-bold' : 'text-[var(--warning)]'}">${d.surv.toFixed(1)}%</td>
+          <td class="py-2 px-2 text-right">$${d.cash.toLocaleString()}</td>
+          <td class="py-2 px-2 text-right font-bold text-[var(--primary)]">+$${d.ev.toLocaleString()}</td>
+          <td class="py-2 pl-2 text-right font-bold text-[var(--success)]">$${(d.cash * slots).toLocaleString()}</td>
+        </tr>
+      `).join('');
+      drawFtmoChart();
+    }
+
+    function drawBarChart(canvasId, labels, values, maxVal, unit, colorVar) {
+      const cv = document.getElementById(canvasId);
+      if (!cv || cv.offsetParent === null) return;
+      const dpr = window.devicePixelRatio || 1;
+      const rect = cv.getBoundingClientRect();
+      cv.width = Math.max(320, rect.width) * dpr;
+      cv.height = rect.height * dpr;
+      const ctx = cv.getContext('2d');
+      ctx.scale(dpr, dpr);
+      const W = rect.width, H = rect.height;
+      ctx.clearRect(0, 0, W, H);
+
+      const fg = cssVar('--foreground');
+      const muted = cssVar('--muted-foreground');
+      const border = cssVar('--border');
+      const barCol = cssVar(colorVar || '--chart-1');
+      const accentCol = cssVar('--success');
+
+      const padL = 42, padR = 16, padT = 22, padB = 46;
+      const cW = W - padL - padR, cH = H - padT - padB;
+
+      // Grid lines
+      ctx.strokeStyle = border;
+      ctx.fillStyle = muted;
+      ctx.font = '12px monospace';
+      ctx.textAlign = 'right';
+      for (let i = 0; i <= 4; i++) {
+        const y = padT + cH - (cH * i / 4);
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+        const v = maxVal * i / 4;
+        ctx.fillText(unit === '$' ? '$' + (v / 1000).toFixed(0) + 'k' : v.toFixed(2), padL - 6, y + 4);
+      }
+
+      const step = cW / labels.length;
+      const bw = Math.min(54, step * 0.58);
+      labels.forEach((lbl, idx) => {
+        const v = values[idx];
+        const bh = Math.max(2, (v / maxVal) * cH);
+        const x = padL + step * idx + (step - bw) / 2;
+        const y = padT + cH - bh;
+        ctx.fillStyle = idx === labels.length - 1 ? accentCol : barCol;
+        ctx.beginPath();
+        ctx.roundRect(x, y, bw, bh, [4, 4, 0, 0]);
+        ctx.fill();
+
+        ctx.fillStyle = fg;
+        ctx.font = 'bold 12px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(unit === '$' ? '$' + Math.round(v).toLocaleString() : v.toFixed(2), x + bw / 2, y - 6);
+
+        ctx.fillStyle = muted;
+        ctx.font = '12px sans-serif';
+        ctx.fillText(lbl, x + bw / 2, H - 14);
+      });
+    }
+
+    function drawEvoChart() {
+      drawBarChart(
+        'evoChart',
+        ['S17 20D', 'S21 40D', 'S21 55D', 'S23 Core4', 'S23 OilHalf', 'S23 GoldHvy'],
+        [0.79, 0.94, 1.02, 1.06, 1.12, 1.13],
+        1.25,
+        'sh',
+        '--chart-1'
+      );
+    }
+
+    function drawFtmoChart() {
+      drawBarChart(
+        'ftmoChart',
+        ['Old 20D', 'Ens 20+55', 'Eq 55D', 'OH Imm', 'Core4', 'GoldHvy', 'OH King'],
+        [11693, 11830, 12613, 12695, 12909, 13907, 14087],
+        16000,
+        '$',
+        '--chart-2'
+      );
+    }
+
+    const FW_PROP = {
+      oh_king: { moCash: 14234 / 24, passMo: 8, fee: 540 },
+      oh_imm:  { moCash: 12695 / 24, passMo: 9, fee: 540 },
+      core4_imm: { moCash: 12909 / 24, passMo: 9, fee: 540 },
+      eq_55:   { moCash: 12746 / 24, passMo: 8, fee: 540 },
+    };
+    const FW_PERS = {
+      s8_static: 0.1624,
+      s8_comp1:  0.3167,
+      s6_comp15: 0.4066,
+    };
+
+    function renderFlywheel() {
+      const slots = parseInt(document.getElementById('fwSlots').value, 10);
+      const propKey = document.getElementById('fwProp').value;
+      const persKey = document.getElementById('fwPersonal').value;
+      const initPers = parseInt(document.getElementById('fwInit').value, 10);
+
+      const prop = FW_PROP[propKey];
+      const cagr = FW_PERS[persKey];
+      const moRate = Math.pow(1 + cagr, 1 / 12) - 1;
+      const startFee = slots * prop.fee;
+
+      document.getElementById('fwSlotsLbl').textContent = `${slots} พอร์ต ($${startFee.toLocaleString()})`;
+      document.getElementById('fwInitLbl').textContent = '$' + initPers.toLocaleString();
+      document.getElementById('fwStart').textContent = '$' + (startFee + initPers).toLocaleString();
+
+      let eq = initPers, totCash = 0;
+      const pts = [eq];
+      for (let m = 1; m <= 60; m++) {
+        eq = eq * (1 + moRate);
+        if (m === prop.passMo) {
+          eq += startFee; // FTMO fee refund on first payout
+          totCash += startFee;
+        }
+        if (m >= prop.passMo) {
+          const pay = slots * prop.moCash;
+          eq += pay;
+          totCash += pay;
+        }
+        pts.push(eq);
+      }
+
+      document.getElementById('fwY3').textContent = '$' + Math.round(pts[36]).toLocaleString();
+      document.getElementById('fwY5').textContent = '$' + Math.round(pts[60]).toLocaleString();
+      document.getElementById('fwCash').textContent = '$' + Math.round(totCash).toLocaleString();
+
+      drawFlywheelChart(pts);
+    }
+
+    function drawFlywheelChart(pts) {
+      const cv = document.getElementById('fwChart');
+      if (!cv || cv.offsetParent === null) return;
+      const dpr = window.devicePixelRatio || 1;
+      const rect = cv.getBoundingClientRect();
+      cv.width = Math.max(320, rect.width) * dpr;
+      cv.height = rect.height * dpr;
+      const ctx = cv.getContext('2d');
+      ctx.scale(dpr, dpr);
+      const W = rect.width, H = rect.height;
+      ctx.clearRect(0, 0, W, H);
+
+      const fg = cssVar('--foreground');
+      const muted = cssVar('--muted-foreground');
+      const border = cssVar('--border');
+      const lineCol = cssVar('--success');
+
+      const padL = 56, padR = 20, padT = 20, padB = 34;
+      const cW = W - padL - padR, cH = H - padT - padB;
+      const maxV = Math.max(10000, pts[pts.length - 1] * 1.1);
+
+      ctx.strokeStyle = border; ctx.fillStyle = muted; ctx.font = '12px monospace'; ctx.textAlign = 'right';
+      for (let i = 0; i <= 4; i++) {
+        const y = padT + cH - (cH * i / 4);
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+        ctx.fillText('$' + Math.round((maxV * i / 4) / 1000) + 'k', padL - 6, y + 4);
+      }
+
+      ctx.textAlign = 'center';
+      for (let yr = 0; yr <= 5; yr++) {
+        const x = padL + (cW * (yr * 12) / 60);
+        ctx.fillText('Y' + yr, x, H - 10);
+      }
+
+      ctx.strokeStyle = lineCol; ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      pts.forEach((v, i) => {
+        const x = padL + (cW * i / 60);
+        const y = padT + cH - (v / maxV) * cH;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      // Highlight Y3 & Y5 dots
+      [36, 60].forEach(m => {
+        const x = padL + (cW * m / 60);
+        const y = padT + cH - (pts[m] / maxV) * cH;
+        ctx.fillStyle = lineCol;
+        ctx.beginPath(); ctx.arc(x, y, 4.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = fg; ctx.font = 'bold 12px monospace'; ctx.textAlign = m === 60 ? 'right' : 'center';
+        ctx.fillText('$' + Math.round(pts[m]).toLocaleString(), m === 60 ? x - 6 : x, y - 10);
+      });
+    }
+
+    const PRESETS = [
+      { cat: 'ftmo_new', badge: '🏆 #1 NEW KING', ea: 'CrisisAlpha_CTA_Overlay.mq5 v2.11', folder: '13_FTMO_100k_OilHalved_55D_King_Ph1 / Ph2 / Funded', charts: '3 กราฟ: XAUUSD (2.25%), WTI (1.125%), BRENT (1.125%)', stats: 'Sharpe 1.12 • PF 2.74 • Ph1/Ph2 Ev 99.5% • Funded 2Y Surv 100.0% • EV +$14,087 (No Buffer!)' },
+      { cat: 'ftmo_new', badge: '🛡️ 0/720 IMMORTAL', ea: 'CrisisAlpha_CTA_Overlay.mq5 v2.11', folder: '14_FTMO_100k_OilHalved_55D_Immortal_Ph1', charts: '3 กราฟ: XAUUSD (2.0%), WTI (1.0%), BRENT (1.0%)', stats: '0/300 Ph1 Fail • 0/300 Ph2 Fail • 0/120 Funded 2Y Breach = 100.0% อมตะ! • EV +$12,695' },
+      { cat: 'ftmo_new', badge: '🐢 EQUAL 55D', ea: 'CrisisAlpha_CTA_Overlay.mq5 v2.11', folder: '09_FTMO_100k_Turtle55D_Ph1/Ph2 + 10_Funded_150/175', charts: '3 กราฟ: XAUUSD, WTI, BRENT (เท่ากัน 1.50% / 1.75%)', stats: 'Sharpe 1.02 • Funded 2Y Surv 100.0% (1.50%) / 99.2% (1.75%+$2k Buf, EV +$14,087)' },
+      { cat: 'ftmo_pyr', badge: '🚀 FASTEST PASS', ea: 'CrisisAlpha_CTA_Overlay.mq5 v2.11', folder: '11_FTMO_100k_Pyr40D_Speed_Ph1 / Ph2', charts: '3 กราฟ: XAUUSD, WTI, BRENT (40D 1.5% + Pyr2 2.0 ATR, 1.0x)', stats: 'ลดเวลาสอบเกือบครึ่ง! Ph1 PASS 76.0% ใน 110 วัน • Ph2 PASS 74.7% ใน 43 วัน (FD 0.0%)' },
+      { cat: 'ftmo_pyr', badge: '⚡ BALANCED PYR', ea: 'CrisisAlpha_CTA_Overlay.mq5 v2.11', folder: '12_FTMO_100k_Pyr40D_Balanced_Ph1', charts: '3 กราฟ: XAUUSD, WTI, BRENT (40D 1.2% + Pyr3 1.5 ATR, 0.5x)', stats: 'Ph1 PASS 77.3% • EvPass 93.2% • เวลากลาง 153 วัน' },
+      { cat: 'std', badge: '💰 MAX PROFIT', ea: 'StopGridHedge_Pro.mq5 v1.11', folder: '05_Std10k_6Eng_Comp15x_Vault30', charts: '5 กราฟ: XAU Dual, XAU AW90, WTI, BRENT, USDJPY', stats: 'Comp 1.5x ($6.67k/u): $10k → $302,372 (No Vault) หรือ $221,421 (Live $196.6k + ถอนแบงก์ $24.9k)' },
+      { cat: 'std', badge: '🛡️ SAFE CASHFLOW', ea: 'StopGridHedge_Pro.mq5 v1.11', folder: '02_Std10k_8Eng_SUPER_Static1x & 03_Comp1x', charts: '7 กราฟ: XAU(2), WTI, BRENT, USDJPY, GBPUSD, NZDUSD', stats: 'Static 1x: $44,983 (M1 DD 21.3%) • Comp 1.0x: $156,301 (M1 DD 36.8%, Sh 0.92)' },
+      { cat: 'cent', badge: '🪙 CENT $100 #1', ea: 'StopGridHedge_Pro.mq5 v1.11', folder: '01_Cent100_Rocket', charts: '1–2 กราฟ: XAUc Dual (+ optional USDJPYc) — ห้ามใส่ GBP/NZD!', stats: 'XAUc Dual Comp 2x+Vault30: $100 → $625 (ถอนคืนทุน $98.43) • 3-Eng (+JPYc): $1,059 (10.6x)' },
+    ];
+
+    function renderPresets() {
+      const f = document.getElementById('pfType').value;
+      const items = f === 'all' ? PRESETS : PRESETS.filter(p => p.cat === f);
+      document.getElementById('presetCards').innerHTML = items.map(p => `
+        <div class="bg-[var(--background)] border border-[var(--border)] rounded-xl p-3.5 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-[var(--primary)]">${p.badge}</span>
+            <span class="text-xs font-mono text-[var(--muted-foreground)]">${p.ea}</span>
+          </div>
+          <div class="text-xs font-mono font-semibold text-[var(--foreground)] break-all">📁 mql5/presets/${p.folder}</div>
+          <div class="text-xs text-[var(--muted-foreground)]">📊 ${p.charts}</div>
+          <div class="text-xs text-[var(--success)] font-medium pt-0.5">${p.stats}</div>
+        </div>
+      `).join('');
+    }
+
+    function drawAllCharts() {
+      drawEvoChart();
+      drawFtmoChart();
+      renderFlywheel();
+    }
+
+    window.addEventListener('themechange', drawAllCharts);
+    window.addEventListener('resize', drawAllCharts);
+
+    renderFtmo();
+    renderPresets();
+    switchTab('overview');
+  </script>
+</body>
+</html>
