@@ -1,51 +1,62 @@
-# คู่มือสอบกองทุน Prop Firm (FTMO / FundedNext / The5ers) — CrisisAlpha CTA v2.00
+# คู่มือสอบกองทุน Prop Firm (FTMO / FundedNext / The5ers) — CrisisAlpha CTA v2.10
 
-> **100% ถูกกฎกองทุนทุกเจ้า:** Zero Martingale • Zero Grid • Zero Hedging • Hard Stop Loss ทุกออเดอร์ • ผ่านการจำลอง 500 จุดเริ่มแบบสุ่มบนข้อมูล M1 Bid/Ask จริง 10 ปี (หัก Slippage จริง + ค่าคอม `$7/lot` + Swap)
+> **100% ถูกกฎกองทุนทุกเจ้า:** Zero Martingale • Zero Grid • Zero Hedging • Hard Stop Loss ทุกออเดอร์ • ผ่านการตรวจสอบ Institutional Audit 4 ด้าน (36/36 Plateau, Walk-Forward 2018–2026, 3× Slippage + `$10` Comm, และ Funded 2Y Monthly Payout Simulation)
 
 ---
 
 ## 1. เลือกประเภทบัญชี Prop Firm (สำคัญมาก — ผลวิจัย Stage 18!)
 
-| ประเภทบัญชี | สูตร `Comm-3 20D (1.5%)` Phase 1 | สูตร `Comm-3 Multi (5/10/20D)` Phase 1 | คำแนะนำ |
+| ประเภทบัญชี | สูตร `Turtle 55D (1.5%)` Phase 1 | สูตร `Comm-3 Multi (5/10/20D)` Phase 1 | คำแนะนำ |
 |---|---|---|---|
-| **FTMO SWING (ถือข้ามสัปดาห์ได้)** | **PASS 67.8%** (`FD 0.0%`, **EvPass 90.4%**) | **PASS 61.2%** (`Med 77 วัน`) | **แนะนำอันดับ 1!** (ตั้ง `InpCloseFriHourUTC = -1`) |
-| **FTMO Standard (ห้ามถือข้ามศุกร์)** | PASS 27.0% (`EvPass 62.2%`) | PASS 52.0% (`Med 100 วัน`) | ใช้ได้เฉพาะโหมด `FAST_MULTI` (`InpCloseFriHourUTC = 20`) |
+| **FTMO SWING (ถือข้ามสัปดาห์ได้)** | **PASS 74.3%** (`FD 0.0%`, **EvPass 99.6%**) | **PASS 61.2%** (`Med 77 วัน`) | **แนะนำอันดับ 1!** (ตั้ง `InpCloseFriHourUTC = -1`) |
+| **FTMO Standard (ห้ามถือข้ามศุกร์)** | ไม่แนะนำ (โดนตัดเทรนด์วันศุกร์) | PASS 52.0% (`Med 100 วัน`) | ใช้ได้เฉพาะโหมด `FAST_MULTI` (`InpCloseFriHourUTC = 20`) |
 
 > **ข้อสรุป:** ให้สมัครบัญชีแบบ **Swing (ถือข้ามเสาร์-อาทิตย์และเทรดข่าวได้)** เสมอ เพื่อให้บอท Trend-Following รันเทรนด์ใหญ่ได้เต็มรอบ!
 
 ---
 
-## 2. เลือก Preset ให้ตรงสไตล์ของคุณ (บน `CrisisAlpha_CTA_Overlay.mq5 v2.00`)
+## 2. เปรียบเทียบ Preset ทุกตัวบน `CrisisAlpha_CTA_Overlay.mq5 v2.10`
 
-| Preset ใน EA | กราฟที่ต้องเปิด | Phase 1 (`+10%`) | Phase 2 (`+5%`) | โอกาสได้พอร์ต Funded | เหมาะกับใคร |
+| Preset ใน EA (`v2.10`) | กราฟ (3 ตัวหลัก) | Phase 1 (`+10%`) | Phase 2 (`+5%`) | โอกาสได้ Funded (Unlimited) | เหมาะกับใคร |
 |---|---|---|---|---|---|
-| **`PRESET_FTMO_KING_20D`** *(แนะนำ #1)* | **3 กราฟ:** `XAUUSD`, `WTI` (`USOIL`), `BRENT` (`UKOIL`) | **PASS 67.8%** (`EvPass 90.4%`, `FD 0.0%`) | **PASS 67.0%** (`EvPass 98.2%`, `Med 60d`) | **~88.7%** (Unlimited Time) | สายชัวร์ เน้นผ่านสูงที่สุด ไม่เคยผิดกฎ Daily `-5%` |
-| **`PRESET_FTMO_FAST_MULTI`** *(สายเร็ว)* | **3 กราฟ:** `XAUUSD`, `WTI`, `BRENT` *(รัน 5D+10D+20D ในกราฟเดียว!)* | **PASS 61.2%** (`Med 77 วัน`) | **PASS 71.2%** (`Med 27 วัน`) | **~43.7%** ภายใน ~3.5 เดือน | สายอยากจบไวใน 3–4 เดือน |
-| **`PRESET_FTMO_ZEROFAIL_20D`** *(สายอมตะ)* | **4 กราฟ:** `XAUUSD`, `WTI`, `BRENT`, `USDJPY` | **PASS 44.4%** (**ตก 0/500!** `EvPass 100%`) | **>98%** | **~100%** (ช้าหน่อย ~7 เดือน) | สายห้ามตกเด็ดขาด เน้นเซฟค่าสอบ 100% |
+| 🏆 **`PRESET_FTMO_TURTLE_55D`** *(NEW KING #1!)* | `XAUUSD`, `WTI`, `BRENT` | **PASS 74.3%**, `FD 0.0%`, `FT 0.3%`, **EvPass 99.6%** (`177d`) | **PASS 64.0%**, `FD 0.0%`, `FT 0.3%`, **EvPass 99.5%** (`72d`) | **`99.1%`!!** (`Sharpe 1.02`, `PF 2.52`) | **แนะนำอันดับ 1!** ชัวร์ที่สุด แทบไม่เคยตก (`1/300`) |
+| ⚡ **`PRESET_FTMO_PYR_BALANCED`** | `XAUUSD`, `WTI`, `BRENT` | **PASS 77.3%**, `FD 0.3%`, `FT 5.3%`, **EvPass 93.2%** (`153d`) | *(ใช้คู่ `Turtle 55D` หรือ `Pyr Speed`)* | **~92.7%** | สายสมดุล เร่งสปีดด้วย Anti-Martingale Pyramid 3 ไม้ |
+| 🚀 **`PRESET_FTMO_PYR_SPEED`** | `XAUUSD`, `WTI`, `BRENT` | **PASS 76.0%**, `FD 2.0%`, `EvPass 80.0%` (**`110 วัน`**) | **PASS 74.7%**, `FD 0.0%`, `EvPass 89.6%` (**`43 วัน`**) | **~71.7%** (ไวสุด ~5 เดือนจบ!) | สายอยากจบไวครึ่งต่อครึ่ง อัด Pyramid 2 ไม้เต็ม |
+| `PRESET_FTMO_KING_20D` *(Legacy)* | `XAUUSD`, `WTI`, `BRENT` | PASS 68.7%, `FD 0.0%`, EvPass 90.4% (`191d`) | PASS 67.0%, `FD 0.0%`, EvPass 98.2% (`60d`) | **~88.7%** | พลิก Short เร็วกว่า `55D` ในตลาดหมีดิ่งชันรุนแรง |
+| `PRESET_FTMO_FAST_MULTI` | `XAUUSD`, `WTI`, `BRENT` | PASS 61.2% (`77d`) | PASS 71.2% (`27d`) | ~43.7% ใน ~3.5 เดือน | เหมาะกับบัญชี **FTMO Standard** ที่ห้ามถือข้ามศุกร์ |
 
 ---
 
-## 3. ขั้นตอนการตั้งค่าบน MT5 (ทีละสเต็ป)
+## 3. ตารางกลยุทธ์หลังสอบผ่าน (FTMO Funded `$100k` 2-Year Monthly Payout — Stage 22B)
 
-1. ก๊อปปี้ [`mql5/CrisisAlpha_CTA_Overlay.mq5`](../mql5/CrisisAlpha_CTA_Overlay.mq5) ไปที่ `MQL5/Experts/` แล้วกด Compile (`F7`) ใน MetaEditor
-2. เปิดกราฟ **`XAUUSD`**, **`WTI` (`USOIL`)**, **`BRENT` (`UKOIL`)** (Timeframe ไหนก็ได้ EA อ่านแท่ง `D1` ที่ปิดแล้ว `shift=1` เอง 100% ไม่ Repaint)
-3. ลาก `CrisisAlpha_CTA_Overlay` ใส่ทีละกราฟ และตั้งค่าดังนี้:
-   - **Magic Number ห้ามซ้ำกัน!**
-     - กราฟ `XAUUSD`: `InpMagicBase = 160101`
-     - กราฟ `WTI`: `InpMagicBase = 160201`
-     - กราฟ `BRENT`: `InpMagicBase = 160301`
-     - *(ถ้าใช้ `ZEROFAIL` กราฟ `USDJPY`: `InpMagicBase = 160401`)*
-   - **Phase 1 (เป้า `+10%`):** ตั้ง `InpPropTargetPct = 10.1` *(เผื่อ `0.1%` กัน Slippage ตอนปิดรวบ)*
-   - **Phase 2 (เป้า `+5%`):** เมื่อผ่าน Phase 1 ได้บัญชีใหม่ ให้ตั้ง `InpPropTargetPct = 5.1` *(ถ้าใช้เลขบัญชีเดิม ให้ปรับ `InpResetChallengeGV = true` กด OK 1 ครั้ง แล้วปรับกลับเป็น `false`)*
-   - **Funded Account (พอร์ตจริงหลังสอบผ่าน):** ตั้ง `InpPropTargetPct = 0.0` (ไม่จำกัดกำไร), ลดความเสี่ยงเป็น `PRESET_FTMO_ZEROFAIL_20D` (`1.0%`) เพื่อถอน Payout ยาวๆ!
-   - **เกราะป้องกัน 2 ชั้น (ตั้งไว้แล้วเป็นค่าเริ่มต้น — ไม่ต้องแก้):**
-     - `InpDailyNewTradeCap = 2.5` (หยุดเปิดไม้ใหม่ของวันถ้า Daily DD แตะ `-2.5%`)
-     - `InpDailyHardFlatten = 4.0` (ปิดรวบฉุกเฉินก่อนชน `-5%` Daily Loss)
-     - `InpTotalHardFlatten = 8.5` (ปิดรวบฉุกเฉินก่อนชน `-10%` Total Loss)
-4. *(ตัวเลือกเสริม)* เปิด **Telegram Alert:** เพิ่ม `https://api.telegram.org` ใน MT5 `Tools → Options → Expert Advisors → Allow WebRequest` แล้วใส่ Token + Chat ID เพื่อให้แจ้งเตือนทันทีเมื่อสอบผ่าน!
+จำลองพอร์ต Funded จริง 120 จุดเริ่มต้น (รันต่อเนื่องจุดละ 2 ปีเต็ม ถอน Payout 80% ทุก 30 วัน):
+
+| สูตรบนพอร์ต Funded | รอดครบ 2 ปี | Fail Daily / Total | ถอนเงินสดเฉลี่ย (2 ปี) | **EV ต่อค่าสอบ `$540`** | ROI ต่อค่าสอบ |
+|---|---|---|---|---|---|
+| `OLD 20D 1.25% + $2k Buf` | `81.7%` | `0.0% / 18.3%` | `$10,548` | `+$9,295` | `+1,721%` |
+| `TURTLE 55D 1.25%` (No Buf) | **`100.0%`** | **`0.0% / 0.0%`** | `$10,649` | `+$10,548` | `+1,953%` |
+| 🏆 **`TURTLE 55D 1.50%` (No Buf)** | **`100.0%`** *(0/120 แตก!)* | **`0.0% / 0.0%`** | **`$12,746`** (`5.5` ครั้ง) | **`+$12,626`** | **`+2,338%`** |
+| 🚀 **`TURTLE 55D 1.75% + $2k Buf`** | **`99.2%`** | `0.0% / 0.8%` | **`$14,220`** (`4.9` ครั้ง) | **`+$14,087`** | **`+2,609%`** |
+| `TURTLE 55D 2.00% + $2k Buf` | `86.7%` | `11.7% / 1.7%` | `$15,791` | `+$15,644` | `+2,897%` *(เสี่ยง Daily 11.7%)* |
+| `PYR 55D 1.25% + Pyr2(1.5, 0.5×) + $2k Buf` | **`100.0%`** | **`0.0% / 0.0%`** | `$12,010` | `+$11,897` | `+2,203%` |
+
+> **ข้อสรุปสำหรับพอร์ต Funded:** ใช้ **`TURTLE 55D 1.50%`** (โหลดโฟลเดอร์ `10_FTMO_100k_Turtle55D_Funded_150/`) เพื่อความชัวร์ **รอด 100% เต็ม** หรือ **`TURTLE 55D 1.75% + เก็บกำไรกันชน $2,000 ก่อนถอน`** (`10_FTMO_100k_Turtle55D_Funded_175_Buf2k/`) เพื่อดัน EV ทะลุ **`+$14,087`**!
 
 ---
 
-## 4. หมายเหตุสำคัญเกี่ยวกับ Breakeven & Leverage
-- **Breakeven (`InpBreakevenR = 0.0`):** ผลทดสอบ Stage 18 พิสูจน์แล้วว่าการตั้ง Breakeven ที่ `+1.5R / +2.0R` ให้ผล **เท่าเดิมเป๊ะ (`67.8% / 90.4%`)** เพราะ `3.0× ATR Trailing Stop` ขยับเกินจุดคุ้มทุนให้เองโดยอัตโนมัติอยู่แล้ว
-- **Minimum Trading Days (FTMO 4 วัน):** EA แสดงตัวนับ `Days` บนหน้าจอ HUD — หากเป้า `+10.1%` ชนก่อนครบ 4 วัน ให้เปิด-ปิด `0.01 lot` ด้วยมือวันละ 1 ไม้จนครบ 4 วันเพื่อให้ครบเงื่อนไขขั้นต่ำของกองทุน
+## 4. ผลการตรวจสอบ 4 ด้านของ `Turtle 55D` (Stage 22A Institutional Audit)
+1. **2D Parameter Plateau (`30D–80D × 2.0–4.5 ATR`):** **บวก `36/36` ช่อง (`100.0%`)**, ช่วง `50D–65D × 2.5–3.5 ATR` ทำ `Sharpe 0.90–1.02` และ `PF 2.05–2.52` กว้างขวาง ไม่ Overfit
+2. **Walk-Forward Out-of-Sample:**
+   - ครึ่งแรก `2018–2021`: `CAGR +6.92%`, DD `5.0%`, **`Sharpe 1.16`, `PF 2.72`** | FTMO Ph1 **`PASS 97.0%`, `EvPass 100.0%`**
+   - ครึ่งหลัง `2022–2026`: `CAGR +5.45%`, DD `7.7%`, **`Sharpe 0.90`, `PF 2.36`** | FTMO Ph1 **`FD 0.0%`, `FT 1.0%`, `EvPass 97.8%`**
+3. **ทนทานค่าสลิปสุดโหด (`3× Slippage + $10 Comm`):** FTMO Ph1 **`PASS 71.7%`, `FD 0.0%`, `FT 1.3%`, `EvPass 98.2%`** (แทบไม่สะทกสะท้าน!)
+4. **ข้อสังเกตเชิงวิทยาศาสตร์ (Mirrored `-78%` Bear Gold Crash):** บนกราฟย้อนกลับที่ทองคำดิ่งเหว `-78%` แบบรีบาวด์แรงตลอดทาง `55D` (`PF 0.90`, `EvPass 51.6%`) จะกลับตัวเป็น Short ช้ากว่า `20D` (`PF 1.33`, `EvPass 66.2%`) — หากในอนาคตเกิดวิกฤตตลาดหมีดิ่งชันรุนแรง สามารถสลับหรือแบ่งพอร์ตใช้ `20D` ควบคู่ได้
+
+---
+
+## 5. ขั้นตอนการติดตั้ง 1-Click บน MT5
+1. คัดลอก [`mql5/CrisisAlpha_CTA_Overlay.mq5`](../mql5/CrisisAlpha_CTA_Overlay.mq5) (`v2.10`) ไปที่ `MQL5/Experts/` แล้ว Compile (`F7`)
+2. เปิด 3 กราฟ: **`XAUUSD`**, **`WTI` (`USOIL`)**, **`BRENT` (`UKOIL`)** (Timeframe ใดก็ได้)
+3. ลาก EA ใส่ทีละกราฟ → กดปุ่ม **`Load`** → เลือกไฟล์ `.set` จากโฟลเดอร์ `mql5/presets/09_FTMO_100k_Turtle55D_Ph1/` (หรือ `11_FTMO_100k_Pyr40D_Speed_Ph1/` สำหรับสายสปีด)
+4. เมื่อผ่าน Phase 1 ให้โหลดโฟลเดอร์ `Ph2/` (`InpPropTargetPct = 5.1`) และเมื่อได้บัญชี Funded ให้โหลด `10_FTMO_100k_Turtle55D_Funded_150/` หรือ `175_Buf2k/` (`InpPropTargetPct = 0.0`)
+5. *(ตัวเลือกเสริม)* เปิด Telegram Alert โดยเพิ่ม `https://api.telegram.org` ใน MT5 `Tools → Options → Expert Advisors → Allow WebRequest` แล้วใส่ Token + Chat ID

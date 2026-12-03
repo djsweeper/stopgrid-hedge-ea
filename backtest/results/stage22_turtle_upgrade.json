@@ -1,0 +1,801 @@
+{
+  "22a_plateau": [
+    {
+      "don": 30,
+      "trail": 2.0,
+      "cagr": 5.56,
+      "dd": 17.4,
+      "sh": 0.72,
+      "pf": 1.53,
+      "trades": 351
+    },
+    {
+      "don": 30,
+      "trail": 2.5,
+      "cagr": 5.35,
+      "dd": 10.6,
+      "sh": 0.79,
+      "pf": 1.67,
+      "trades": 276
+    },
+    {
+      "don": 30,
+      "trail": 3.0,
+      "cagr": 5.4,
+      "dd": 10.0,
+      "sh": 0.87,
+      "pf": 1.87,
+      "trades": 218
+    },
+    {
+      "don": 30,
+      "trail": 3.5,
+      "cagr": 4.63,
+      "dd": 9.7,
+      "sh": 0.78,
+      "pf": 1.82,
+      "trades": 188
+    },
+    {
+      "don": 30,
+      "trail": 4.0,
+      "cagr": 4.17,
+      "dd": 7.3,
+      "sh": 0.73,
+      "pf": 1.88,
+      "trades": 156
+    },
+    {
+      "don": 30,
+      "trail": 4.5,
+      "cagr": 2.73,
+      "dd": 10.9,
+      "sh": 0.5,
+      "pf": 1.6,
+      "trades": 142
+    },
+    {
+      "don": 40,
+      "trail": 2.0,
+      "cagr": 5.48,
+      "dd": 13.8,
+      "sh": 0.77,
+      "pf": 1.62,
+      "trades": 300
+    },
+    {
+      "don": 40,
+      "trail": 2.5,
+      "cagr": 5.38,
+      "dd": 9.7,
+      "sh": 0.86,
+      "pf": 1.84,
+      "trades": 234
+    },
+    {
+      "don": 40,
+      "trail": 3.0,
+      "cagr": 5.39,
+      "dd": 7.2,
+      "sh": 0.94,
+      "pf": 2.14,
+      "trades": 184
+    },
+    {
+      "don": 40,
+      "trail": 3.5,
+      "cagr": 4.76,
+      "dd": 7.3,
+      "sh": 0.84,
+      "pf": 2.04,
+      "trades": 162
+    },
+    {
+      "don": 40,
+      "trail": 4.0,
+      "cagr": 4.45,
+      "dd": 6.3,
+      "sh": 0.81,
+      "pf": 2.21,
+      "trades": 136
+    },
+    {
+      "don": 40,
+      "trail": 4.5,
+      "cagr": 3.04,
+      "dd": 7.2,
+      "sh": 0.57,
+      "pf": 1.79,
+      "trades": 127
+    },
+    {
+      "don": 50,
+      "trail": 2.0,
+      "cagr": 5.29,
+      "dd": 14.0,
+      "sh": 0.79,
+      "pf": 1.68,
+      "trades": 269
+    },
+    {
+      "don": 50,
+      "trail": 2.5,
+      "cagr": 5.49,
+      "dd": 6.7,
+      "sh": 0.94,
+      "pf": 2.05,
+      "trades": 206
+    },
+    {
+      "don": 50,
+      "trail": 3.0,
+      "cagr": 5.41,
+      "dd": 6.2,
+      "sh": 1.0,
+      "pf": 2.37,
+      "trades": 163
+    },
+    {
+      "don": 50,
+      "trail": 3.5,
+      "cagr": 4.76,
+      "dd": 6.5,
+      "sh": 0.89,
+      "pf": 2.21,
+      "trades": 143
+    },
+    {
+      "don": 50,
+      "trail": 4.0,
+      "cagr": 4.31,
+      "dd": 6.6,
+      "sh": 0.8,
+      "pf": 2.21,
+      "trades": 126
+    },
+    {
+      "don": 50,
+      "trail": 4.5,
+      "cagr": 3.25,
+      "dd": 8.7,
+      "sh": 0.62,
+      "pf": 1.94,
+      "trades": 117
+    },
+    {
+      "don": 55,
+      "trail": 2.0,
+      "cagr": 5.26,
+      "dd": 13.3,
+      "sh": 0.8,
+      "pf": 1.72,
+      "trades": 258
+    },
+    {
+      "don": 55,
+      "trail": 2.5,
+      "cagr": 5.65,
+      "dd": 7.1,
+      "sh": 0.99,
+      "pf": 2.21,
+      "trades": 195
+    },
+    {
+      "don": 55,
+      "trail": 3.0,
+      "cagr": 5.45,
+      "dd": 6.1,
+      "sh": 1.02,
+      "pf": 2.52,
+      "trades": 155
+    },
+    {
+      "don": 55,
+      "trail": 3.5,
+      "cagr": 4.97,
+      "dd": 6.9,
+      "sh": 0.94,
+      "pf": 2.46,
+      "trades": 135
+    },
+    {
+      "don": 55,
+      "trail": 4.0,
+      "cagr": 4.57,
+      "dd": 6.9,
+      "sh": 0.87,
+      "pf": 2.53,
+      "trades": 118
+    },
+    {
+      "don": 55,
+      "trail": 4.5,
+      "cagr": 3.49,
+      "dd": 7.3,
+      "sh": 0.68,
+      "pf": 2.18,
+      "trades": 110
+    },
+    {
+      "don": 65,
+      "trail": 2.0,
+      "cagr": 4.65,
+      "dd": 12.3,
+      "sh": 0.73,
+      "pf": 1.66,
+      "trades": 243
+    },
+    {
+      "don": 65,
+      "trail": 2.5,
+      "cagr": 5.08,
+      "dd": 7.4,
+      "sh": 0.92,
+      "pf": 2.14,
+      "trades": 184
+    },
+    {
+      "don": 65,
+      "trail": 3.0,
+      "cagr": 5.03,
+      "dd": 6.3,
+      "sh": 0.97,
+      "pf": 2.52,
+      "trades": 146
+    },
+    {
+      "don": 65,
+      "trail": 3.5,
+      "cagr": 4.65,
+      "dd": 7.1,
+      "sh": 0.9,
+      "pf": 2.49,
+      "trades": 127
+    },
+    {
+      "don": 65,
+      "trail": 4.0,
+      "cagr": 4.21,
+      "dd": 7.2,
+      "sh": 0.81,
+      "pf": 2.48,
+      "trades": 111
+    },
+    {
+      "don": 65,
+      "trail": 4.5,
+      "cagr": 3.14,
+      "dd": 7.5,
+      "sh": 0.62,
+      "pf": 2.1,
+      "trades": 104
+    },
+    {
+      "don": 80,
+      "trail": 2.0,
+      "cagr": 4.38,
+      "dd": 11.9,
+      "sh": 0.72,
+      "pf": 1.7,
+      "trades": 216
+    },
+    {
+      "don": 80,
+      "trail": 2.5,
+      "cagr": 4.28,
+      "dd": 7.0,
+      "sh": 0.79,
+      "pf": 1.92,
+      "trades": 170
+    },
+    {
+      "don": 80,
+      "trail": 3.0,
+      "cagr": 4.1,
+      "dd": 7.9,
+      "sh": 0.8,
+      "pf": 2.07,
+      "trades": 139
+    },
+    {
+      "don": 80,
+      "trail": 3.5,
+      "cagr": 3.54,
+      "dd": 7.5,
+      "sh": 0.7,
+      "pf": 1.95,
+      "trades": 122
+    },
+    {
+      "don": 80,
+      "trail": 4.0,
+      "cagr": 3.3,
+      "dd": 6.8,
+      "sh": 0.65,
+      "pf": 2.06,
+      "trades": 105
+    },
+    {
+      "don": 80,
+      "trail": 4.5,
+      "cagr": 2.24,
+      "dd": 9.0,
+      "sh": 0.45,
+      "pf": 1.7,
+      "trades": 99
+    }
+  ],
+  "22a_walkforward": {
+    "Half 1 (2018-2021)": {
+      "cagr": 6.92,
+      "dd": 5.0,
+      "sh": 1.16,
+      "pf": 2.72,
+      "trades": 70
+    },
+    "Half 2 (2022-2026)": {
+      "cagr": 5.45,
+      "dd": 7.7,
+      "sh": 0.9,
+      "pf": 2.36,
+      "trades": 85
+    },
+    "Full   (2018-2026)": {
+      "cagr": 5.45,
+      "dd": 6.1,
+      "sh": 1.02,
+      "pf": 2.52,
+      "trades": 155
+    },
+    "ftmo_h1": {
+      "n": 100,
+      "pass_pct": 97.0,
+      "fd_pct": 0.0,
+      "ft_pct": 0.0,
+      "to_pct": 3.0,
+      "ev_pass_pct": 100.0,
+      "med_days": 174
+    },
+    "ftmo_h2": {
+      "n": 100,
+      "pass_pct": 45.0,
+      "fd_pct": 0.0,
+      "ft_pct": 1.0,
+      "to_pct": 54.0,
+      "ev_pass_pct": 97.8,
+      "med_days": 187
+    }
+  },
+  "22a_stress": {
+    "1x Slip + $7 Comm (Real)": {
+      "n": 300,
+      "pass_pct": 72.7,
+      "fd_pct": 0.0,
+      "ft_pct": 0.3,
+      "to_pct": 27.0,
+      "ev_pass_pct": 99.5,
+      "med_days": 177
+    },
+    "2x Slip + $10 Comm": {
+      "n": 300,
+      "pass_pct": 72.0,
+      "fd_pct": 0.0,
+      "ft_pct": 1.3,
+      "to_pct": 26.7,
+      "ev_pass_pct": 98.2,
+      "med_days": 175
+    },
+    "3x Slip + $10 Comm (Extreme)": {
+      "n": 300,
+      "pass_pct": 71.7,
+      "fd_pct": 0.0,
+      "ft_pct": 1.3,
+      "to_pct": 27.0,
+      "ev_pass_pct": 98.2,
+      "med_days": 179
+    },
+    "bear_full": {
+      "cagr": -0.94,
+      "dd": 29.8,
+      "sh": -0.13,
+      "pf": 0.9
+    },
+    "bear_ftmo": {
+      "n": 300,
+      "pass_pct": 32.0,
+      "fd_pct": 0.0,
+      "ft_pct": 30.0,
+      "to_pct": 38.0,
+      "ev_pass_pct": 51.6,
+      "med_days": 188
+    }
+  },
+  "22b_funded": [
+    {
+      "label": "OLD KING: Comm-3 20D 1.25% + $2k Buf",
+      "don": 20,
+      "pyr_max": 1,
+      "risk_pct": 1.25,
+      "buf": 2000.0,
+      "p_funded": 0.887,
+      "surv2y_pct": 81.7,
+      "fd_pct": 0.0,
+      "ft_pct": 18.3,
+      "avg_cash": 10548.0,
+      "med_cash": 9616.0,
+      "avg_payouts": 4.0,
+      "ev_usd": 9295.0,
+      "roi_pct": 1721.0
+    },
+    {
+      "label": "OLD KING: Comm-3 20D 1.50% (No Buf)",
+      "don": 20,
+      "pyr_max": 1,
+      "risk_pct": 1.5,
+      "buf": 0.0,
+      "p_funded": 0.887,
+      "surv2y_pct": 70.0,
+      "fd_pct": 0.0,
+      "ft_pct": 30.0,
+      "avg_cash": 13360.0,
+      "med_cash": 12387.0,
+      "avg_payouts": 4.6,
+      "ev_usd": 11789.0,
+      "roi_pct": 2183.0
+    },
+    {
+      "label": "TURTLE 55D 0.75% (Ultra Safe)",
+      "don": 55,
+      "pyr_max": 1,
+      "risk_pct": 0.75,
+      "buf": 0.0,
+      "p_funded": 0.991,
+      "surv2y_pct": 100.0,
+      "fd_pct": 0.0,
+      "ft_pct": 0.0,
+      "avg_cash": 6376.0,
+      "med_cash": 6315.0,
+      "avg_payouts": 5.1,
+      "ev_usd": 6314.0,
+      "roi_pct": 1169.0
+    },
+    {
+      "label": "TURTLE 55D 1.00% (No Buf)",
+      "don": 55,
+      "pyr_max": 1,
+      "risk_pct": 1.0,
+      "buf": 0.0,
+      "p_funded": 0.991,
+      "surv2y_pct": 100.0,
+      "fd_pct": 0.0,
+      "ft_pct": 0.0,
+      "avg_cash": 8574.0,
+      "med_cash": 8844.0,
+      "avg_payouts": 5.1,
+      "ev_usd": 8492.0,
+      "roi_pct": 1573.0
+    },
+    {
+      "label": "TURTLE 55D 1.25% (No Buf)",
+      "don": 55,
+      "pyr_max": 1,
+      "risk_pct": 1.25,
+      "buf": 0.0,
+      "p_funded": 0.991,
+      "surv2y_pct": 100.0,
+      "fd_pct": 0.0,
+      "ft_pct": 0.0,
+      "avg_cash": 10649.0,
+      "med_cash": 10633.0,
+      "avg_payouts": 5.4,
+      "ev_usd": 10548.0,
+      "roi_pct": 1953.0
+    },
+    {
+      "label": "TURTLE 55D 1.25% + $2k Buf",
+      "don": 55,
+      "pyr_max": 1,
+      "risk_pct": 1.25,
+      "buf": 2000.0,
+      "p_funded": 0.991,
+      "surv2y_pct": 100.0,
+      "fd_pct": 0.0,
+      "ft_pct": 0.0,
+      "avg_cash": 10083.0,
+      "med_cash": 10001.0,
+      "avg_payouts": 4.6,
+      "ev_usd": 9987.0,
+      "roi_pct": 1850.0
+    },
+    {
+      "label": "TURTLE 55D 1.50% (No Buf)",
+      "don": 55,
+      "pyr_max": 1,
+      "risk_pct": 1.5,
+      "buf": 0.0,
+      "p_funded": 0.991,
+      "surv2y_pct": 100.0,
+      "fd_pct": 0.0,
+      "ft_pct": 0.0,
+      "avg_cash": 12746.0,
+      "med_cash": 12989.0,
+      "avg_payouts": 5.5,
+      "ev_usd": 12626.0,
+      "roi_pct": 2338.0
+    },
+    {
+      "label": "TURTLE 55D 1.50% + $2k Buf",
+      "don": 55,
+      "pyr_max": 1,
+      "risk_pct": 1.5,
+      "buf": 2000.0,
+      "p_funded": 0.991,
+      "surv2y_pct": 100.0,
+      "fd_pct": 0.0,
+      "ft_pct": 0.0,
+      "avg_cash": 12145.0,
+      "med_cash": 12267.0,
+      "avg_payouts": 4.7,
+      "ev_usd": 12031.0,
+      "roi_pct": 2228.0
+    },
+    {
+      "label": "TURTLE 55D 1.75% + $2k Buf",
+      "don": 55,
+      "pyr_max": 1,
+      "risk_pct": 1.75,
+      "buf": 2000.0,
+      "p_funded": 0.991,
+      "surv2y_pct": 99.2,
+      "fd_pct": 0.0,
+      "ft_pct": 0.8,
+      "avg_cash": 14220.0,
+      "med_cash": 14267.0,
+      "avg_payouts": 4.9,
+      "ev_usd": 14087.0,
+      "roi_pct": 2609.0
+    },
+    {
+      "label": "TURTLE 55D 2.00% + $2k Buf",
+      "don": 55,
+      "pyr_max": 1,
+      "risk_pct": 2.0,
+      "buf": 2000.0,
+      "p_funded": 0.991,
+      "surv2y_pct": 86.7,
+      "fd_pct": 11.7,
+      "ft_pct": 1.7,
+      "avg_cash": 15791.0,
+      "med_cash": 15637.0,
+      "avg_payouts": 4.7,
+      "ev_usd": 15644.0,
+      "roi_pct": 2897.0
+    },
+    {
+      "label": "PYR 40D 1.00% + Pyr3(1.5,0.5x) + $2k Buf",
+      "don": 40,
+      "pyr_max": 3,
+      "risk_pct": 1.0,
+      "buf": 2000.0,
+      "p_funded": 0.991,
+      "surv2y_pct": 93.3,
+      "fd_pct": 0.0,
+      "ft_pct": 6.7,
+      "avg_cash": 10845.0,
+      "med_cash": 11521.0,
+      "avg_payouts": 3.7,
+      "ev_usd": 10743.0,
+      "roi_pct": 1989.0
+    },
+    {
+      "label": "PYR 55D 1.25% + Pyr2(1.5,0.5x) + $2k Buf",
+      "don": 55,
+      "pyr_max": 2,
+      "risk_pct": 1.25,
+      "buf": 2000.0,
+      "p_funded": 0.991,
+      "surv2y_pct": 100.0,
+      "fd_pct": 0.0,
+      "ft_pct": 0.0,
+      "avg_cash": 12010.0,
+      "med_cash": 12497.0,
+      "avg_payouts": 4.3,
+      "ev_usd": 11897.0,
+      "roi_pct": 2203.0
+    }
+  ],
+  "22c_hybrid_m1": [
+    {
+      "label": "Baseline: 6-Eng Static 1x",
+      "blown": false,
+      "tot_usd": 39673.0,
+      "vault_usd": 0.0,
+      "cagr": 14.79,
+      "m1_dd": 21.9,
+      "calmar": 0.67,
+      "sharpe": 0.79,
+      "cta_pnl": 0.0,
+      "cta_trades": 0
+    },
+    {
+      "label": "Baseline: 8-Eng SUPER Static 1x",
+      "blown": false,
+      "tot_usd": 44983.0,
+      "vault_usd": 0.0,
+      "cagr": 16.24,
+      "m1_dd": 21.3,
+      "calmar": 0.76,
+      "sharpe": 0.82,
+      "cta_pnl": 0.0,
+      "cta_trades": 0
+    },
+    {
+      "label": "HYBRID: 6-Eng Static 1x + Comm-3 55D (1.0%)",
+      "blown": false,
+      "tot_usd": 45890.0,
+      "vault_usd": 0.0,
+      "cagr": 16.47,
+      "m1_dd": 23.2,
+      "calmar": 0.71,
+      "sharpe": 0.88,
+      "cta_pnl": 6130.0,
+      "cta_trades": 172
+    },
+    {
+      "label": "HYBRID: 6-Eng Static 1x + Comm-3 55D (1.5%)",
+      "blown": false,
+      "tot_usd": 47807.0,
+      "vault_usd": 0.0,
+      "cagr": 16.95,
+      "m1_dd": 24.4,
+      "calmar": 0.69,
+      "sharpe": 0.9,
+      "cta_pnl": 8047.0,
+      "cta_trades": 172
+    },
+    {
+      "label": "HYBRID: 8-Eng SUPER Static 1x + Comm-3 55D (1.0%)",
+      "blown": false,
+      "tot_usd": 51199.0,
+      "vault_usd": 0.0,
+      "cagr": 17.75,
+      "m1_dd": 23.0,
+      "calmar": 0.77,
+      "sharpe": 0.9,
+      "cta_pnl": 6130.0,
+      "cta_trades": 172
+    },
+    {
+      "label": "HYBRID: 8-Eng SUPER Static 1x + Comm-3 55D (1.5%)",
+      "blown": false,
+      "tot_usd": 53116.0,
+      "vault_usd": 0.0,
+      "cagr": 18.19,
+      "m1_dd": 24.2,
+      "calmar": 0.75,
+      "sharpe": 0.92,
+      "cta_pnl": 8047.0,
+      "cta_trades": 172
+    },
+    {
+      "label": "Baseline: 6-Eng Comp 1.0x ($10k/u)",
+      "blown": false,
+      "tot_usd": 100806.0,
+      "vault_usd": 0.0,
+      "cagr": 26.01,
+      "m1_dd": 36.5,
+      "calmar": 0.71,
+      "sharpe": 0.86,
+      "cta_pnl": 0.0,
+      "cta_trades": 0
+    },
+    {
+      "label": "OLD HYBRID: 6-Eng Comp 1.0x + CTA-5 20D (1.0%)",
+      "blown": false,
+      "tot_usd": 156712.0,
+      "vault_usd": 0.0,
+      "cagr": 31.7,
+      "m1_dd": 36.3,
+      "calmar": 0.87,
+      "sharpe": 0.93,
+      "cta_pnl": 16832.0,
+      "cta_trades": 519
+    },
+    {
+      "label": "NEW HYBRID: 6-Eng Comp 1.0x + Comm-3 55D (1.0%)",
+      "blown": false,
+      "tot_usd": 183007.0,
+      "vault_usd": 0.0,
+      "cagr": 33.76,
+      "m1_dd": 54.0,
+      "calmar": 0.63,
+      "sharpe": 0.93,
+      "cta_pnl": 27681.0,
+      "cta_trades": 172
+    },
+    {
+      "label": "NEW HYBRID: 6-Eng Comp 1.0x + Comm-3 55D (1.5%)",
+      "blown": false,
+      "tot_usd": 229954.0,
+      "vault_usd": 0.0,
+      "cagr": 36.85,
+      "m1_dd": 58.2,
+      "calmar": 0.63,
+      "sharpe": 0.93,
+      "cta_pnl": 46964.0,
+      "cta_trades": 172
+    },
+    {
+      "label": "NEW HYBRID: 6-Eng Comp 1.0x + Comm-3 55D (2.0%)",
+      "blown": false,
+      "tot_usd": 296620.0,
+      "vault_usd": 0.0,
+      "cagr": 40.39,
+      "m1_dd": 37.4,
+      "calmar": 1.08,
+      "sharpe": 1.05,
+      "cta_pnl": 74254.0,
+      "cta_trades": 172
+    },
+    {
+      "label": "Baseline: 8-Eng SUPER Comp 1.0x",
+      "blown": false,
+      "tot_usd": 156301.0,
+      "vault_usd": 0.0,
+      "cagr": 31.67,
+      "m1_dd": 36.8,
+      "calmar": 0.86,
+      "sharpe": 0.92,
+      "cta_pnl": 0.0,
+      "cta_trades": 0
+    },
+    {
+      "label": "NEW HYBRID: 8-Eng SUPER Comp 1.0x + Comm-3 55D (1.0%)",
+      "blown": false,
+      "tot_usd": 277425.0,
+      "vault_usd": 0.0,
+      "cagr": 39.45,
+      "m1_dd": 35.4,
+      "calmar": 1.11,
+      "sharpe": 1.02,
+      "cta_pnl": 39940.0,
+      "cta_trades": 172
+    },
+    {
+      "label": "NEW HYBRID: 8-Eng SUPER Comp 1.0x + Comm-3 55D (1.5%)",
+      "blown": false,
+      "tot_usd": 338711.0,
+      "vault_usd": 0.0,
+      "cagr": 42.26,
+      "m1_dd": 91.9,
+      "calmar": 0.46,
+      "sharpe": 0.56,
+      "cta_pnl": 71947.0,
+      "cta_trades": 172
+    },
+    {
+      "label": "NEW HYBRID: 8-Eng SUPER Comp 1.0x + Comm-3 55D (2.0%)",
+      "blown": false,
+      "tot_usd": 418605.0,
+      "vault_usd": 0.0,
+      "cagr": 45.31,
+      "m1_dd": 36.1,
+      "calmar": 1.26,
+      "sharpe": 1.1,
+      "cta_pnl": 108735.0,
+      "cta_trades": 172
+    },
+    {
+      "label": "NEW HYBRID: 6-Eng Comp 1.5x + Vault 30% + 55D (1.0%)",
+      "blown": true,
+      "tot_usd": 1070.0,
+      "vault_usd": 1070.0,
+      "cagr": -55.0,
+      "m1_dd": 100.0,
+      "calmar": -99.0,
+      "sharpe": -0.43,
+      "cta_pnl": 1897.0,
+      "cta_trades": 43
+    }
+  ]
+}

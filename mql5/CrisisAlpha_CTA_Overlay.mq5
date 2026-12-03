@@ -1,69 +1,75 @@
 //+------------------------------------------------------------------+
 //|                                     CrisisAlpha_CTA_Overlay.mq5  |
-//|      Prop-Firm Native 3-in-1 Multi-Horizon CTA Breakout EA v2.00 |
+//|   Prop-Firm Native Turtle 55D + Pyramid + Multi-CTA EA v2.10     |
 //|   ZERO Martingale | Hard SL Every Trade | Auto-Target Lock FTMO  |
 //+------------------------------------------------------------------+
-#property copyright   "Stop-Grid Hedge & Prop-Native Research (Stages 16-18)"
-#property version     "2.00"
+#property copyright   "Stop-Grid Hedge & Prop-Native Research (Stages 16-22)"
+#property version     "2.10"
 #property description "100% Prop-Legal Zero-Martingale CTA EA (FTMO / FundedNext / The5ers) & StopGridHedge Overlay"
-#property description "3-in-1 Multi-Horizon (5D+10D+20D), Auto +10%/+5% Target Lock, 2-Layer Daily/Total Shield & Telegram"
+#property description "NEW v2.10: Turtle System 2 (55D Sharpe 1.02 / 99.1% Funded) & Anti-Martingale Pyramiding (40D Pyr)"
 #property strict
 
 #include <Trade/Trade.mqh>
 
 //+------------------------------------------------------------------+
-//| Enumerations                                                     |
+//| Enumerations (0..4 preserved for 100% .set backward compatibility)|
 //+------------------------------------------------------------------+
 enum ENUM_CTA_PRESET
 {
-   PRESET_FTMO_KING_20D     = 0, // [FTMO King] Comm-3 20D (1.5% Risk, 3.0 ATR) — XAU+WTI+BRENT (88.7% Funded!)
-   PRESET_FTMO_ZEROFAIL_20D = 1, // [Zero-Fail] Core-4 20D (1.0% Risk, 3.0 ATR) — XAU+WTI+BRENT+JPY (0/500 Fail!)
-   PRESET_FTMO_FAST_MULTI   = 2, // [Fast 3-in-1] Comm-3 Multi-CTA (5D+10D+20D) — Ph1 ~77d, Ph2 ~27d!
-   PRESET_SGH_OVERLAY       = 3, // [Live Overlay] Companion for StopGridHedge Comp 1.0x (0.5-1.0%, Guards OFF)
-   PRESET_CUSTOM            = 4  // [Custom] Use Manual Single-Engine Inputs Below
+   PRESET_FTMO_KING_20D     = 0, // [Legacy 20D] Comm-3 20D (1.5% Risk, 3.0 ATR) — Stage 18 Baseline
+   PRESET_FTMO_ZEROFAIL_20D = 1, // [Zero-Fail] Core-4 20D (1.0% Risk, 3.0 ATR) — XAU+WTI+BRENT+JPY
+   PRESET_FTMO_FAST_MULTI   = 2, // [Fast 3-in-1] Comm-3 Multi-CTA (5D+10D+20D) — Ph1 ~77d, Ph2 ~27d
+   PRESET_SGH_OVERLAY       = 3, // [Live Overlay] Companion for StopGridHedge (Uses Custom Don/Risk, Guards OFF)
+   PRESET_CUSTOM            = 4, // [Custom] Manual Single-Engine + Optional Pyramiding Inputs Below
+   PRESET_FTMO_TURTLE_55D   = 5, // [NEW KING!] Comm-3 Turtle 55D (1.5% Risk, 3.0 ATR, NoPyr) — Sh 1.02, 99.1% Funded!
+   PRESET_FTMO_PYR_BALANCED = 6, // [Pyr Balanced] Comm-3 40D (1.2% + Pyr3 Step 1.5 ATR, 0.5x) — Ph1 77.3%, EvPass 93.2%
+   PRESET_FTMO_PYR_SPEED    = 7  // [Pyr Speed] Comm-3 40D (1.5% + Pyr2 Step 2.0 ATR, 1.0x) — Ph1 110d, Ph2 43d!
 };
 
 //+------------------------------------------------------------------+
 //| Input Parameters                                                 |
 //+------------------------------------------------------------------+
 input group "=== 1. Preset & Identity ==="
-input ENUM_CTA_PRESET InpPreset             = PRESET_FTMO_KING_20D; // Strategy Preset
-input long            InpMagicBase          = 160001;               // Base Magic (Multi uses +0, +10, +20)
-input string          InpCommentPrefix      = "CTA_v2";             // Order Comment Prefix
+input ENUM_CTA_PRESET InpPreset             = PRESET_FTMO_TURTLE_55D; // Strategy Preset (Default = NEW Turtle 55D King!)
+input long            InpMagicBase          = 160001;                 // Base Magic (Multi uses +0, +10, +20)
+input string          InpCommentPrefix      = "CTA_v21";              // Order Comment Prefix
 
 input group "=== 2. Prop Firm Challenge Rules (FTMO / FundedNext) ==="
-input double          InpChallengeStartBal  = 0.0;                  // Initial Challenge Balance (0 = Auto-detect on first run)
-input double          InpPropTargetPct      = 10.1;                 // Auto-Target Lock & Flatten % (10.1=Ph1, 5.1=Ph2, 0=OFF/Live)
-input double          InpDailyNewTradeCap   = 2.5;                  // Layer-1 Soft Guard: Pause NEW trades if Daily DD >= X% (0=Off)
-input double          InpDailyHardFlatten   = 4.0;                  // Layer-2 Hard Guard: Emergency Close ALL if Daily DD >= X% (0=Off)
-input double          InpTotalHardFlatten   = 8.5;                  // Layer-2 Hard Guard: Emergency Close ALL if Total DD >= X% (0=Off)
-input bool            InpCloseAllOnTarget   = true;                 // Close ALL Account Positions (any symbol) when Target Hit
-input bool            InpResetChallengeGV   = false;                // Set TRUE once when starting Phase 2, then back to FALSE
+input double          InpChallengeStartBal  = 0.0;                    // Initial Challenge Balance (0 = Auto-detect on first run)
+input double          InpPropTargetPct      = 10.1;                   // Auto-Target Lock & Flatten % (10.1=Ph1, 5.1=Ph2, 0=OFF/Funded/Live)
+input double          InpDailyNewTradeCap   = 2.5;                    // Layer-1 Soft Guard: Pause NEW trades/pyramids if Daily DD >= X% (0=Off)
+input double          InpDailyHardFlatten   = 4.0;                    // Layer-2 Hard Guard: Emergency Close ALL if Daily DD >= X% (0=Off)
+input double          InpTotalHardFlatten   = 8.5;                    // Layer-2 Hard Guard: Emergency Close ALL if Total DD >= X% (0=Off)
+input bool            InpCloseAllOnTarget   = true;                   // Close ALL Account Positions (any symbol) when Target Hit
+input bool            InpResetChallengeGV   = false;                  // Set TRUE once when starting Phase 2, then back to FALSE
 
 input group "=== 3. Execution, Weekend & Breakeven Guards ==="
-input int             InpUtcOffsetHours     = 0;                    // Broker Server Time minus UTC (0 if UTC)
-input int             InpSessionStartH      = 1;                    // Allowed New-Entry Start Hour (UTC)
-input int             InpSessionEndH        = 20;                   // Allowed New-Entry End Hour (UTC)
-input int             InpCloseFriHourUTC    = -1;                   // Friday Close Hour UTC (-1=FTMO Swing Hold Wknd, 20=FTMO Standard)
-input double          InpMaxSpreadPts       = 150.0;                // Max Spread in Points to Enter (0=Off)
-input double          InpBreakevenR         = 0.0;                  // Optional Breakeven Stop at +X*R (0=OFF [Default], 1.5 or 2.0)
-input double          InpMaxLot             = 5.00;                 // Hard Max Single Position Lot
-input int             InpSlippagePts        = 30;                   // Max Deviation (Points)
+input int             InpUtcOffsetHours     = 0;                      // Broker Server Time minus UTC (0 if UTC)
+input int             InpSessionStartH      = 1;                      // Allowed New-Entry Start Hour (UTC)
+input int             InpSessionEndH        = 20;                     // Allowed New-Entry End Hour (UTC)
+input int             InpCloseFriHourUTC    = -1;                     // Friday Close Hour UTC (-1=FTMO Swing Hold Wknd, 20=FTMO Standard)
+input double          InpMaxSpreadPts       = 150.0;                  // Max Spread in Points to Enter (0=Off)
+input double          InpBreakevenR         = 0.0;                    // Optional Breakeven Stop at +X*R (0=OFF [Default], 1.5 or 2.0)
+input double          InpMaxLot             = 5.00;                   // Hard Max Single Position Lot
+input int             InpSlippagePts        = 30;                     // Max Deviation (Points)
 
-input group "=== 4. Custom / Overlay Settings (Used by CUSTOM or SGH_OVERLAY) ==="
-input double          InpCustomRiskPct      = 1.00;                 // Risk % per Trade
-input int             InpCustomDonDays      = 20;                   // Entry Breakout Channel (Completed D1 Bars)
-input double          InpCustomTrailAtr     = 3.0;                  // Initial & Trailing Stop Distance in D1 ATR(14)
-input bool            InpCompoundRisk       = false;                // FALSE = Fixed Initial Challenge Bal (Prop), TRUE = min(Bal,Eq) (Live)
+input group "=== 4. Custom / Overlay & Anti-Martingale Pyramiding ==="
+input double          InpCustomRiskPct      = 1.00;                   // Risk % per Unit 1 (Used by CUSTOM or SGH_OVERLAY)
+input int             InpCustomDonDays      = 55;                     // Entry Breakout Channel in Completed D1 Bars (e.g. 20, 40, 55)
+input double          InpCustomTrailAtr     = 3.0;                    // Initial & Trailing Stop Distance in D1 ATR(14)
+input int             InpCustomPyrMaxUnits  = 1;                      // Max Pyramid Units for CUSTOM/OVERLAY (1=Off, 2 or 3=Pyramid)
+input double          InpCustomPyrStepAtr   = 1.5;                    // Add Next Pyramid Unit every +X * D1 ATR in profit
+input double          InpCustomPyrScale     = 0.50;                   // Size Multiplier for Pyramid Units (e.g. 0.50 or 1.00)
+input bool            InpCompoundRisk       = false;                  // FALSE = Fixed Start Bal (Prop), TRUE = min(Bal,Eq) (Live Overlay)
 
 input group "=== 5. Telegram Bot Alerts (Add https://api.telegram.org to MT5 WebRequest) ==="
-input bool            InpEnableTelegram     = false;                // Enable Telegram Alerts
-input string          InpTelegramToken      = "";                   // Telegram Bot Token
-input string          InpTelegramChatId     = "";                   // Telegram Chat ID
+input bool            InpEnableTelegram     = false;                  // Enable Telegram Alerts
+input string          InpTelegramToken      = "";                     // Telegram Bot Token
+input string          InpTelegramChatId     = "";                     // Telegram Chat ID
 
 input group "=== 6. Display & Diagnostics ==="
-input bool            InpShowDashboard      = true;                 // Show FTMO Progress HUD Panel
-input bool            InpVerboseLogs        = true;                 // Print Trade & Guard Logs
+input bool            InpShowDashboard      = true;                   // Show FTMO Progress HUD Panel
+input bool            InpVerboseLogs        = true;                   // Print Trade & Guard Logs
 
 //+------------------------------------------------------------------+
 //| Structures                                                       |
@@ -76,6 +82,9 @@ struct HorizonCfg
    int    don_days;
    double risk_pct;
    double trail_atr;
+   int    pyr_max;
+   double pyr_step_atr;
+   double pyr_scale;
    int    last_exit_day;
 };
 
@@ -176,24 +185,83 @@ void SendTelegram(string msg)
 }
 
 //+------------------------------------------------------------------+
-//| Position Management                                              |
+//| Multi-Unit Position Scanning & Synchronized SL Modification      |
 //+------------------------------------------------------------------+
-ulong FindPositionByMagic(long magic, long &pos_type, double &open_px, double &cur_sl, double &vol)
+int ScanMagicPositions(long magic, long &pos_type, double &tot_vol, double &avg_open, double &best_sl)
 {
-   pos_type = -1; open_px = 0.0; cur_sl = 0.0; vol = 0.0;
+   pos_type = -1; tot_vol = 0.0; avg_open = 0.0; best_sl = 0.0;
+   double notional = 0.0;
+   int cnt = 0;
    for(int i = PositionsTotal() - 1; i >= 0; i--)
    {
       ulong tkt = PositionGetTicket(i);
       if(tkt == 0 || !PositionSelectByTicket(tkt)) continue;
       if(PositionGetString(POSITION_SYMBOL) != _Symbol) continue;
       if(PositionGetInteger(POSITION_MAGIC) != magic) continue;
-      pos_type = PositionGetInteger(POSITION_TYPE);
-      open_px  = PositionGetDouble(POSITION_PRICE_OPEN);
-      cur_sl   = PositionGetDouble(POSITION_SL);
-      vol      = PositionGetDouble(POSITION_VOLUME);
-      return tkt;
+
+      long pt   = PositionGetInteger(POSITION_TYPE);
+      double v  = PositionGetDouble(POSITION_VOLUME);
+      double op = PositionGetDouble(POSITION_PRICE_OPEN);
+      double sl = PositionGetDouble(POSITION_SL);
+
+      if(pos_type < 0) pos_type = pt;
+      tot_vol  += v;
+      notional += op * v;
+      cnt++;
+      if(sl > 0.0)
+      {
+         if(best_sl == 0.0) best_sl = sl;
+         else if(pt == POSITION_TYPE_BUY && sl > best_sl) best_sl = sl;
+         else if(pt == POSITION_TYPE_SELL && sl < best_sl) best_sl = sl;
+      }
    }
-   return 0;
+   if(tot_vol > 0.0) avg_open = notional / tot_vol;
+   return cnt;
+}
+
+void SyncTrailingSLForMagic(long magic, long pos_type, double desired_sl, double bid, double ask)
+{
+   for(int i = PositionsTotal() - 1; i >= 0; i--)
+   {
+      ulong tkt = PositionGetTicket(i);
+      if(tkt == 0 || !PositionSelectByTicket(tkt)) continue;
+      if(PositionGetString(POSITION_SYMBOL) != _Symbol) continue;
+      if(PositionGetInteger(POSITION_MAGIC) != magic) continue;
+      if(PositionGetInteger(POSITION_TYPE) != pos_type) continue;
+
+      double csl = PositionGetDouble(POSITION_SL);
+      if(pos_type == POSITION_TYPE_BUY)
+      {
+         if(desired_sl > csl + g_point * 5.0 && desired_sl < bid - g_point * 10.0)
+         {
+            g_trade.SetExpertMagicNumber(magic);
+            g_trade.PositionModify(tkt, desired_sl, 0.0);
+         }
+      }
+      else if(pos_type == POSITION_TYPE_SELL)
+      {
+         if((csl == 0.0 || desired_sl < csl - g_point * 5.0) && desired_sl > ask + g_point * 10.0)
+         {
+            g_trade.SetExpertMagicNumber(magic);
+            g_trade.PositionModify(tkt, desired_sl, 0.0);
+         }
+      }
+   }
+}
+
+bool CloseAllForMagic(long magic)
+{
+   bool any_closed = false;
+   for(int i = PositionsTotal() - 1; i >= 0; i--)
+   {
+      ulong tkt = PositionGetTicket(i);
+      if(tkt == 0 || !PositionSelectByTicket(tkt)) continue;
+      if(PositionGetString(POSITION_SYMBOL) != _Symbol) continue;
+      if(PositionGetInteger(POSITION_MAGIC) != magic) continue;
+      g_trade.SetExpertMagicNumber(magic);
+      if(g_trade.PositionClose(tkt, InpSlippagePts)) any_closed = true;
+   }
+   return any_closed;
 }
 
 void FlattenPositions(bool entire_account)
@@ -225,9 +293,12 @@ void SetupHorizons()
       g_hz[h].enabled       = false;
       g_hz[h].magic         = InpMagicBase + h * 10;
       g_hz[h].tag           = "H" + IntegerToString(h + 1);
-      g_hz[h].don_days      = 20;
+      g_hz[h].don_days      = 55;
       g_hz[h].risk_pct      = 1.0;
       g_hz[h].trail_atr     = 3.0;
+      g_hz[h].pyr_max       = 1;
+      g_hz[h].pyr_step_atr  = 1.5;
+      g_hz[h].pyr_scale     = 0.50;
       g_hz[h].last_exit_day = -1;
    }
 
@@ -249,10 +320,31 @@ void SetupHorizons()
          g_hz[2].enabled = true; g_hz[2].tag = "20D"; g_hz[2].don_days = 20; g_hz[2].risk_pct = 1.00; g_hz[2].trail_atr = 3.0;
          break;
 
+      case PRESET_FTMO_TURTLE_55D:
+         g_hz[0].enabled = true; g_hz[0].tag = "Turtle55D";
+         g_hz[0].don_days = 55; g_hz[0].risk_pct = 1.50; g_hz[0].trail_atr = 3.0;
+         g_hz[0].pyr_max  = 1;
+         break;
+
+      case PRESET_FTMO_PYR_BALANCED:
+         g_hz[0].enabled = true; g_hz[0].tag = "Pyr40D_Bal";
+         g_hz[0].don_days = 40; g_hz[0].risk_pct = 1.20; g_hz[0].trail_atr = 3.0;
+         g_hz[0].pyr_max  = 3;  g_hz[0].pyr_step_atr = 1.5; g_hz[0].pyr_scale = 0.50;
+         break;
+
+      case PRESET_FTMO_PYR_SPEED:
+         g_hz[0].enabled = true; g_hz[0].tag = "Pyr40D_Spd";
+         g_hz[0].don_days = 40; g_hz[0].risk_pct = 1.50; g_hz[0].trail_atr = 3.0;
+         g_hz[0].pyr_max  = 2;  g_hz[0].pyr_step_atr = 2.0; g_hz[0].pyr_scale = 1.00;
+         break;
+
       case PRESET_SGH_OVERLAY:
       case PRESET_CUSTOM:
          g_hz[0].enabled = true; g_hz[0].tag = IntegerToString(InpCustomDonDays) + "D";
          g_hz[0].don_days = InpCustomDonDays; g_hz[0].risk_pct = InpCustomRiskPct; g_hz[0].trail_atr = InpCustomTrailAtr;
+         g_hz[0].pyr_max  = MathMax(1, MathMin(4, InpCustomPyrMaxUnits));
+         g_hz[0].pyr_step_atr = InpCustomPyrStepAtr;
+         g_hz[0].pyr_scale    = InpCustomPyrScale;
          break;
    }
 
@@ -314,7 +406,6 @@ void CheckPropGuards(int utc_day)
 
    if(!PropGuardsActive() || g_startBal <= 0.0) return;
 
-   // Sync global passed/lock flag across multiple charts on the same MT5 terminal!
    if(GlobalVariableCheck(PropGvKey("pass")) && GlobalVariableGet(PropGvKey("pass")) > 0.5)
       g_propPassedLock = true;
    if(GlobalVariableCheck(PropGvKey("totl")) && GlobalVariableGet(PropGvKey("totl")) > 0.5)
@@ -332,9 +423,7 @@ void CheckPropGuards(int utc_day)
       FlattenPositions(InpCloseAllOnTarget);
       string msg = StringFormat("[FTMO TARGET HIT!] Account %I64d reached %+.2f%% (Eq=%.2f / Start=%.2f)! All positions flattened & locked.",
                                 AccountInfoInteger(ACCOUNT_LOGIN), tot_ret_pct, eq, g_startBal);
-      Print(msg);
-      Alert(msg);
-      SendTelegram(msg);
+      Print(msg); Alert(msg); SendTelegram(msg);
       return;
    }
    if(g_propPassedLock)
@@ -351,8 +440,7 @@ void CheckPropGuards(int utc_day)
       FlattenPositions(false);
       string msg = StringFormat("[CTA TOTAL DD SHIELD] Account %I64d Total DD %.2f%% >= %.2f%%! Flattened & locked.",
                                 AccountInfoInteger(ACCOUNT_LOGIN), tot_dd_pct, InpTotalHardFlatten);
-      Print(msg);
-      SendTelegram(msg);
+      Print(msg); SendTelegram(msg);
       return;
    }
 
@@ -364,23 +452,22 @@ void CheckPropGuards(int utc_day)
       FlattenPositions(false);
       string msg = StringFormat("[CTA DAILY HARD SHIELD] %s Daily DD %.2f%% >= %.2f%%! Flattened until next UTC day.",
                                 _Symbol, day_dd_pct, InpDailyHardFlatten);
-      Print(msg);
-      SendTelegram(msg);
+      Print(msg); SendTelegram(msg);
       return;
    }
 
-   // 4. LAYER-1 SOFT DAILY CAP (Pause new entries matching Stage 17A/18 backtest!)
+   // 4. LAYER-1 SOFT DAILY CAP (Pause new entries & pyramids)
    if(InpDailyNewTradeCap > 0.0 && !g_dailySoftPause && day_dd_pct >= InpDailyNewTradeCap)
    {
       g_dailySoftPause = true;
       if(InpVerboseLogs)
-         PrintFormat("[CTA DAILY SOFT CAP] %s Daily DD %.2f%% >= %.2f%% -> Pausing new entries until tomorrow UTC.",
+         PrintFormat("[CTA DAILY SOFT CAP] %s Daily DD %.2f%% >= %.2f%% -> Pausing new entries/pyramids until tomorrow UTC.",
                      _Symbol, day_dd_pct, InpDailyNewTradeCap);
    }
 }
 
 //+------------------------------------------------------------------+
-//| Process One Horizon Engine (5D / 10D / 20D)                      |
+//| Process One Horizon Engine (+ Anti-Martingale Pyramiding)        |
 //+------------------------------------------------------------------+
 void ProcessHorizon(int h, double atr_d1, int utc_h, int utc_dow, int utc_day)
 {
@@ -393,58 +480,114 @@ void ProcessHorizon(int h, double atr_d1, int utc_h, int utc_dow, int utc_day)
    double bid = SymbolInfoDouble(_Symbol, SYMBOL_BID);
    double sl_dist = g_hz[h].trail_atr * atr_d1;
 
-   long ptype; double opx, csl, pvol;
-   ulong tkt = FindPositionByMagic(g_hz[h].magic, ptype, opx, csl, pvol);
+   long ptype = -1; double tot_vol = 0.0, avg_opx = 0.0, best_sl = 0.0;
+   int pos_cnt = ScanMagicPositions(g_hz[h].magic, ptype, tot_vol, avg_opx, best_sl);
 
-   // Optional Friday Weekend Close (for FTMO Standard non-Swing accounts)
-   if(tkt != 0 && InpCloseFriHourUTC >= 0 && utc_dow == 5 && utc_h >= InpCloseFriHourUTC)
+   // Optional Friday Weekend Close (closes ALL pyramid units for this magic)
+   if(pos_cnt > 0 && InpCloseFriHourUTC >= 0 && utc_dow == 5 && utc_h >= InpCloseFriHourUTC)
    {
-      g_trade.SetExpertMagicNumber(g_hz[h].magic);
-      if(g_trade.PositionClose(tkt, InpSlippagePts))
+      if(CloseAllForMagic(g_hz[h].magic))
       {
          g_hz[h].last_exit_day = utc_day;
          GlobalVariableSet(HzGvKey(h, "exd"), (double)utc_day);
-         if(InpVerboseLogs) PrintFormat("[CTA-%s] Weekend Close %s before Friday close.", g_hz[h].tag, _Symbol);
+         GlobalVariableSet(HzGvKey(h, "units"), 0.0);
+         if(InpVerboseLogs) PrintFormat("[CTA-%s] Weekend Close %s (%d units).", g_hz[h].tag, _Symbol, pos_cnt);
       }
       return;
    }
 
-   if(tkt != 0)
+   bool use_comp = (InpPreset == PRESET_SGH_OVERLAY) ? true : InpCompoundRisk;
+   double base_eq = use_comp ? MathMin(AccountInfoDouble(ACCOUNT_BALANCE), AccountInfoDouble(ACCOUNT_EQUITY)) : g_startBal;
+   double risk_money   = base_eq * (g_hz[h].risk_pct / 100.0);
+   double risk_per_lot = MoneyForMove(sl_dist, 1.0);
+
+   if(pos_cnt > 0)
    {
-      // Manage Hard Trailing SL (+ optional Breakeven)
+      // 1) Synchronized Hard Trailing SL across ALL open units (+ optional Breakeven)
       double init_r = GlobalVariableCheck(HzGvKey(h, "ir")) ? GlobalVariableGet(HzGvKey(h, "ir")) : sl_dist;
+      double desired_sl = 0.0;
       if(ptype == POSITION_TYPE_BUY)
       {
-         double desired_sl = NormalizeDouble(bid - sl_dist, g_digits);
-         if(InpBreakevenR > 0.0 && init_r > 0.0 && (bid - opx) >= InpBreakevenR * init_r)
+         desired_sl = NormalizeDouble(bid - sl_dist, g_digits);
+         if(InpBreakevenR > 0.0 && init_r > 0.0 && (bid - avg_opx) >= InpBreakevenR * init_r)
          {
-            double be_sl = NormalizeDouble(opx + 0.05 * init_r, g_digits);
+            double be_sl = NormalizeDouble(avg_opx + 0.05 * init_r, g_digits);
             if(be_sl > desired_sl) desired_sl = be_sl;
          }
-         if(desired_sl > csl + g_point * 5.0 && desired_sl < bid - g_point * 10.0)
-         {
-            g_trade.SetExpertMagicNumber(g_hz[h].magic);
-            g_trade.PositionModify(tkt, desired_sl, 0.0);
-         }
+         if(best_sl > desired_sl) desired_sl = best_sl; // Trailing stop only moves up!
+         SyncTrailingSLForMagic(g_hz[h].magic, ptype, desired_sl, bid, ask);
       }
       else if(ptype == POSITION_TYPE_SELL)
       {
-         double desired_sl = NormalizeDouble(ask + sl_dist, g_digits);
-         if(InpBreakevenR > 0.0 && init_r > 0.0 && (opx - ask) >= InpBreakevenR * init_r)
+         desired_sl = NormalizeDouble(ask + sl_dist, g_digits);
+         if(InpBreakevenR > 0.0 && init_r > 0.0 && (avg_opx - ask) >= InpBreakevenR * init_r)
          {
-            double be_sl = NormalizeDouble(opx - 0.05 * init_r, g_digits);
+            double be_sl = NormalizeDouble(avg_opx - 0.05 * init_r, g_digits);
             if(be_sl < desired_sl) desired_sl = be_sl;
          }
-         if((csl == 0.0 || desired_sl < csl - g_point * 5.0) && desired_sl > ask + g_point * 10.0)
+         if(best_sl > 0.0 && best_sl < desired_sl) desired_sl = best_sl; // Trailing stop only moves down!
+         SyncTrailingSLForMagic(g_hz[h].magic, ptype, desired_sl, bid, ask);
+      }
+
+      // 2) Anti-Martingale Pyramiding (Add ONLY into winning trends!)
+      if(g_hz[h].pyr_max > 1 && !g_propPassedLock && !g_totalHardLock && !g_dailyHardLock && !g_dailySoftPause)
+      {
+         int cur_units = GlobalVariableCheck(HzGvKey(h, "units")) ? (int)MathRound(GlobalVariableGet(HzGvKey(h, "units"))) : pos_cnt;
+         if(cur_units < 1) cur_units = 1;
+         double last_add = GlobalVariableCheck(HzGvKey(h, "ladd")) ? GlobalVariableGet(HzGvKey(h, "ladd")) : avg_opx;
+         double sp_pts = (ask - bid) / g_point;
+         bool ok_env = (utc_h >= InpSessionStartH && utc_h < InpSessionEndH)
+                       && !(InpCloseFriHourUTC >= 0 && utc_dow == 5 && utc_h >= InpCloseFriHourUTC - 1)
+                       && (InpMaxSpreadPts <= 0.0 || sp_pts <= InpMaxSpreadPts);
+
+         if(ok_env && cur_units < g_hz[h].pyr_max && risk_per_lot > 0.0 && risk_money > 0.0)
          {
+            double add_lot = NormLot((risk_money * g_hz[h].pyr_scale) / risk_per_lot);
+            string cmt = StringFormat("%s_%s_U%d", InpCommentPrefix, g_hz[h].tag, cur_units + 1);
             g_trade.SetExpertMagicNumber(g_hz[h].magic);
-            g_trade.PositionModify(tkt, desired_sl, 0.0);
+
+            if(ptype == POSITION_TYPE_BUY && ask >= last_add + g_hz[h].pyr_step_atr * atr_d1)
+            {
+               double new_sl = NormalizeDouble(ask - sl_dist, g_digits);
+               if(best_sl > new_sl) new_sl = best_sl;
+               if(g_trade.Buy(add_lot, _Symbol, 0.0, new_sl, 0.0, cmt))
+               {
+                  cur_units++;
+                  GlobalVariableSet(HzGvKey(h, "units"), (double)cur_units);
+                  GlobalVariableSet(HzGvKey(h, "ladd"),  ask);
+                  SyncTrailingSLForMagic(g_hz[h].magic, POSITION_TYPE_BUY, new_sl, bid, ask);
+                  string msg = StringFormat("[CTA-%s PYR U%d/%d] ADD LONG %s %.2f lot @ %.4f SyncSL=%.4f",
+                                            g_hz[h].tag, cur_units, g_hz[h].pyr_max, _Symbol, add_lot, ask, new_sl);
+                  if(InpVerboseLogs) Print(msg);
+                  SendTelegram(msg);
+               }
+            }
+            else if(ptype == POSITION_TYPE_SELL && bid <= last_add - g_hz[h].pyr_step_atr * atr_d1)
+            {
+               double new_sl = NormalizeDouble(bid + sl_dist, g_digits);
+               if(best_sl > 0.0 && best_sl < new_sl) new_sl = best_sl;
+               if(g_trade.Sell(add_lot, _Symbol, 0.0, new_sl, 0.0, cmt))
+               {
+                  cur_units++;
+                  GlobalVariableSet(HzGvKey(h, "units"), (double)cur_units);
+                  GlobalVariableSet(HzGvKey(h, "ladd"),  bid);
+                  SyncTrailingSLForMagic(g_hz[h].magic, POSITION_TYPE_SELL, new_sl, bid, ask);
+                  string msg = StringFormat("[CTA-%s PYR U%d/%d] ADD SHORT %s %.2f lot @ %.4f SyncSL=%.4f",
+                                            g_hz[h].tag, cur_units, g_hz[h].pyr_max, _Symbol, add_lot, bid, new_sl);
+                  if(InpVerboseLogs) Print(msg);
+                  SendTelegram(msg);
+               }
+            }
          }
       }
       return;
    }
 
-   // Flat -> Check all entry guards before opening new trade
+   // Flat -> Reset pyramid counter if previous trade closed via SL
+   if(GlobalVariableCheck(HzGvKey(h, "units")) && GlobalVariableGet(HzGvKey(h, "units")) > 0.5)
+      GlobalVariableSet(HzGvKey(h, "units"), 0.0);
+
+   // Check all entry guards before opening Unit 1
    if(g_propPassedLock || g_totalHardLock || g_dailyHardLock || g_dailySoftPause) return;
    if(utc_day <= g_hz[h].last_exit_day) return;
    if(utc_h < InpSessionStartH || utc_h >= InpSessionEndH) return;
@@ -452,15 +595,10 @@ void ProcessHorizon(int h, double atr_d1, int utc_h, int utc_dow, int utc_day)
 
    double sp_pts = (ask - bid) / g_point;
    if(InpMaxSpreadPts > 0.0 && sp_pts > InpMaxSpreadPts) return;
-
-   bool use_comp = (InpPreset == PRESET_SGH_OVERLAY) ? true : InpCompoundRisk;
-   double base_eq = use_comp ? MathMin(AccountInfoDouble(ACCOUNT_BALANCE), AccountInfoDouble(ACCOUNT_EQUITY)) : g_startBal;
-   double risk_money   = base_eq * (g_hz[h].risk_pct / 100.0);
-   double risk_per_lot = MoneyForMove(sl_dist, 1.0);
    if(risk_per_lot <= 0.0 || risk_money <= 0.0) return;
 
    double lot = NormLot(risk_money / risk_per_lot);
-   string cmt = StringFormat("%s_%s", InpCommentPrefix, g_hz[h].tag);
+   string cmt = StringFormat("%s_%s_U1", InpCommentPrefix, g_hz[h].tag);
    g_trade.SetExpertMagicNumber(g_hz[h].magic);
 
    if(ask > hi)
@@ -469,8 +607,10 @@ void ProcessHorizon(int h, double atr_d1, int utc_h, int utc_dow, int utc_day)
       if(g_trade.Buy(lot, _Symbol, 0.0, sl, 0.0, cmt))
       {
          g_hz[h].last_exit_day = utc_day;
-         GlobalVariableSet(HzGvKey(h, "exd"), (double)utc_day);
-         GlobalVariableSet(HzGvKey(h, "ir"), sl_dist);
+         GlobalVariableSet(HzGvKey(h, "exd"),   (double)utc_day);
+         GlobalVariableSet(HzGvKey(h, "ir"),    sl_dist);
+         GlobalVariableSet(HzGvKey(h, "units"), 1.0);
+         GlobalVariableSet(HzGvKey(h, "ladd"),  ask);
          if(utc_day != g_lastTradedDay)
          {
             g_lastTradedDay = utc_day; g_tradingDaysCnt++;
@@ -488,8 +628,10 @@ void ProcessHorizon(int h, double atr_d1, int utc_h, int utc_dow, int utc_day)
       if(g_trade.Sell(lot, _Symbol, 0.0, sl, 0.0, cmt))
       {
          g_hz[h].last_exit_day = utc_day;
-         GlobalVariableSet(HzGvKey(h, "exd"), (double)utc_day);
-         GlobalVariableSet(HzGvKey(h, "ir"), sl_dist);
+         GlobalVariableSet(HzGvKey(h, "exd"),   (double)utc_day);
+         GlobalVariableSet(HzGvKey(h, "ir"),    sl_dist);
+         GlobalVariableSet(HzGvKey(h, "units"), 1.0);
+         GlobalVariableSet(HzGvKey(h, "ladd"),  bid);
          if(utc_day != g_lastTradedDay)
          {
             g_lastTradedDay = utc_day; g_tradingDaysCnt++;
@@ -521,7 +663,7 @@ void UpdateHUD(double atr_d1)
    else if(g_dailySoftPause) st_txt = "DAILY SOFT PAUSED (-2.5%)";
 
    string txt = StringFormat(
-      "=== CrisisAlpha CTA PropFTMO v2.00 (%s) ===\n"
+      "=== CrisisAlpha CTA PropFTMO v2.10 (%s) ===\n"
       "Preset: %s | Status: %s\n"
       "Progress: %+.2f%% / Target +%.1f%% | StartBal: %.2f | Equity: %.2f\n"
       "Daily DD: %.2f%% (Soft %.1f%% / Hard %.1f%%) | Total DD: %.2f%% (Hard %.1f%%) | Days: %d\n"
@@ -538,13 +680,25 @@ void UpdateHUD(double atr_d1)
       if(!g_hz[h].enabled) continue;
       double hi = 0.0, lo = 0.0;
       GetCompletedD1Channel(g_hz[h].don_days, hi, lo);
-      long pt; double opx, csl, vol;
-      ulong tkt = FindPositionByMagic(g_hz[h].magic, pt, opx, csl, vol);
+      long pt = -1; double tot_vol = 0.0, avg_opx = 0.0, best_sl = 0.0;
+      int pcnt = ScanMagicPositions(g_hz[h].magic, pt, tot_vol, avg_opx, best_sl);
+      int cur_u = (pcnt > 0 && GlobalVariableCheck(HzGvKey(h, "units"))) ? (int)MathRound(GlobalVariableGet(HzGvKey(h, "units"))) : pcnt;
+      string pyr_s = "";
+      if(g_hz[h].pyr_max > 1)
+      {
+         if(pcnt > 0 && cur_u < g_hz[h].pyr_max && GlobalVariableCheck(HzGvKey(h, "ladd")))
+         {
+            double ladd = GlobalVariableGet(HzGvKey(h, "ladd"));
+            double next_px = (pt == POSITION_TYPE_BUY) ? (ladd + g_hz[h].pyr_step_atr * atr_d1) : (ladd - g_hz[h].pyr_step_atr * atr_d1);
+            pyr_s = StringFormat(" | Pyr U%d/%d Next=%.4f", cur_u, g_hz[h].pyr_max, next_px);
+         }
+         else pyr_s = StringFormat(" | Pyr U%d/%d", cur_u, g_hz[h].pyr_max);
+      }
       txt += StringFormat(
-         "[%s | Magic:%I64d | Risk:%.2f%%] %s (Lot=%.2f SL=%.4f) | %dD Hi=%.4f Lo=%.4f\n",
+         "[%s | Magic:%I64d | Risk:%.2f%%] %s (Lot=%.2f SL=%.4f%s) | %dD Hi=%.4f Lo=%.4f\n",
          g_hz[h].tag, g_hz[h].magic, g_hz[h].risk_pct,
-         (tkt == 0 ? "FLAT" : (pt == POSITION_TYPE_BUY ? "LONG" : "SHORT")),
-         vol, csl, g_hz[h].don_days, hi, lo
+         (pcnt == 0 ? "FLAT" : (pt == POSITION_TYPE_BUY ? "LONG" : "SHORT")),
+         tot_vol, best_sl, pyr_s, g_hz[h].don_days, hi, lo
       );
    }
    Comment(txt);
@@ -570,8 +724,8 @@ int OnInit()
    g_hAtrD1 = iATR(_Symbol, PERIOD_D1, 14);
    if(g_hAtrD1 == INVALID_HANDLE) return INIT_FAILED;
 
-   PrintFormat("[CrisisAlpha_PropFTMO v2.00] Init %s | Preset=%s | StartBal=%.2f | Target=+%.1f%% | SoftCap=%.1f%% | HardDay=%.1f%%",
-               _Symbol, EnumToString(InpPreset), g_startBal, InpPropTargetPct, InpDailyNewTradeCap, InpDailyHardFlatten);
+   PrintFormat("[CrisisAlpha_PropFTMO v2.10] Init %s | Preset=%s | StartBal=%.2f | Target=+%.1f%% | PyrMax=%d",
+               _Symbol, EnumToString(InpPreset), g_startBal, InpPropTargetPct, g_hz[0].pyr_max);
    return INIT_SUCCEEDED;
 }
 
