@@ -567,7 +567,7 @@ class TestAll66PresetSetFiles(unittest.TestCase):
                     self.assertNotIn(mb, magics, f"Duplicate Magic {mb} in {folder}: {magics.get(mb)} vs {fn}")
                     magics[mb] = fn
 
-        self.assertEqual(total, 78, f"Expected 78 verified .set files, found {total}")
+        self.assertEqual(total, 90, f"Expected 90 verified .set files, found {total}")
 
 
 if __name__ == "__main__":

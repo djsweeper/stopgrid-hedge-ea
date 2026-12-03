@@ -1,0 +1,386 @@
+[
+  {
+    "label": "REF: Oil-Halved 55D King (2.25/1.125)",
+    "ph1": {
+      "pass_pct": 70.3,
+      "fd": 0.0,
+      "ft": 0.3,
+      "to": 29.3,
+      "ev": 99.5,
+      "med_d": 171,
+      "p25_d": 108
+    },
+    "ph2": {
+      "pass_pct": 66.7,
+      "fd": 0.0,
+      "ft": 0.3,
+      "to": 33.0,
+      "ev": 99.5,
+      "med_d": 72,
+      "p25_d": 38
+    },
+    "tot_med_days": 243,
+    "p_funded_pct": 99.0,
+    "ev_usd": 14087.0
+  },
+  {
+    "label": "A1: Oil-Halved 55D Boost (3.0/1.50)",
+    "ph1": {
+      "pass_pct": 81.7,
+      "fd": 0.0,
+      "ft": 1.7,
+      "to": 16.7,
+      "ev": 98.0,
+      "med_d": 127,
+      "p25_d": 71
+    },
+    "ph2": {
+      "pass_pct": 79.3,
+      "fd": 0.0,
+      "ft": 1.7,
+      "to": 19.0,
+      "ev": 97.9,
+      "med_d": 56,
+      "p25_d": 27
+    },
+    "tot_med_days": 183,
+    "p_funded_pct": 95.9,
+    "ev_usd": 13634.0
+  },
+  {
+    "label": "A2: Oil-Halved 55D Turbo (3.5/1.75)",
+    "ph1": {
+      "pass_pct": 83.3,
+      "fd": 1.7,
+      "ft": 3.0,
+      "to": 12.0,
+      "ev": 94.7,
+      "med_d": 112,
+      "p25_d": 62
+    },
+    "ph2": {
+      "pass_pct": 83.3,
+      "fd": 0.3,
+      "ft": 2.7,
+      "to": 13.7,
+      "ev": 96.5,
+      "med_d": 49,
+      "p25_d": 25
+    },
+    "tot_med_days": 161,
+    "p_funded_pct": 91.4,
+    "ev_usd": 12961.0
+  },
+  {
+    "label": "A3: Oil-Halved 55D Nitro (4.0/2.00)",
+    "ph1": {
+      "pass_pct": 83.7,
+      "fd": 2.7,
+      "ft": 5.0,
+      "to": 8.7,
+      "ev": 91.6,
+      "med_d": 102,
+      "p25_d": 52
+    },
+    "ph2": {
+      "pass_pct": 87.7,
+      "fd": 1.3,
+      "ft": 5.0,
+      "to": 6.0,
+      "ev": 93.3,
+      "med_d": 41,
+      "p25_d": 21
+    },
+    "tot_med_days": 143,
+    "p_funded_pct": 85.5,
+    "ev_usd": 12086.0
+  },
+  {
+    "label": "B1: Oil-Halved 40D Boost (3.0/1.50)",
+    "ph1": {
+      "pass_pct": 73.7,
+      "fd": 0.0,
+      "ft": 9.0,
+      "to": 17.3,
+      "ev": 89.1,
+      "med_d": 120,
+      "p25_d": 65
+    },
+    "ph2": {
+      "pass_pct": 72.0,
+      "fd": 0.0,
+      "ft": 7.0,
+      "to": 21.0,
+      "ev": 91.1,
+      "med_d": 48,
+      "p25_d": 22
+    },
+    "tot_med_days": 168,
+    "p_funded_pct": 81.2,
+    "ev_usd": 11452.0
+  },
+  {
+    "label": "B2: Oil-Halved 20D Boost (2.5/1.25)",
+    "ph1": {
+      "pass_pct": 73.3,
+      "fd": 0.0,
+      "ft": 1.0,
+      "to": 25.7,
+      "ev": 98.7,
+      "med_d": 170,
+      "p25_d": 89
+    },
+    "ph2": {
+      "pass_pct": 75.0,
+      "fd": 0.0,
+      "ft": 1.0,
+      "to": 24.0,
+      "ev": 98.7,
+      "med_d": 60,
+      "p25_d": 27
+    },
+    "tot_med_days": 230,
+    "p_funded_pct": 97.4,
+    "ev_usd": 13852.0
+  },
+  {
+    "label": "B3: Oil-Halved 20D Turbo (3.0/1.50)",
+    "ph1": {
+      "pass_pct": 78.7,
+      "fd": 0.0,
+      "ft": 6.0,
+      "to": 15.3,
+      "ev": 92.9,
+      "med_d": 126,
+      "p25_d": 67
+    },
+    "ph2": {
+      "pass_pct": 82.7,
+      "fd": 0.0,
+      "ft": 4.3,
+      "to": 13.0,
+      "ev": 95.0,
+      "med_d": 48,
+      "p25_d": 21
+    },
+    "tot_med_days": 174,
+    "p_funded_pct": 88.3,
+    "ev_usd": 12499.0
+  },
+  {
+    "label": "C1: Oil-Halved 55D + Pyr2 (2.25/1.125 | 1.5,0.75x)",
+    "ph1": {
+      "pass_pct": 79.7,
+      "fd": 1.3,
+      "ft": 1.3,
+      "to": 17.7,
+      "ev": 96.8,
+      "med_d": 117,
+      "p25_d": 63
+    },
+    "ph2": {
+      "pass_pct": 81.0,
+      "fd": 0.0,
+      "ft": 1.3,
+      "to": 17.7,
+      "ev": 98.4,
+      "med_d": 51,
+      "p25_d": 27
+    },
+    "tot_med_days": 168,
+    "p_funded_pct": 95.3,
+    "ev_usd": 13532.0
+  },
+  {
+    "label": "C2: Oil-Halved 55D + Pyr2 (2.5/1.25 | 1.5,1.0x)",
+    "ph1": {
+      "pass_pct": 79.0,
+      "fd": 1.7,
+      "ft": 7.3,
+      "to": 12.0,
+      "ev": 89.8,
+      "med_d": 98,
+      "p25_d": 50
+    },
+    "ph2": {
+      "pass_pct": 84.0,
+      "fd": 1.0,
+      "ft": 4.0,
+      "to": 11.0,
+      "ev": 94.4,
+      "med_d": 40,
+      "p25_d": 21
+    },
+    "tot_med_days": 138,
+    "p_funded_pct": 84.8,
+    "ev_usd": 11984.0
+  },
+  {
+    "label": "C3: Oil-Halved 40D + Pyr2 (2.25/1.125 | 1.5,1.0x)",
+    "ph1": {
+      "pass_pct": 77.3,
+      "fd": 1.0,
+      "ft": 7.3,
+      "to": 14.3,
+      "ev": 90.3,
+      "med_d": 100,
+      "p25_d": 54
+    },
+    "ph2": {
+      "pass_pct": 79.7,
+      "fd": 0.3,
+      "ft": 5.7,
+      "to": 14.3,
+      "ev": 93.0,
+      "med_d": 39,
+      "p25_d": 21
+    },
+    "tot_med_days": 139,
+    "p_funded_pct": 84.0,
+    "ev_usd": 11867.0
+  },
+  {
+    "label": "C4: Oil-Halved 40D + Pyr3 (2.0/1.0 | 1.25,0.75x)",
+    "ph1": {
+      "pass_pct": 77.3,
+      "fd": 0.7,
+      "ft": 9.0,
+      "to": 13.0,
+      "ev": 88.9,
+      "med_d": 100,
+      "p25_d": 52
+    },
+    "ph2": {
+      "pass_pct": 78.3,
+      "fd": 0.3,
+      "ft": 5.7,
+      "to": 15.7,
+      "ev": 92.9,
+      "med_d": 42,
+      "p25_d": 21
+    },
+    "tot_med_days": 142,
+    "p_funded_pct": 82.6,
+    "ev_usd": 11662.0
+  },
+  {
+    "label": "C5: Oil-Halved 20D + Pyr2 (2.0/1.0 | 1.5,1.0x)",
+    "ph1": {
+      "pass_pct": 74.0,
+      "fd": 0.7,
+      "ft": 15.0,
+      "to": 10.3,
+      "ev": 82.5,
+      "med_d": 107,
+      "p25_d": 53
+    },
+    "ph2": {
+      "pass_pct": 83.7,
+      "fd": 0.0,
+      "ft": 5.3,
+      "to": 11.0,
+      "ev": 94.0,
+      "med_d": 41,
+      "p25_d": 20
+    },
+    "tot_med_days": 148,
+    "p_funded_pct": 77.5,
+    "ev_usd": 10917.0
+  },
+  {
+    "label": "C6: Oil-Halved 20D + Pyr3 (1.8/0.9 | 1.0,0.75x)",
+    "ph1": {
+      "pass_pct": 76.3,
+      "fd": 0.7,
+      "ft": 14.7,
+      "to": 8.3,
+      "ev": 83.3,
+      "med_d": 93,
+      "p25_d": 48
+    },
+    "ph2": {
+      "pass_pct": 86.0,
+      "fd": 0.3,
+      "ft": 7.3,
+      "to": 6.3,
+      "ev": 91.8,
+      "med_d": 37,
+      "p25_d": 19
+    },
+    "tot_med_days": 130,
+    "p_funded_pct": 76.5,
+    "ev_usd": 10758.0
+  },
+  {
+    "label": "C7: Oil-Halved 10D + Pyr2 (1.8/0.9 | 1.5,1.0x)",
+    "ph1": {
+      "pass_pct": 55.7,
+      "fd": 0.0,
+      "ft": 37.0,
+      "to": 7.3,
+      "ev": 60.1,
+      "med_d": 84,
+      "p25_d": 45
+    },
+    "ph2": {
+      "pass_pct": 69.7,
+      "fd": 0.0,
+      "ft": 26.0,
+      "to": 4.3,
+      "ev": 72.8,
+      "med_d": 34,
+      "p25_d": 15
+    },
+    "tot_med_days": 118,
+    "p_funded_pct": 43.8,
+    "ev_usd": 5924.0
+  },
+  {
+    "label": "D1: Multi-OH (10D+20D+55D | XAU 1+1+1.5 / Oil /2)",
+    "ph1": {
+      "pass_pct": 76.7,
+      "fd": 0.3,
+      "ft": 9.7,
+      "to": 13.3,
+      "ev": 88.5,
+      "med_d": 104,
+      "p25_d": 58
+    },
+    "ph2": {
+      "pass_pct": 81.0,
+      "fd": 0.3,
+      "ft": 7.7,
+      "to": 11.0,
+      "ev": 91.0,
+      "med_d": 45,
+      "p25_d": 20
+    },
+    "tot_med_days": 149,
+    "p_funded_pct": 80.5,
+    "ev_usd": 11358.0
+  },
+  {
+    "label": "D2: Multi-OH Fast (5D+10D+20D | XAU 1+1+1.5 / Oil /2)",
+    "ph1": {
+      "pass_pct": 66.0,
+      "fd": 0.3,
+      "ft": 32.3,
+      "to": 1.3,
+      "ev": 66.9,
+      "med_d": 89,
+      "p25_d": 41
+    },
+    "ph2": {
+      "pass_pct": 73.0,
+      "fd": 0.3,
+      "ft": 21.3,
+      "to": 5.3,
+      "ev": 77.1,
+      "med_d": 34,
+      "p25_d": 14
+    },
+    "tot_med_days": 123,
+    "p_funded_pct": 51.6,
+    "ev_usd": 7080.0
+  }
+]
