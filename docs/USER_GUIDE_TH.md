@@ -81,3 +81,37 @@
 ## 6. การเปิดดู Interactive Dashboard
 
 เปิดไฟล์ [`dashboard/stage14_champion_dashboard.html`](../dashboard/stage14_champion_dashboard.html) ในเว็บเบราว์เซอร์ (Chrome / Edge / Safari) ได้ทันทีโดยไม่ต้องติดตั้งโปรแกรมเสริม สามารถกดสลับดูกราฟ Equity, Drawdown, ผลตอบแทนรายปี (2017–2026) และตลาดหมีจำลอง `-78.4%` ของแชมป์ทุกตัวได้ครับ
+
+---
+
+## 9. อัปเดตเวอร์ชัน v1.10 (Stage 15–16 Upgrade Guide)
+
+### 9.1 พอร์ตใหม่ **`8-Eng SUPER`** และ **`HYBRID 6-Eng + CTA`**
+1. **`8-Eng SUPER` (แชมป์ Static `1×` ใหม่ + Comp `1.0×` ทะลุ `$156k`):**
+   - เปิด 6 กราฟเดิม (`XAU Dual`, `XAU AW90`, `WTI`, `BRENT`, `USDJPY`) แล้วเพิ่มอีก 2 กราฟ:
+     - กราฟ **`GBPUSD`**: เลือก `PRESET_GBPUSD_DON48`, `InpMagicBase = 140801` (EA คูณ Lot `3×` ให้อัตโนมัติ)
+     - กราฟ **`NZDUSD`**: เลือก `PRESET_NZDUSD_DON48`, `InpMagicBase = 140901` (EA คูณ Lot `4×` ให้อัตโนมัติ)
+   - *คำเตือน:* ใช้เฉพาะพอร์ต **Standard/ECN (สเปรด `1×`)** เท่านั้น! **ห้ามใส่ `GBPUSD / NZDUSD` บนบัญชี Cent สเปรดกว้าง `2×`** (ทดสอบแล้วแตกปี 2019)
+2. **บอทเสริม `CrisisAlpha_CTA_Overlay.mq5` (Zero-Martingale Trend Breakout):**
+   - แนะนำใช้คู่กับ **`6-Eng Comp 1.0×` (`InpCompUnitBal = 10000`)** เท่านั้น!
+   - แปะ `CrisisAlpha_CTA_Overlay.mq5` ลง 5 กราฟ (`XAUUSD, WTI, BRENT, USDJPY, EURUSD`) ตั้ง `InpRiskPct = 0.50` ถึง `1.00`, `InpTrailAtrMult = 3.0`, `InpExitDonDays = 0` → ดัน Sharpe รวมขึ้นสูงสุดเป็น **`0.93`** (`$10k → $156,712`)
+
+### 9.2 การใช้งาน **Quarterly Profit Vault `30%`** (ระบบเตือนถอนกำไรทุก 90 วัน)
+- EA v1.10 จะคำนวณยอดถอน `30%` ของกำไรส่วนเกิน High-Water Mark (`min(Balance, Equity)`) และนับถอยหลัง 90 วันบนหน้าจอ HUD ให้อัตโนมัติ
+- เมื่อครบ 90 วัน หน้าจอจะขึ้น **`VAULT PAYDAY DUE!`** (และส่งแจ้งเตือนเข้า Telegram ถ้าเปิดไว้)
+- หลังจากคุณ **ถอนเงินสดเข้าธนาคารเรียบร้อยแล้ว** ให้กดเปิด Input ของ EA แล้วปรับ `InpVaultAckReset = true` กด OK หนึ่งครั้ง แล้วปรับกลับเป็น `false` เพื่อเริ่มรอบ 90 วันใหม่
+
+### 9.3 การเปิดแจ้งเตือน **Telegram Bot Alert**
+1. ไปที่เมนู MT5: `Tools → Options → Expert Advisors`
+2. ติ๊กถูก **`Allow WebRequest for listed URL`** แล้วเพิ่ม `https://api.telegram.org`
+3. ใส่ `InpEnableTelegram = true`, `InpTelegramToken`, และ `InpTelegramChatId` ใน EA
+
+### 9.4 การปั้นพอร์ต **Cent `$100` Rocket Lab** (ทดสอบ True M1 `Sp=2.0×` จริง!)
+- **`XAUc Dual` + `Comp 2.0×` (`InpCompUnitBal = 5000`, `InpEstCommPerLot = 0`):** `$100 → $782.38` (`+24.10%/yr`, M1 DD `42.9%`)
+- **`XAUc Dual` + `Comp 2.0×` + ถอน Vault 30%:** พอร์ตโต `$526.55` + ถอนสดเข้าแบงก์ `$98.43` (ได้ทุน `$100` คืนเกือบครบ!) = **`$624.98`**
+- **`3-Eng (XAUc Dual + USDJPYc)` + `Comp 2.0×` + ถอน Vault 30%:** พอร์ตโต `$912.78` + ถอนสด `$146.52` = **`$1,059.30` (`10.6×`)**
+
+### 9.5 กฎเหล็กที่พิสูจน์แล้ว (ห้ามฝ่าฝืน!)
+- **Dynamic Leverage `1:50` (Exness/IC Markets วันศุกร์/ข่าว):** พอร์ต StopGridHedge ล้วนรอด 100% ทุกตัว แต่ต้องใช้ **โบรกเกอร์ ECN/Raw + VPS Ping ต่ำ** เพื่อหลีกเลี่ยง Slippage กระตุก `4×`
+- **Prop Firm (`FTMO / FundedNext`):** อย่าเปิด `InpDailyCutDDPct` บนพอร์ตส่วนตัว! ใช้ `InpDailyCutDDPct = 3.5` เฉพาะพอร์ตสอบ Prop แบบ **Unlimited Time** คู่กับ `PRESET_XAU_ULTRASAFE` (`0.30 lot/$100k`) เท่านั้น
+- **ห้ามเปิด/ห้ามเพิ่มเด็ดขาด:** Cross-Asset Heat Shield (ปิดบอททุกคู่ตอน DD), Trailing TP, Asymmetric TP (`0.80/0.45`), และ Fibonacci Lot Ladder — พิสูจน์แล้วทุกตัวว่าทำให้พอร์ตแย่ลง/แตกง่ายขึ้น

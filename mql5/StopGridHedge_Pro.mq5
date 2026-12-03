@@ -1,12 +1,12 @@
 //+------------------------------------------------------------------+
 //|                                            StopGridHedge_Pro.mq5 |
 //|                    Symmetric Structural Stop-Grid Hedge EA (MT5) |
-//|           Audited & Verified across 14 Stages (10 Years M1 Data) |
+//|           Audited & Verified across 16 Stages (10 Years M1 Data) |
 //+------------------------------------------------------------------+
-#property copyright   "Stop-Grid Hedge Research (Stages 1-14)"
-#property version     "1.00"
-#property description "Directionless Structural Donchian / ATR Stop-Grid Hedge EA"
-#property description "Supports Dual-Engine (Don24h + Don48h+Tilt2x), 120/120 Unbreakable, Cent & 6-Engine Presets"
+#property copyright   "Stop-Grid Hedge Research (Stages 1-16)"
+#property version     "1.10"
+#property description "Directionless Structural Donchian / ATR Stop-Grid Hedge EA (v1.10)"
+#property description "Supports 8-Eng SUPER, Dual Champ #1, 120/120 Unbreakable, Cent $100, Vault 30% HUD, Telegram & Prop DailyCut"
 #property strict
 
 #include <Trade/Trade.mqh>
@@ -16,15 +16,17 @@
 //+------------------------------------------------------------------+
 enum ENUM_STRATEGY_PRESET
 {
-   PRESET_XAU_DUAL_CHAMP1   = 0, // [Champ #1] XAUUSD Dual (Don24h + Don48h+Tilt2x) [Recommended]
-   PRESET_XAU_SOLO_120      = 1, // [Champ #2] XAUUSD Solo Don48h+Tilt2x (120/120 Unbreakable)
-   PRESET_XAU_ULTRASAFE     = 2, // [UltraSafe] XAUUSD Don48h(1.1) (DD ~7%, Max 6 Orders)
-   PRESET_XAU_CENT_SMOOTH   = 3, // [Cent Smooth] XAUUSD Dual Don24(1.1)+Don48(1.1) (DD ~11.7%)
-   PRESET_XAU_CLASSIC_AW90  = 4, // [Classic] XAUUSD AW90 (0.90x ATR - 6-Engine Component)
-   PRESET_WTI_OIL           = 5, // [Oil] WTI / USOIL All-Weather (0.90x ATR, LM 2.5, Dyn 1.10)
-   PRESET_BRENT_OIL         = 6, // [Oil] BRENT / UKOIL All-Weather (0.90x ATR, SM 1.2, LM 2.5)
-   PRESET_USDJPY            = 7, // [FX] USDJPY All-Weather (0.60x ATR, SM 1.2, LM 2.0, 3x Lot)
-   PRESET_CUSTOM            = 8  // [Custom] Use Manual Engine 1 & Engine 2 Inputs Below
+   PRESET_XAU_DUAL_CHAMP1   = 0,  // [Champ #1] XAUUSD Dual (Don24h + Don48h+Tilt2x) [Recommended]
+   PRESET_XAU_SOLO_120      = 1,  // [Champ #2] XAUUSD Solo Don48h+Tilt2x (120/120 Unbreakable)
+   PRESET_XAU_ULTRASAFE     = 2,  // [UltraSafe] XAUUSD Don48h(1.1) (DD ~7%, Max 6 Orders / Prop)
+   PRESET_XAU_CENT_SMOOTH   = 3,  // [Cent Smooth] XAUUSD Dual Don24(1.1)+Don48(1.1) (DD ~11.7%)
+   PRESET_XAU_CLASSIC_AW90  = 4,  // [Classic] XAUUSD AW90 (0.90x ATR - 6/8-Engine Component)
+   PRESET_WTI_OIL           = 5,  // [Oil] WTI / USOIL All-Weather (0.90x ATR, LM 2.5, Dyn 1.10)
+   PRESET_BRENT_OIL         = 6,  // [Oil] BRENT / UKOIL All-Weather (0.90x ATR, SM 1.2, LM 2.5)
+   PRESET_USDJPY            = 7,  // [FX] USDJPY All-Weather (0.60x ATR, SM 1.2, LM 2.0, 3x Lot)
+   PRESET_GBPUSD_DON48      = 8,  // [FX v1.1] GBPUSD Don48h (SM 1.0, LM 2.5, 3x Lot - 8-Eng SUPER)
+   PRESET_NZDUSD_DON48      = 9,  // [FX v1.1] NZDUSD Don48h (SM 1.0, LM 2.0, 4x Lot - 8-Eng SUPER)
+   PRESET_CUSTOM            = 10  // [Custom] Use Manual Engine 1 & Engine 2 Inputs Below
 };
 
 enum ENUM_ANCHOR_MODE
@@ -53,7 +55,7 @@ input string               InpTradeComment   = "SGH_Pro";              // Order 
 
 input group "=== 2. Risk & Pure Equity Compounding ==="
 input double               InpBaseLot        = 0.01;                   // Base Lot (per 1x Risk Unit)
-input double               InpCompUnitBal    = 0.0;                    // Compounding Unit Balance (0=Fixed Lot, 5000=Comp 2x on $10k, 10000=Comp 1x)
+input double               InpCompUnitBal    = 0.0;                    // Compounding Unit (0=Fixed, 10000=Comp 1x, 6667=Comp 1.5x, 5000=Comp 2x XAU)
 input double               InpMaxBaseLot     = 0.25;                   // Max Base Lot Cap (Liquidity Guard)
 input double               InpMaxOrderLot    = 20.0;                   // Hard Max Single Order Lot
 input int                  InpMaxOrdersSide  = 15;                     // Max Orders Per Side Safety Cap
@@ -69,7 +71,19 @@ input double               InpMaxH1D1Ratio   = 0.25;                   // Vol Sp
 input double               InpMaxAtrPctEq    = 8.0;                    // Safety Guard: Block if 1 D1 ATR * BaseLot > X% Equity (0=Off)
 input int                  InpSlippagePts    = 30;                     // Max Order Deviation (Points)
 
-input group "=== 4. Custom Engine 1 Settings (Active when Preset = CUSTOM) ==="
+input group "=== 4. Quarterly Profit Vault HUD & Prop DailyCut (v1.10) ==="
+input double               InpVaultSkimPct   = 30.0;                   // Quarterly Vault Withdrawal % of New HWM Profit (0=Off, 30=Recommended)
+input int                  InpVaultCycleDays = 90;                     // Vault Skimming Cycle in Days (90 = Quarterly)
+input bool                 InpVaultAckReset  = false;                  // Set TRUE once after withdrawing to bank, then set back to FALSE
+input double               InpDailyCutDDPct  = 0.0;                    // Optional Prop Emergency Daily Flatten DD % (0=OFF for Live! 3.5 for FTMO)
+
+input group "=== 5. Telegram Bot Alerts (Optional - Add api.telegram.org to MT5 WebRequest) ==="
+input bool                 InpEnableTelegram = false;                  // Enable Telegram Alerts
+input string               InpTelegramToken  = "";                     // Telegram Bot Token (e.g. 123456:ABC-DEF...)
+input string               InpTelegramChatId = "";                     // Telegram Chat ID (e.g. 987654321)
+input double               InpAlertDDPct     = 20.0;                   // Send Telegram Warning if Account DD >= X% (0=Off)
+
+input group "=== 6. Custom Engine 1 Settings (Active when Preset = CUSTOM) ==="
 input bool                 InpE1_Enabled     = true;
 input ENUM_ANCHOR_MODE     InpE1_Anchor      = ANCHOR_DONCHIAN_24;
 input bool                 InpE1_StepFromCh  = true;
@@ -83,7 +97,7 @@ input double               InpE1_TargetAtr   = 0.60;
 input double               InpE1_ChMinAtr    = 0.50;
 input double               InpE1_ChMaxAtr    = 1.40;
 
-input group "=== 5. Custom Engine 2 Settings (Active when Preset = CUSTOM) ==="
+input group "=== 7. Custom Engine 2 Settings (Active when Preset = CUSTOM) ==="
 input bool                 InpE2_Enabled     = true;
 input ENUM_ANCHOR_MODE     InpE2_Anchor      = ANCHOR_DONCHIAN_48;
 input bool                 InpE2_StepFromCh  = true;
@@ -97,7 +111,7 @@ input double               InpE2_TargetAtr   = 0.60;
 input double               InpE2_ChMinAtr    = 0.50;
 input double               InpE2_ChMaxAtr    = 1.40;
 
-input group "=== 6. Display & Diagnostics ==="
+input group "=== 8. Display & Diagnostics ==="
 input bool                 InpShowDashboard  = true;                   // Show On-Chart HUD Panel
 input bool                 InpVerboseLogs    = true;                   // Print Round Open/Close Logs
 
@@ -114,7 +128,7 @@ struct EngineConfig
    bool             first_half;
    ENUM_TILT_MODE   tilt_mode;
    double           tilt_lot_mult;
-   double           lot_scale;     // e.g. 3.0 for USDJPY preset
+   double           lot_scale;     // e.g. 3.0 for USDJPY/GBPUSD, 4.0 for NZDUSD
    double           step_atr;
    double           step_mult;
    double           lot_mult;
@@ -166,6 +180,16 @@ double g_minStepFloor = 1.0;
 
 bool   g_safetyBlocked = false;
 string g_safetyReason  = "";
+
+// v1.10 Vault Tracker, Prop DailyCut & Telegram Guard globals
+double   g_vaultHwm      = 0.0;
+datetime g_vaultCycleTs  = 0;
+bool     g_vaultNotified = false;
+double   g_peakEquity    = 0.0;
+bool     g_ddAlertSent   = false;
+int      g_curUtcDay     = -1;
+double   g_dayStartEq    = 0.0;
+bool     g_dailyCutHit   = false;
 
 //+------------------------------------------------------------------+
 //| Utility Functions                                                |
@@ -229,13 +253,98 @@ int DonchianHours(ENUM_ANCHOR_MODE mode)
    }
 }
 
-void GetUtcDateTime(int &utc_hour, int &utc_dow)
+void GetUtcDateTime(int &utc_hour, int &utc_dow, int &utc_day_num)
 {
    datetime utc_now = TimeCurrent() - (InpUtcOffsetHours * 3600);
    MqlDateTime dt;
    TimeToStruct(utc_now, dt);
-   utc_hour = dt.hour;
-   utc_dow  = dt.day_of_week; // 0=Sun, 1=Mon ... 5=Fri, 6=Sat
+   utc_hour    = dt.hour;
+   utc_dow     = dt.day_of_week; // 0=Sun, 1=Mon ... 5=Fri, 6=Sat
+   utc_day_num = (int)(utc_now / 86400);
+}
+
+//+------------------------------------------------------------------+
+//| Telegram Alert Helper (MT5 WebRequest)                           |
+//+------------------------------------------------------------------+
+string UrlEncodeBasic(string s)
+{
+   StringReplace(s, "%", "%25");
+   StringReplace(s, " ", "%20");
+   StringReplace(s, "\n", "%0A");
+   StringReplace(s, "+", "%2B");
+   StringReplace(s, "#", "%23");
+   StringReplace(s, "&", "%26");
+   return s;
+}
+
+void SendTelegramAlert(string msg)
+{
+   if(!InpEnableTelegram || StringLen(InpTelegramToken) < 10 || StringLen(InpTelegramChatId) < 2)
+      return;
+   string url = "https://api.telegram.org/bot" + InpTelegramToken + "/sendMessage";
+   string body = "chat_id=" + InpTelegramChatId + "&text=" + UrlEncodeBasic(msg);
+   char post_data[];
+   char result[];
+   string res_headers;
+   int len = StringToCharArray(body, post_data, 0, WHOLE_ARRAY, CP_UTF8);
+   if(len > 0) ArrayResize(post_data, len - 1); // strip null terminator
+   string headers = "Content-Type: application/x-www-form-urlencoded\r\n";
+   int code = WebRequest("POST", url, headers, 3000, post_data, result, res_headers);
+   if(code != 200 && InpVerboseLogs)
+      PrintFormat("[SGH-TG] WebRequest HTTP=%d err=%d (Ensure https://api.telegram.org is in MT5 Options->Expert Advisors)", code, GetLastError());
+}
+
+//+------------------------------------------------------------------+
+//| Quarterly Profit Vault Tracker (Account-Level Persistence)       |
+//+------------------------------------------------------------------+
+string VaultGvKey(string field)
+{
+   return StringFormat("SGH_VAULT_%I64d_%s", AccountInfoInteger(ACCOUNT_LOGIN), field);
+}
+
+void InitVaultTracker()
+{
+   double safe_eq = MathMin(AccountInfoDouble(ACCOUNT_BALANCE), AccountInfoDouble(ACCOUNT_EQUITY));
+   g_peakEquity   = AccountInfoDouble(ACCOUNT_EQUITY);
+
+   if(InpVaultAckReset || !GlobalVariableCheck(VaultGvKey("hwm")))
+   {
+      g_vaultHwm      = safe_eq;
+      g_vaultCycleTs  = TimeCurrent();
+      g_vaultNotified = false;
+      GlobalVariableSet(VaultGvKey("hwm"), g_vaultHwm);
+      GlobalVariableSet(VaultGvKey("ts"),  (double)g_vaultCycleTs);
+      if(InpVaultAckReset && InpVerboseLogs)
+         PrintFormat("[SGH-VAULT] Vault Cycle Reset! New HWM=%.2f (Set InpVaultAckReset back to FALSE!)", g_vaultHwm);
+   }
+   else
+   {
+      g_vaultHwm     = GlobalVariableGet(VaultGvKey("hwm"));
+      g_vaultCycleTs = (datetime)MathRound(GlobalVariableGet(VaultGvKey("ts")));
+   }
+}
+
+void GetVaultStatus(double &due_amount, int &days_left)
+{
+   due_amount = 0.0;
+   days_left  = 0;
+   if(InpVaultSkimPct <= 0.0 || InpVaultCycleDays <= 0) return;
+
+   int elapsed_days = (int)((TimeCurrent() - g_vaultCycleTs) / 86400);
+   days_left = MathMax(0, InpVaultCycleDays - elapsed_days);
+   double safe_eq = MathMin(AccountInfoDouble(ACCOUNT_BALANCE), AccountInfoDouble(ACCOUNT_EQUITY));
+   if(safe_eq > g_vaultHwm)
+      due_amount = (safe_eq - g_vaultHwm) * (InpVaultSkimPct / 100.0);
+
+   if(days_left == 0 && due_amount > 0.0 && !g_vaultNotified)
+   {
+      g_vaultNotified = true;
+      string msg = StringFormat("[StopGridHedge VAULT PAYDAY] Account %I64d: %d-day cycle complete! Withdraw %.2f %s (%.0f%% of +%.2f new profit) to Bank, then toggle InpVaultAckReset=true.",
+                                AccountInfoInteger(ACCOUNT_LOGIN), InpVaultCycleDays, due_amount,
+                                AccountInfoString(ACCOUNT_CURRENCY), InpVaultSkimPct, safe_eq - g_vaultHwm);
+      Print(msg);
+      SendTelegramAlert(msg);
+   }
 }
 
 //+------------------------------------------------------------------+
@@ -311,7 +420,6 @@ void ClearEngineState(int k)
 //+------------------------------------------------------------------+
 void SetupPresets()
 {
-   // Defaults
    for(int k = 0; k < 2; k++)
    {
       g_cfg[k].enabled           = false;
@@ -396,6 +504,20 @@ void SetupPresets()
          g_cfg[0].lot_mult = 2.00; g_cfg[0].target_atr = 0.60; g_cfg[0].lot_scale = 3.0;
          break;
 
+      case PRESET_GBPUSD_DON48:
+         g_cfg[0].enabled = true;  g_cfg[0].tag = "GBP_Don48";
+         g_cfg[0].anchor_mode = ANCHOR_DONCHIAN_48; g_cfg[0].step_from_channel = true;
+         g_cfg[0].first_half = true; g_cfg[0].step_atr = 0.90; g_cfg[0].step_mult = 1.00;
+         g_cfg[0].lot_mult = 2.50; g_cfg[0].target_atr = 0.60; g_cfg[0].lot_scale = 3.0;
+         break;
+
+      case PRESET_NZDUSD_DON48:
+         g_cfg[0].enabled = true;  g_cfg[0].tag = "NZD_Don48";
+         g_cfg[0].anchor_mode = ANCHOR_DONCHIAN_48; g_cfg[0].step_from_channel = true;
+         g_cfg[0].first_half = true; g_cfg[0].step_atr = 0.90; g_cfg[0].step_mult = 1.00;
+         g_cfg[0].lot_mult = 2.00; g_cfg[0].target_atr = 0.60; g_cfg[0].lot_scale = 4.0;
+         break;
+
       case PRESET_CUSTOM:
          g_cfg[0].enabled           = InpE1_Enabled;
          g_cfg[0].anchor_mode       = InpE1_Anchor;
@@ -451,7 +573,6 @@ void ScanEngineOrders(long magic, int &buy_pos, int &sell_pos, double &buy_lots,
       double swp = PositionGetDouble(POSITION_SWAP);
       long   typ = PositionGetInteger(POSITION_TYPE);
 
-      // Deduct estimated round-trip commission conservatively (exact match to backtest)
       net_pnl += (prf + swp - InpEstCommPerLot * vol);
       if(typ == POSITION_TYPE_BUY)  { buy_pos++;  buy_lots  += vol; }
       if(typ == POSITION_TYPE_SELL) { sell_pos++; sell_lots += vol; }
@@ -523,7 +644,6 @@ bool PlacePendingStop(int k, bool is_buy, double trig_px, double lot)
 
    if(is_buy)
    {
-      // If market already gapped past trigger, execute immediately as Market Buy!
       if(ask + min_dist >= px)
          return g_trade.Buy(lot, _Symbol, 0.0, 0.0, 0.0, cmt);
       return g_trade.BuyStop(lot, px, _Symbol, 0.0, 0.0, ORDER_TIME_GTC, 0, cmt);
@@ -537,22 +657,83 @@ bool PlacePendingStop(int k, bool is_buy, double trig_px, double lot)
 }
 
 //+------------------------------------------------------------------+
+//| Optional Prop Emergency Daily Flatten Guard & DD Telegram Watch  |
+//+------------------------------------------------------------------+
+void CheckDailyCutAndAlerts()
+{
+   int uh = 0, ud = 0, uday = 0;
+   GetUtcDateTime(uh, ud, uday);
+   double bal = AccountInfoDouble(ACCOUNT_BALANCE);
+   double eq  = AccountInfoDouble(ACCOUNT_EQUITY);
+
+   if(uday != g_curUtcDay)
+   {
+      g_curUtcDay   = uday;
+      g_dayStartEq  = MathMax(bal, eq);
+      g_dailyCutHit = false;
+   }
+
+   // Track Peak Equity for Telegram DD Alert
+   if(eq > g_peakEquity)
+   {
+      g_peakEquity  = eq;
+      g_ddAlertSent = false;
+   }
+   if(InpAlertDDPct > 0.0 && g_peakEquity > 0.0)
+   {
+      double dd_pct = (g_peakEquity - eq) / g_peakEquity * 100.0;
+      if(dd_pct >= InpAlertDDPct && !g_ddAlertSent)
+      {
+         g_ddAlertSent = true;
+         SendTelegramAlert(StringFormat("[SGH DD WARNING] %s Account %I64d DD=%.1f%% (Eq=%.2f Peak=%.2f)",
+                                        _Symbol, AccountInfoInteger(ACCOUNT_LOGIN), dd_pct, eq, g_peakEquity));
+      }
+      else if(dd_pct < InpAlertDDPct * 0.5)
+      {
+         g_ddAlertSent = false;
+      }
+   }
+
+   // Optional Prop DailyCut Emergency Flatten (OFF by default for Live accounts!)
+   if(InpDailyCutDDPct > 0.0 && g_dayStartEq > 0.0 && !g_dailyCutHit)
+   {
+      double day_dd = (g_dayStartEq - eq) / g_dayStartEq * 100.0;
+      if(day_dd >= InpDailyCutDDPct)
+      {
+         g_dailyCutHit = true;
+         string msg = StringFormat("[SGH PROP DAILYCUT] %s Daily DD %.2f%% >= %.2f%%! Flattening & pausing until next UTC day.",
+                                   _Symbol, day_dd, InpDailyCutDDPct);
+         Print(msg);
+         SendTelegramAlert(msg);
+         for(int k = 0; k < 2; k++)
+         {
+            if(!g_cfg[k].enabled) continue;
+            g_st[k].closing = true;
+            SaveEngineState(k);
+            CancelAllPending(g_cfg[k].magic);
+            CloseAllPositions(g_cfg[k].magic);
+         }
+      }
+   }
+}
+
+//+------------------------------------------------------------------+
 //| Entry Guard & Contract Safety Check                              |
 //+------------------------------------------------------------------+
 bool CheckEntryGuards(double atr_d1, double atr_h1, string &why_blocked)
 {
    why_blocked = "";
-   int utc_h = 0, utc_dow = 0;
-   GetUtcDateTime(utc_h, utc_dow);
+   if(g_dailyCutHit) { why_blocked = "DailyCutPaused"; return false; }
 
-   // Weekend / Friday Cutoff Guard
+   int utc_h = 0, utc_dow = 0, utc_day = 0;
+   GetUtcDateTime(utc_h, utc_dow, utc_day);
+
    if(InpFridayCutoffH >= 0)
    {
       if(utc_dow == 0 || utc_dow == 6) { why_blocked = "Weekend"; return false; }
       if(utc_dow == 5 && utc_h >= InpFridayCutoffH) { why_blocked = "FridayCutoff"; return false; }
    }
 
-   // Session Window Guard (Default 01:00 - 20:00 UTC avoids Rollover)
    if(InpSessionStartH >= 0 && InpSessionEndH >= 0)
    {
       if(InpSessionStartH < InpSessionEndH)
@@ -565,7 +746,6 @@ bool CheckEntryGuards(double atr_d1, double atr_h1, string &why_blocked)
       }
    }
 
-   // Spread Guard
    double ask = SymbolInfoDouble(_Symbol, SYMBOL_ASK);
    double bid = SymbolInfoDouble(_Symbol, SYMBOL_BID);
    double sp_pts = (ask - bid) / g_point;
@@ -575,7 +755,6 @@ bool CheckEntryGuards(double atr_d1, double atr_h1, string &why_blocked)
       return false;
    }
 
-   // H1/D1 Volatility Spike Guard
    if(InpMaxH1D1Ratio > 0.0 && atr_d1 > 0.0 && (atr_h1 / atr_d1) > InpMaxH1D1Ratio)
    {
       why_blocked = StringFormat("VolSpike %.2f>%.2f", atr_h1 / atr_d1, InpMaxH1D1Ratio);
@@ -595,7 +774,7 @@ bool CheckContractSafety(double atr_d1)
    if(pct > InpMaxAtrPctEq)
    {
       g_safetyBlocked = true;
-      g_safetyReason  = StringFormat("SAFETY STOP: 1 D1 ATR on %.2f lot = %.2f (%.1f%% of Equity > %.1f%%)! Wrong account type (Standard vs Cent)?",
+      g_safetyReason  = StringFormat("SAFETY STOP: 1 D1 ATR on %.2f lot = %.2f (%.1f%% of Equity > %.1f%%)! Check Standard vs Cent.",
                                      InpBaseLot, atr_money, pct, InpMaxAtrPctEq);
       return false;
    }
@@ -613,13 +792,11 @@ void StartNewRound(int k, double atr_d1)
    double bid = SymbolInfoDouble(_Symbol, SYMBOL_BID);
    double mid = 0.5 * (ask + bid);
 
-   // Equity-Safe Pure Compounding (uses min(Balance, Equity) so we NEVER scale up into drawdown!)
    double eff_eq = MathMin(AccountInfoDouble(ACCOUNT_BALANCE), AccountInfoDouble(ACCOUNT_EQUITY));
    double comp_mult = (InpCompUnitBal > 0.0) ? MathMax(1.0, MathFloor(eff_eq / InpCompUnitBal)) : 1.0;
    double raw_base  = InpBaseLot * g_cfg[k].lot_scale * comp_mult;
    double blot      = NormalizeLot(MathMin(raw_base, InpMaxBaseLot * g_cfg[k].lot_scale));
 
-   // Macro Trend Direction via Causal D1 EMA(20/50) shift=1
    int tdir = 0;
    if(g_cfg[k].tilt_mode == TILT_D1_EMA20)
    {
@@ -641,7 +818,7 @@ void StartNewRound(int k, double atr_d1)
    if(d_hrs > 0)
    {
       double dhi = 0.0, dlo = 0.0;
-      if(!GetDonchianCompleted(d_hrs, dhi, dlo)) return; // Wait for H1 history
+      if(!GetDonchianCompleted(d_hrs, dhi, dlo)) return;
       double min_pad = MathMax(g_minStepFloor * 0.5, atr_d1 * 0.20);
       double bt = MathMax(dhi, ask + min_pad);
       double st = MathMin(dlo, bid - min_pad);
@@ -654,7 +831,7 @@ void StartNewRound(int k, double atr_d1)
    }
 
    double atr_money = MoneyForMove(atr_d1, blot);
-   double min_tgt   = MoneyForMove(g_minStepFloor * 5.0, blot); // proportional floor
+   double min_tgt   = MoneyForMove(g_minStepFloor * 5.0, blot);
    double tgt       = MathMax(min_tgt * 0.1, g_cfg[k].target_atr * atr_money);
    if(tgt < 0.50) tgt = 0.50;
 
@@ -674,7 +851,6 @@ void StartNewRound(int k, double atr_d1)
    g_st[k].ns_trig      = NormalizePrice(ctr - s_first);
    g_st[k].open_time    = TimeCurrent();
 
-   // Initial BuyStop & SellStop lots (apply TrendFirst preview on level 1!)
    double b_lot1 = (g_cfg[k].tilt_mode != TILT_OFF && tdir > 0) ? NormalizeLot(blot * g_cfg[k].tilt_lot_mult) : blot;
    double s_lot1 = (g_cfg[k].tilt_mode != TILT_OFF && tdir < 0) ? NormalizeLot(blot * g_cfg[k].tilt_lot_mult) : blot;
 
@@ -683,7 +859,7 @@ void StartNewRound(int k, double atr_d1)
    SaveEngineState(k);
 
    if(InpVerboseLogs)
-      PrintFormat("[SGH-%s] New Round | Ctr=%.2f Step=%.2f BuyStop=%.2f(%.2f) SellStop=%.2f(%.2f) Tgt=%.2f Trend=%d",
+      PrintFormat("[SGH-%s] New Round | Ctr=%.4f Step=%.4f BuyStop=%.4f(%.2f) SellStop=%.4f(%.2f) Tgt=%.2f Trend=%d",
                   g_cfg[k].tag, ctr, step, g_st[k].nb_trig, b_lot1, g_st[k].ns_trig, s_lot1, tgt, tdir);
 }
 
@@ -696,7 +872,6 @@ void ProcessEngine(int k, double atr_d1, double atr_h1)
    ulong bs_tkt, ss_tkt;
    ScanEngineOrders(g_cfg[k].magic, buy_pos, sell_pos, buy_lots, sell_lots, net_pnl, bs_tkt, ss_tkt, bs_vol, ss_vol);
 
-   // 1. Handle In-Progress Round Closing (safe atomic retry loop)
    if(g_st[k].closing)
    {
       CancelAllPending(g_cfg[k].magic);
@@ -706,15 +881,13 @@ void ProcessEngine(int k, double atr_d1, double atr_h1)
          return;
       }
       g_st[k].rounds_closed_session++;
-      if(InpVerboseLogs) PrintFormat("[SGH-%s] Round Closed Cleanly! Total Session Rounds=%d", g_cfg[k].tag, g_st[k].rounds_closed_session);
+      if(InpVerboseLogs) PrintFormat("[SGH-%s] Round Closed Cleanly! Session Rounds=%d", g_cfg[k].tag, g_st[k].rounds_closed_session);
       ClearEngineState(k);
       return;
    }
 
-   // 2. If Inactive -> Check Entry Guards & Start New Round
    if(!g_st[k].active)
    {
-      // Edge case: orphaned positions exist without state -> reconstruct safely!
       if(buy_pos + sell_pos > 0)
       {
          g_st[k].active = true;
@@ -731,7 +904,6 @@ void ProcessEngine(int k, double atr_d1, double atr_h1)
          SaveEngineState(k);
          return;
       }
-      // Clean stray pending orders
       if(bs_tkt != 0 || ss_tkt != 0) CancelAllPending(g_cfg[k].magic);
 
       string reason;
@@ -740,12 +912,13 @@ void ProcessEngine(int k, double atr_d1, double atr_h1)
       return;
    }
 
-   // 3. Active Round -> Check Instant Net Take-Profit FIRST!
    if((buy_pos + sell_pos) > 0 && net_pnl >= g_st[k].tgt_money)
    {
-      if(InpVerboseLogs)
-         PrintFormat("[SGH-%s] TP HIT! NetPnL=%.2f >= Tgt=%.2f (B:%d/%.2f S:%d/%.2f) -> Closing All!",
-                     g_cfg[k].tag, net_pnl, g_st[k].tgt_money, buy_pos, buy_lots, sell_pos, sell_lots);
+      string tp_msg = StringFormat("[SGH-%s] %s TP HIT! NetPnL=%+.2f >= Tgt=%.2f (B:%d/%.2f S:%d/%.2f) Bal=%.2f",
+                                   g_cfg[k].tag, _Symbol, net_pnl, g_st[k].tgt_money, buy_pos, buy_lots, sell_pos, sell_lots,
+                                   AccountInfoDouble(ACCOUNT_BALANCE));
+      if(InpVerboseLogs) Print(tp_msg);
+      SendTelegramAlert(tp_msg);
       g_st[k].closing = true;
       SaveEngineState(k);
       CancelAllPending(g_cfg[k].magic);
@@ -753,7 +926,6 @@ void ProcessEngine(int k, double atr_d1, double atr_h1)
       return;
    }
 
-   // 4. Detect Newly Filled Orders & Lock-In TrendFirst Lot Size on Very First Fill!
    bool state_changed = false;
 
    if(!g_st[k].tilt_applied && (buy_pos > 0 || sell_pos > 0))
@@ -767,7 +939,6 @@ void ProcessEngine(int k, double atr_d1, double atr_h1)
          g_st[k].r_base_lot = NormalizeLot(g_st[k].r_base_lot * g_cfg[k].tilt_lot_mult);
          g_st[k].tgt_money  = MathMax(1.0, g_cfg[k].target_atr * MoneyForMove(atr_d1, g_st[k].r_base_lot));
       }
-      // ALWAYS sync opposite level-1 pending stop volume to exact locked r_base_lot (for 100% symmetric Hedge Lock!)
       if(buy_pos > 0 && sell_pos == 0 && ss_tkt != 0 && MathAbs(ss_vol - g_st[k].r_base_lot) > 0.0001)
       {
          g_trade.SetExpertMagicNumber(g_cfg[k].magic);
@@ -783,7 +954,6 @@ void ProcessEngine(int k, double atr_d1, double atr_h1)
       state_changed = true;
    }
 
-   // Advance Buy grid levels if new Buy position filled
    if(buy_pos > g_st[k].b_lvl)
    {
       while(g_st[k].b_lvl < buy_pos)
@@ -795,7 +965,6 @@ void ProcessEngine(int k, double atr_d1, double atr_h1)
       state_changed = true;
    }
 
-   // Advance Sell grid levels if new Sell position filled
    if(sell_pos > g_st[k].s_lvl)
    {
       while(g_st[k].s_lvl < sell_pos)
@@ -807,7 +976,6 @@ void ProcessEngine(int k, double atr_d1, double atr_h1)
       state_changed = true;
    }
 
-   // 5. Maintain Pending Stop Orders on Both Sides
    if(bs_tkt == 0 && g_st[k].b_lvl < InpMaxOrdersSide)
    {
       double next_b_lot = NormalizeLot(g_st[k].r_base_lot * MathPow(g_cfg[k].lot_mult, g_st[k].b_lvl));
@@ -828,7 +996,7 @@ void ProcessEngine(int k, double atr_d1, double atr_h1)
 }
 
 //+------------------------------------------------------------------+
-//| On-Chart HUD Dashboard                                           |
+//| On-Chart HUD Dashboard (with Quarterly Profit Vault Tracker)     |
 //+------------------------------------------------------------------+
 void UpdateDashboard(double atr_d1, double atr_h1)
 {
@@ -839,14 +1007,30 @@ void UpdateDashboard(double atr_d1, double atr_h1)
    string guard_msg;
    bool guard_ok = CheckEntryGuards(atr_d1, atr_h1, guard_msg);
 
+   double vault_due = 0.0;
+   int vault_days = 0;
+   GetVaultStatus(vault_due, vault_days);
+   string vault_line = "";
+   if(InpVaultSkimPct > 0.0)
+   {
+      if(vault_days == 0 && vault_due > 0.0)
+         vault_line = StringFormat("VAULT PAYDAY DUE! Withdraw %.2f %s (%.0f%%) to Bank!\n",
+                                   vault_due, AccountInfoString(ACCOUNT_CURRENCY), InpVaultSkimPct);
+      else
+         vault_line = StringFormat("Vault (%.0f%%/%dd): HWM=%.2f | Est.Skim=%.2f | Next Payday in %d days\n",
+                                   InpVaultSkimPct, InpVaultCycleDays, g_vaultHwm, vault_due, vault_days);
+   }
+
    string txt = StringFormat(
-      "=== StopGridHedge Pro v1.00 (%s) ===\n"
+      "=== StopGridHedge Pro v1.10 (%s) ===\n"
       "Preset: %s | Balance: %.2f | Equity: %.2f\n"
-      "D1 ATR(14): %.4f | H1/D1: %.2f | Spread: %.0f pts | Guards: %s\n",
+      "D1 ATR(14): %.4f | H1/D1: %.2f | Spread: %.0f pts | Guards: %s\n"
+      "%s",
       _Symbol, EnumToString(InpPreset),
       AccountInfoDouble(ACCOUNT_BALANCE), AccountInfoDouble(ACCOUNT_EQUITY),
       atr_d1, (atr_d1 > 0.0 ? atr_h1 / atr_d1 : 0.0), sp_pts,
-      (g_safetyBlocked ? g_safetyReason : (guard_ok ? "READY" : "WAIT (" + guard_msg + ")"))
+      (g_safetyBlocked ? g_safetyReason : (guard_ok ? "READY" : "WAIT (" + guard_msg + ")")),
+      vault_line
    );
 
    for(int k = 0; k < 2; k++)
@@ -855,7 +1039,7 @@ void UpdateDashboard(double atr_d1, double atr_h1)
       int bp, sp; double bl, sl, pnl, bv, sv; ulong bt, st;
       ScanEngineOrders(g_cfg[k].magic, bp, sp, bl, sl, pnl, bt, st, bv, sv);
       txt += StringFormat(
-         "[%s | Magic:%I64d] %s | B:%d(%.2f) S:%d(%.2f) | PnL: %+.2f / Tgt: +%.2f | Next B:%.2f S:%.2f | Closed:%d\n",
+         "[%s | Magic:%I64d] %s | B:%d(%.2f) S:%d(%.2f) | PnL: %+.2f / Tgt: +%.2f | Next B:%.4f S:%.4f | Closed:%d\n",
          g_cfg[k].tag, g_cfg[k].magic,
          (g_st[k].closing ? "CLOSING" : (g_st[k].active ? "ACTIVE" : "IDLE")),
          bp, bl, sp, sl, pnl, g_st[k].tgt_money, g_st[k].nb_trig, g_st[k].ns_trig,
@@ -870,7 +1054,6 @@ void UpdateDashboard(double atr_d1, double atr_h1)
 //+------------------------------------------------------------------+
 int OnInit()
 {
-   // 1. Mandatory Hedging Account Verification
    if((ENUM_ACCOUNT_MARGIN_MODE)AccountInfoInteger(ACCOUNT_MARGIN_MODE) != ACCOUNT_MARGIN_MODE_RETAIL_HEDGING)
    {
       Alert("[StopGridHedge_Pro] ERROR: This EA requires a MT5 HEDGING account! Netting account detected.");
@@ -890,8 +1073,8 @@ int OnInit()
    g_trade.SetTypeFillingBySymbol(_Symbol);
 
    SetupPresets();
+   InitVaultTracker();
 
-   // Strictly causal indicator handles
    g_hAtrD1 = iATR(_Symbol, PERIOD_D1, 14);
    g_hAtrH1 = iATR(_Symbol, PERIOD_H1, 14);
    g_hEma20 = iMA(_Symbol, PERIOD_D1, 20, 0, MODE_EMA, PRICE_CLOSE);
@@ -903,7 +1086,6 @@ int OnInit()
       return INIT_FAILED;
    }
 
-   // Restore persisted round state after VPS restart
    for(int k = 0; k < 2; k++)
    {
       g_st[k].rounds_closed_session = 0;
@@ -911,9 +1093,10 @@ int OnInit()
          ClearEngineState(k);
    }
 
-   PrintFormat("[StopGridHedge_Pro] Initialized on %s | Preset=%s | ContractSize=%.2f | MinLot=%.2f | CompUnit=%.0f",
+   PrintFormat("[StopGridHedge_Pro v1.10] Initialized on %s | Preset=%s | ContractSize=%.2f | CompUnit=%.0f | Vault=%.0f%%/%dd | DailyCut=%.1f%%",
                _Symbol, EnumToString(InpPreset),
-               SymbolInfoDouble(_Symbol, SYMBOL_TRADE_CONTRACT_SIZE), g_volMin, InpCompUnitBal);
+               SymbolInfoDouble(_Symbol, SYMBOL_TRADE_CONTRACT_SIZE), InpCompUnitBal,
+               InpVaultSkimPct, InpVaultCycleDays, InpDailyCutDDPct);
    return INIT_SUCCEEDED;
 }
 
@@ -934,6 +1117,8 @@ void OnDeinit(const int reason)
 //+------------------------------------------------------------------+
 void OnTick()
 {
+   CheckDailyCutAndAlerts();
+
    double atr_d1 = GetIndValue(g_hAtrD1, 1); // shift=1 -> completed D1 bar (100% causal)
    double atr_h1 = GetIndValue(g_hAtrH1, 1); // shift=1 -> completed H1 bar (100% causal)
    if(atr_d1 <= 0.0 || atr_h1 <= 0.0) return;

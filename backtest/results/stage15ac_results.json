@@ -1,0 +1,936 @@
+{
+  "15a_cross_donchian": {
+    "LIGHTCMDUSD": [
+      {
+        "label": "LIGHTCMDUSD | Don24h sm=1.0 lm=2.0",
+        "mc_tot": 20,
+        "cagr": 0.78,
+        "dd": 37.8,
+        "wdd": 38.4,
+        "cal": 0.02,
+        "sh": 0.11,
+        "max_o": 11,
+        "rds": 96
+      },
+      {
+        "label": "LIGHTCMDUSD | Don36h sm=1.0 lm=2.0",
+        "mc_tot": 20,
+        "cagr": -2.32,
+        "dd": 68.7,
+        "wdd": 68.9,
+        "cal": -0.03,
+        "sh": 0.1,
+        "max_o": 11,
+        "rds": 91
+      },
+      {
+        "label": "LIGHTCMDUSD | Don48h sm=1.0 lm=2.0",
+        "mc_tot": 20,
+        "cagr": -2.59,
+        "dd": 71.3,
+        "wdd": 72.3,
+        "cal": -0.04,
+        "sh": 0.1,
+        "max_o": 9,
+        "rds": 79
+      },
+      {
+        "label": "LIGHTCMDUSD | Don48h sm=1.1 lm=2.0",
+        "mc_tot": 20,
+        "cagr": -3.04,
+        "dd": 77.4,
+        "wdd": 77.5,
+        "cal": -0.04,
+        "sh": 0.11,
+        "max_o": 10,
+        "rds": 77
+      },
+      {
+        "label": "LIGHTCMDUSD | Don72h sm=1.0 lm=2.0",
+        "mc_tot": 20,
+        "cagr": 2.11,
+        "dd": 37.5,
+        "wdd": 37.7,
+        "cal": 0.06,
+        "sh": 0.19,
+        "max_o": 9,
+        "rds": 108
+      },
+      {
+        "label": "LIGHTCMDUSD | Don48h + Tilt2x (EMA20)",
+        "mc_tot": 8,
+        "cagr": -100.0,
+        "dd": 100.0,
+        "wdd": 100.0,
+        "cal": -99.0,
+        "sh": 0.0,
+        "max_o": 0,
+        "rds": 0
+      },
+      {
+        "label": "LIGHTCMDUSD | Don72h + Tilt2x (EMA20)",
+        "mc_tot": 20,
+        "cagr": 3.6,
+        "dd": 36.0,
+        "wdd": 58.0,
+        "cal": 0.1,
+        "sh": 0.25,
+        "max_o": 9,
+        "rds": 107
+      },
+      {
+        "label": "LIGHTCMDUSD | Don48h sm=1.0 lm=2.5",
+        "mc_tot": 20,
+        "cagr": 1.83,
+        "dd": 24.7,
+        "wdd": 24.8,
+        "cal": 0.07,
+        "sh": 0.22,
+        "max_o": 6,
+        "rds": 131
+      }
+    ],
+    "BRENTCMDUSD": [
+      {
+        "label": "BRENTCMDUSD | Don24h sm=1.0 lm=2.0",
+        "mc_tot": 20,
+        "cagr": 1.51,
+        "dd": 20.1,
+        "wdd": 20.2,
+        "cal": 0.07,
+        "sh": 0.21,
+        "max_o": 8,
+        "rds": 107
+      },
+      {
+        "label": "BRENTCMDUSD | Don36h sm=1.0 lm=2.0",
+        "mc_tot": 20,
+        "cagr": 0.7,
+        "dd": 20.8,
+        "wdd": 20.9,
+        "cal": 0.03,
+        "sh": 0.13,
+        "max_o": 9,
+        "rds": 95
+      },
+      {
+        "label": "BRENTCMDUSD | Don48h sm=1.0 lm=2.0",
+        "mc_tot": 20,
+        "cagr": 1.1,
+        "dd": 15.9,
+        "wdd": 16.0,
+        "cal": 0.07,
+        "sh": 0.21,
+        "max_o": 7,
+        "rds": 117
+      },
+      {
+        "label": "BRENTCMDUSD | Don48h sm=1.1 lm=2.0",
+        "mc_tot": 20,
+        "cagr": -4.37,
+        "dd": 67.5,
+        "wdd": 67.7,
+        "cal": -0.06,
+        "sh": 0.05,
+        "max_o": 6,
+        "rds": 96
+      },
+      {
+        "label": "BRENTCMDUSD | Don72h sm=1.0 lm=2.0",
+        "mc_tot": 8,
+        "cagr": -100.0,
+        "dd": 100.0,
+        "wdd": 100.0,
+        "cal": -99.0,
+        "sh": 0.0,
+        "max_o": 0,
+        "rds": 0
+      },
+      {
+        "label": "BRENTCMDUSD | Don48h + Tilt2x (EMA20)",
+        "mc_tot": 20,
+        "cagr": 1.57,
+        "dd": 29.2,
+        "wdd": 29.3,
+        "cal": 0.05,
+        "sh": 0.19,
+        "max_o": 7,
+        "rds": 113
+      },
+      {
+        "label": "BRENTCMDUSD | Don72h + Tilt2x (EMA20)",
+        "mc_tot": 8,
+        "cagr": -100.0,
+        "dd": 100.0,
+        "wdd": 100.0,
+        "cal": -99.0,
+        "sh": 0.0,
+        "max_o": 0,
+        "rds": 0
+      },
+      {
+        "label": "BRENTCMDUSD | Don48h sm=1.0 lm=2.5",
+        "mc_tot": 20,
+        "cagr": 0.65,
+        "dd": 23.2,
+        "wdd": 23.2,
+        "cal": 0.03,
+        "sh": 0.11,
+        "max_o": 8,
+        "rds": 115
+      }
+    ],
+    "USDJPY": [
+      {
+        "label": "USDJPY      | Don24h sm=1.0 lm=2.0",
+        "mc_tot": 15,
+        "cagr": -1.12,
+        "dd": 49.1,
+        "wdd": 49.6,
+        "cal": -0.02,
+        "sh": 0.02,
+        "max_o": 9,
+        "rds": 171
+      },
+      {
+        "label": "USDJPY      | Don36h sm=1.0 lm=2.0",
+        "mc_tot": 19,
+        "cagr": -2.11,
+        "dd": 53.6,
+        "wdd": 53.9,
+        "cal": -0.04,
+        "sh": -0.03,
+        "max_o": 9,
+        "rds": 126
+      },
+      {
+        "label": "USDJPY      | Don48h sm=1.0 lm=2.0",
+        "mc_tot": 8,
+        "cagr": -100.0,
+        "dd": 100.0,
+        "wdd": 100.0,
+        "cal": -99.0,
+        "sh": 0.0,
+        "max_o": 0,
+        "rds": 0
+      },
+      {
+        "label": "USDJPY      | Don48h sm=1.1 lm=2.0",
+        "mc_tot": 8,
+        "cagr": -100.0,
+        "dd": 100.0,
+        "wdd": 100.0,
+        "cal": -99.0,
+        "sh": 0.0,
+        "max_o": 0,
+        "rds": 0
+      },
+      {
+        "label": "USDJPY      | Don72h sm=1.0 lm=2.0",
+        "mc_tot": 8,
+        "cagr": -100.0,
+        "dd": 100.0,
+        "wdd": 100.0,
+        "cal": -99.0,
+        "sh": 0.0,
+        "max_o": 0,
+        "rds": 0
+      },
+      {
+        "label": "USDJPY      | Don48h + Tilt2x (EMA20)",
+        "mc_tot": 8,
+        "cagr": -100.0,
+        "dd": 100.0,
+        "wdd": 100.0,
+        "cal": -99.0,
+        "sh": 0.0,
+        "max_o": 0,
+        "rds": 0
+      },
+      {
+        "label": "USDJPY      | Don72h + Tilt2x (EMA20)",
+        "mc_tot": 8,
+        "cagr": -100.0,
+        "dd": 100.0,
+        "wdd": 100.0,
+        "cal": -99.0,
+        "sh": 0.0,
+        "max_o": 0,
+        "rds": 0
+      },
+      {
+        "label": "USDJPY      | Don48h sm=1.0 lm=2.5",
+        "mc_tot": 18,
+        "cagr": 1.57,
+        "dd": 41.5,
+        "wdd": 41.6,
+        "cal": 0.04,
+        "sh": 0.14,
+        "max_o": 11,
+        "rds": 128
+      }
+    ],
+    "EURUSD": [
+      {
+        "label": "EURUSD      | Don24h sm=1.0 lm=2.0",
+        "mc_tot": 5,
+        "cagr": -100.0,
+        "dd": 100.0,
+        "wdd": 100.0,
+        "cal": -99.0,
+        "sh": 0.0,
+        "max_o": 0,
+        "rds": 0
+      },
+      {
+        "label": "EURUSD      | Don36h sm=1.0 lm=2.0",
+        "mc_tot": 6,
+        "cagr": -100.0,
+        "dd": 100.0,
+        "wdd": 100.0,
+        "cal": -99.0,
+        "sh": 0.0,
+        "max_o": 0,
+        "rds": 0
+      },
+      {
+        "label": "EURUSD      | Don48h sm=1.0 lm=2.0",
+        "mc_tot": 18,
+        "cagr": 2.15,
+        "dd": 15.6,
+        "wdd": 16.8,
+        "cal": 0.14,
+        "sh": 0.29,
+        "max_o": 7,
+        "rds": 158
+      },
+      {
+        "label": "EURUSD      | Don48h sm=1.1 lm=2.0",
+        "mc_tot": 3,
+        "cagr": -100.0,
+        "dd": 100.0,
+        "wdd": 100.0,
+        "cal": -99.0,
+        "sh": 0.0,
+        "max_o": 0,
+        "rds": 0
+      },
+      {
+        "label": "EURUSD      | Don72h sm=1.0 lm=2.0",
+        "mc_tot": 7,
+        "cagr": -100.0,
+        "dd": 100.0,
+        "wdd": 100.0,
+        "cal": -99.0,
+        "sh": 0.0,
+        "max_o": 0,
+        "rds": 0
+      },
+      {
+        "label": "EURUSD      | Don48h + Tilt2x (EMA20)",
+        "mc_tot": 17,
+        "cagr": 3.62,
+        "dd": 28.6,
+        "wdd": 33.5,
+        "cal": 0.13,
+        "sh": 0.29,
+        "max_o": 7,
+        "rds": 158
+      },
+      {
+        "label": "EURUSD      | Don72h + Tilt2x (EMA20)",
+        "mc_tot": 6,
+        "cagr": -100.0,
+        "dd": 100.0,
+        "wdd": 100.0,
+        "cal": -99.0,
+        "sh": 0.0,
+        "max_o": 0,
+        "rds": 0
+      },
+      {
+        "label": "EURUSD      | Don48h sm=1.0 lm=2.5",
+        "mc_tot": 15,
+        "cagr": 1.99,
+        "dd": 67.0,
+        "wdd": 67.4,
+        "cal": 0.03,
+        "sh": 0.2,
+        "max_o": 8,
+        "rds": 152
+      }
+    ],
+    "GBPUSD": [
+      {
+        "label": "GBPUSD      | Don24h sm=1.0 lm=2.0",
+        "mc_tot": 14,
+        "cagr": -2.87,
+        "dd": 49.6,
+        "wdd": 50.1,
+        "cal": -0.06,
+        "sh": -0.03,
+        "max_o": 11,
+        "rds": 174
+      },
+      {
+        "label": "GBPUSD      | Don36h sm=1.0 lm=2.0",
+        "mc_tot": 20,
+        "cagr": 2.31,
+        "dd": 50.9,
+        "wdd": 51.3,
+        "cal": 0.05,
+        "sh": 0.18,
+        "max_o": 11,
+        "rds": 194
+      },
+      {
+        "label": "GBPUSD      | Don48h sm=1.0 lm=2.0",
+        "mc_tot": 20,
+        "cagr": -0.53,
+        "dd": 33.5,
+        "wdd": 33.9,
+        "cal": -0.02,
+        "sh": 0.01,
+        "max_o": 9,
+        "rds": 189
+      },
+      {
+        "label": "GBPUSD      | Don48h sm=1.1 lm=2.0",
+        "mc_tot": 13,
+        "cagr": 2.29,
+        "dd": 20.8,
+        "wdd": 23.2,
+        "cal": 0.11,
+        "sh": 0.28,
+        "max_o": 9,
+        "rds": 184
+      },
+      {
+        "label": "GBPUSD      | Don72h sm=1.0 lm=2.0",
+        "mc_tot": 8,
+        "cagr": -100.0,
+        "dd": 100.0,
+        "wdd": 100.0,
+        "cal": -99.0,
+        "sh": 0.0,
+        "max_o": 0,
+        "rds": 0
+      },
+      {
+        "label": "GBPUSD      | Don48h + Tilt2x (EMA20)",
+        "mc_tot": 3,
+        "cagr": -100.0,
+        "dd": 100.0,
+        "wdd": 100.0,
+        "cal": -99.0,
+        "sh": 0.0,
+        "max_o": 0,
+        "rds": 0
+      },
+      {
+        "label": "GBPUSD      | Don72h + Tilt2x (EMA20)",
+        "mc_tot": 7,
+        "cagr": -100.0,
+        "dd": 100.0,
+        "wdd": 100.0,
+        "cal": -99.0,
+        "sh": 0.0,
+        "max_o": 0,
+        "rds": 0
+      },
+      {
+        "label": "GBPUSD      | Don48h sm=1.0 lm=2.5",
+        "mc_tot": 20,
+        "cagr": 2.5,
+        "dd": 27.6,
+        "wdd": 36.6,
+        "cal": 0.09,
+        "sh": 0.26,
+        "max_o": 8,
+        "rds": 208
+      }
+    ],
+    "AUDUSD": [
+      {
+        "label": "AUDUSD      | Don24h sm=1.0 lm=2.0",
+        "mc_tot": 13,
+        "cagr": 0.18,
+        "dd": 74.6,
+        "wdd": 75.4,
+        "cal": 0.0,
+        "sh": 0.15,
+        "max_o": 11,
+        "rds": 144
+      },
+      {
+        "label": "AUDUSD      | Don36h sm=1.0 lm=2.0",
+        "mc_tot": 19,
+        "cagr": 1.19,
+        "dd": 84.7,
+        "wdd": 86.4,
+        "cal": 0.01,
+        "sh": 0.22,
+        "max_o": 11,
+        "rds": 142
+      },
+      {
+        "label": "AUDUSD      | Don48h sm=1.0 lm=2.0",
+        "mc_tot": 7,
+        "cagr": -100.0,
+        "dd": 100.0,
+        "wdd": 100.0,
+        "cal": -99.0,
+        "sh": 0.0,
+        "max_o": 0,
+        "rds": 0
+      },
+      {
+        "label": "AUDUSD      | Don48h sm=1.1 lm=2.0",
+        "mc_tot": 18,
+        "cagr": 0.37,
+        "dd": 59.9,
+        "wdd": 61.2,
+        "cal": 0.01,
+        "sh": 0.15,
+        "max_o": 9,
+        "rds": 95
+      },
+      {
+        "label": "AUDUSD      | Don72h sm=1.0 lm=2.0",
+        "mc_tot": 7,
+        "cagr": -100.0,
+        "dd": 100.0,
+        "wdd": 100.0,
+        "cal": -99.0,
+        "sh": 0.0,
+        "max_o": 0,
+        "rds": 0
+      },
+      {
+        "label": "AUDUSD      | Don48h + Tilt2x (EMA20)",
+        "mc_tot": 7,
+        "cagr": -100.0,
+        "dd": 100.0,
+        "wdd": 100.0,
+        "cal": -99.0,
+        "sh": 0.0,
+        "max_o": 0,
+        "rds": 0
+      },
+      {
+        "label": "AUDUSD      | Don72h + Tilt2x (EMA20)",
+        "mc_tot": 0,
+        "cagr": -100.0,
+        "dd": 100.0,
+        "wdd": 100.0,
+        "cal": -99.0,
+        "sh": 0.0,
+        "max_o": 0,
+        "rds": 0
+      },
+      {
+        "label": "AUDUSD      | Don48h sm=1.0 lm=2.5",
+        "mc_tot": 18,
+        "cagr": 0.62,
+        "dd": 52.8,
+        "wdd": 53.1,
+        "cal": 0.01,
+        "sh": 0.12,
+        "max_o": 8,
+        "rds": 145
+      }
+    ],
+    "USDCAD": [
+      {
+        "label": "USDCAD      | Don24h sm=1.0 lm=2.0",
+        "mc_tot": 20,
+        "cagr": 1.72,
+        "dd": 44.8,
+        "wdd": 45.5,
+        "cal": 0.04,
+        "sh": 0.16,
+        "max_o": 11,
+        "rds": 128
+      },
+      {
+        "label": "USDCAD      | Don36h sm=1.0 lm=2.0",
+        "mc_tot": 20,
+        "cagr": 1.23,
+        "dd": 48.9,
+        "wdd": 49.8,
+        "cal": 0.03,
+        "sh": 0.15,
+        "max_o": 14,
+        "rds": 97
+      },
+      {
+        "label": "USDCAD      | Don48h sm=1.0 lm=2.0",
+        "mc_tot": 20,
+        "cagr": 1.44,
+        "dd": 36.5,
+        "wdd": 37.0,
+        "cal": 0.04,
+        "sh": 0.15,
+        "max_o": 11,
+        "rds": 108
+      },
+      {
+        "label": "USDCAD      | Don48h sm=1.1 lm=2.0",
+        "mc_tot": 20,
+        "cagr": 1.1,
+        "dd": 91.8,
+        "wdd": 93.1,
+        "cal": 0.01,
+        "sh": 0.33,
+        "max_o": 10,
+        "rds": 79
+      },
+      {
+        "label": "USDCAD      | Don72h sm=1.0 lm=2.0",
+        "mc_tot": 0,
+        "cagr": -100.0,
+        "dd": 100.0,
+        "wdd": 100.0,
+        "cal": -99.0,
+        "sh": 0.0,
+        "max_o": 0,
+        "rds": 0
+      },
+      {
+        "label": "USDCAD      | Don48h + Tilt2x (EMA20)",
+        "mc_tot": 20,
+        "cagr": 2.57,
+        "dd": 67.6,
+        "wdd": 69.4,
+        "cal": 0.04,
+        "sh": 0.21,
+        "max_o": 11,
+        "rds": 111
+      },
+      {
+        "label": "USDCAD      | Don72h + Tilt2x (EMA20)",
+        "mc_tot": 0,
+        "cagr": -100.0,
+        "dd": 100.0,
+        "wdd": 100.0,
+        "cal": -99.0,
+        "sh": 0.0,
+        "max_o": 0,
+        "rds": 0
+      },
+      {
+        "label": "USDCAD      | Don48h sm=1.0 lm=2.5",
+        "mc_tot": 8,
+        "cagr": -100.0,
+        "dd": 100.0,
+        "wdd": 100.0,
+        "cal": -99.0,
+        "sh": 0.0,
+        "max_o": 0,
+        "rds": 0
+      }
+    ],
+    "USDCHF": [
+      {
+        "label": "USDCHF      | Don24h sm=1.0 lm=2.0",
+        "mc_tot": 0,
+        "cagr": -100.0,
+        "dd": 100.0,
+        "wdd": 100.0,
+        "cal": -99.0,
+        "sh": 0.0,
+        "max_o": 0,
+        "rds": 0
+      },
+      {
+        "label": "USDCHF      | Don36h sm=1.0 lm=2.0",
+        "mc_tot": 20,
+        "cagr": 1.35,
+        "dd": 77.1,
+        "wdd": 78.2,
+        "cal": 0.02,
+        "sh": 0.19,
+        "max_o": 12,
+        "rds": 107
+      },
+      {
+        "label": "USDCHF      | Don48h sm=1.0 lm=2.0",
+        "mc_tot": 20,
+        "cagr": -2.95,
+        "dd": 75.3,
+        "wdd": 76.4,
+        "cal": -0.04,
+        "sh": 0.06,
+        "max_o": 11,
+        "rds": 98
+      },
+      {
+        "label": "USDCHF      | Don48h sm=1.1 lm=2.0",
+        "mc_tot": 8,
+        "cagr": -100.0,
+        "dd": 100.0,
+        "wdd": 100.0,
+        "cal": -99.0,
+        "sh": 0.0,
+        "max_o": 0,
+        "rds": 0
+      },
+      {
+        "label": "USDCHF      | Don72h sm=1.0 lm=2.0",
+        "mc_tot": 8,
+        "cagr": -100.0,
+        "dd": 100.0,
+        "wdd": 100.0,
+        "cal": -99.0,
+        "sh": 0.0,
+        "max_o": 0,
+        "rds": 0
+      },
+      {
+        "label": "USDCHF      | Don48h + Tilt2x (EMA20)",
+        "mc_tot": 8,
+        "cagr": -100.0,
+        "dd": 100.0,
+        "wdd": 100.0,
+        "cal": -99.0,
+        "sh": 0.0,
+        "max_o": 0,
+        "rds": 0
+      },
+      {
+        "label": "USDCHF      | Don72h + Tilt2x (EMA20)",
+        "mc_tot": 8,
+        "cagr": -100.0,
+        "dd": 100.0,
+        "wdd": 100.0,
+        "cal": -99.0,
+        "sh": 0.0,
+        "max_o": 0,
+        "rds": 0
+      },
+      {
+        "label": "USDCHF      | Don48h sm=1.0 lm=2.5",
+        "mc_tot": 20,
+        "cagr": -6.71,
+        "dd": 62.1,
+        "wdd": 62.8,
+        "cal": -0.11,
+        "sh": -0.32,
+        "max_o": 7,
+        "rds": 121
+      }
+    ],
+    "NZDUSD": [
+      {
+        "label": "NZDUSD      | Don24h sm=1.0 lm=2.0",
+        "mc_tot": 0,
+        "cagr": -100.0,
+        "dd": 100.0,
+        "wdd": 100.0,
+        "cal": -99.0,
+        "sh": 0.0,
+        "max_o": 0,
+        "rds": 0
+      },
+      {
+        "label": "NZDUSD      | Don36h sm=1.0 lm=2.0",
+        "mc_tot": 20,
+        "cagr": 1.81,
+        "dd": 71.8,
+        "wdd": 72.1,
+        "cal": 0.03,
+        "sh": 0.19,
+        "max_o": 10,
+        "rds": 106
+      },
+      {
+        "label": "NZDUSD      | Don48h sm=1.0 lm=2.0",
+        "mc_tot": 20,
+        "cagr": 2.26,
+        "dd": 21.9,
+        "wdd": 22.0,
+        "cal": 0.1,
+        "sh": 0.24,
+        "max_o": 9,
+        "rds": 133
+      },
+      {
+        "label": "NZDUSD      | Don48h sm=1.1 lm=2.0",
+        "mc_tot": 8,
+        "cagr": -100.0,
+        "dd": 100.0,
+        "wdd": 100.0,
+        "cal": -99.0,
+        "sh": 0.0,
+        "max_o": 0,
+        "rds": 0
+      },
+      {
+        "label": "NZDUSD      | Don72h sm=1.0 lm=2.0",
+        "mc_tot": 20,
+        "cagr": 1.09,
+        "dd": 54.6,
+        "wdd": 55.6,
+        "cal": 0.02,
+        "sh": 0.14,
+        "max_o": 9,
+        "rds": 97
+      },
+      {
+        "label": "NZDUSD      | Don48h + Tilt2x (EMA20)",
+        "mc_tot": 20,
+        "cagr": 3.97,
+        "dd": 37.7,
+        "wdd": 38.3,
+        "cal": 0.11,
+        "sh": 0.27,
+        "max_o": 9,
+        "rds": 138
+      },
+      {
+        "label": "NZDUSD      | Don72h + Tilt2x (EMA20)",
+        "mc_tot": 9,
+        "cagr": 1.94,
+        "dd": 98.5,
+        "wdd": 98.5,
+        "cal": 0.02,
+        "sh": 0.29,
+        "max_o": 9,
+        "rds": 101
+      },
+      {
+        "label": "NZDUSD      | Don48h sm=1.0 lm=2.5",
+        "mc_tot": 20,
+        "cagr": 1.93,
+        "dd": 40.4,
+        "wdd": 40.6,
+        "cal": 0.05,
+        "sh": 0.18,
+        "max_o": 7,
+        "rds": 115
+      }
+    ]
+  },
+  "15c_prop_firm": [
+    {
+      "label": "Ph1(+10%) Don48h(1.1) 1x (0.10 lot, NoGuard)",
+      "pass_pct": 8.1,
+      "fail_daily_pct": 18.3,
+      "fail_total_pct": 0.0,
+      "timeout_pct": 73.6,
+      "med_pass_days": 286.0
+    },
+    {
+      "label": "Ph1(+10%) Don48h(1.1) 2x (0.20 lot, NoGuard)",
+      "pass_pct": 6.3,
+      "fail_daily_pct": 59.0,
+      "fail_total_pct": 0.0,
+      "timeout_pct": 34.7,
+      "med_pass_days": 173.0
+    },
+    {
+      "label": "Ph1(+10%) Don48h(1.1) 3x (0.30 lot, NoGuard)",
+      "pass_pct": 20.7,
+      "fail_daily_pct": 69.1,
+      "fail_total_pct": 0.0,
+      "timeout_pct": 10.2,
+      "med_pass_days": 227.0
+    },
+    {
+      "label": "Ph1(+10%) Don48h(1.1) 2x (0.20 + DailyCut -3.5%)",
+      "pass_pct": 8.5,
+      "fail_daily_pct": 0.0,
+      "fail_total_pct": 4.0,
+      "timeout_pct": 87.5,
+      "med_pass_days": 221.0
+    },
+    {
+      "label": "Ph1(+10%) Don48h(1.1) 3x (0.30 + DailyCut -3.5%)",
+      "pass_pct": 34.5,
+      "fail_daily_pct": 0.0,
+      "fail_total_pct": 7.6,
+      "timeout_pct": 57.9,
+      "med_pass_days": 252.0
+    },
+    {
+      "label": "Ph1(+10%) Dual Don24+48(1.1) 1x (0.10, NoGuard)",
+      "pass_pct": 4.5,
+      "fail_daily_pct": 73.0,
+      "fail_total_pct": 0.0,
+      "timeout_pct": 22.5,
+      "med_pass_days": 221.0
+    },
+    {
+      "label": "Ph1(+10%) Dual Don24+48(1.1) 2x (0.20, NoGuard)",
+      "pass_pct": 17.3,
+      "fail_daily_pct": 80.1,
+      "fail_total_pct": 0.0,
+      "timeout_pct": 2.6,
+      "med_pass_days": 142.0
+    },
+    {
+      "label": "Ph1(+10%) Dual Don24+48(1.1) 2x (+DailyCut -3.5%)",
+      "pass_pct": 21.4,
+      "fail_daily_pct": 0.0,
+      "fail_total_pct": 9.8,
+      "timeout_pct": 68.8,
+      "med_pass_days": 165.5
+    },
+    {
+      "label": "Ph1(+10%) Champ#1 Dual24+48T2 1x (0.10, NoGuard)",
+      "pass_pct": 21.3,
+      "fail_daily_pct": 72.7,
+      "fail_total_pct": 0.0,
+      "timeout_pct": 6.0,
+      "med_pass_days": 264.0
+    },
+    {
+      "label": "Ph1(+10%) Champ#1 Dual24+48T2 1.5x (0.15, NoGuard)",
+      "pass_pct": 16.2,
+      "fail_daily_pct": 83.8,
+      "fail_total_pct": 0.0,
+      "timeout_pct": 0.0,
+      "med_pass_days": 147.5
+    },
+    {
+      "label": "Ph1(+10%) Champ#1 Dual24+48T2 2x (0.20, NoGuard)",
+      "pass_pct": 17.6,
+      "fail_daily_pct": 82.4,
+      "fail_total_pct": 0.0,
+      "timeout_pct": 0.0,
+      "med_pass_days": 103.5
+    },
+    {
+      "label": "Ph1(+10%) Champ#1 Dual24+48T2 2x (+DailyCut -3.5%)",
+      "pass_pct": 37.0,
+      "fail_daily_pct": 0.0,
+      "fail_total_pct": 40.5,
+      "timeout_pct": 22.5,
+      "med_pass_days": 174.0
+    },
+    {
+      "label": "Ph2(+5%)  Don48h(1.1) 2x (0.20 lot, NoGuard)",
+      "pass_pct": 42.2,
+      "fail_daily_pct": 44.7,
+      "fail_total_pct": 0.0,
+      "timeout_pct": 13.1,
+      "med_pass_days": 199.0
+    },
+    {
+      "label": "Ph2(+5%)  Dual Don24+48(1.1) 1x (0.10, NoGuard)",
+      "pass_pct": 29.9,
+      "fail_daily_pct": 55.5,
+      "fail_total_pct": 0.0,
+      "timeout_pct": 14.6,
+      "med_pass_days": 153.0
+    },
+    {
+      "label": "Ph2(+5%)  Champ#1 Dual24+48T2 1x (0.10, NoGuard)",
+      "pass_pct": 41.3,
+      "fail_daily_pct": 55.7,
+      "fail_total_pct": 0.0,
+      "timeout_pct": 3.0,
+      "med_pass_days": 126.0
+    }
+  ]
+}
