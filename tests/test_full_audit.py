@@ -722,6 +722,31 @@ class TestStage26MasterEngineMath(unittest.TestCase):
         self.assertNotEqual(o_stat[0].outcome, 3, "Static 6% floor should NOT breach above $94k!")
         self.assertEqual(o_trai[0].outcome, 3, "Uncapped Trailing 6% floor MUST breach FailTotal on -7.5% pullback from peak!")
 
+    def test_stage27_engine_zero_warnings_and_preset_safety_rules(self):
+        # 1) Compile stage27a_turtle_exit_and_cashflow.cpp with zero -Wall -Wextra warnings
+        _, warn27 = compile_engine("stage27a_turtle_exit_and_cashflow.cpp", openmp=True)
+        self.assertEqual(warn27, "")
+
+        # 2) Stage 27 Track 3 Safety Guard: 21_ 8-Eng Smooth 1.0x MUST have InpVaultSkimPct=0.0!
+        p21 = glob.glob(os.path.join(PRESETS_DIR, "21_Std10k_8Eng_SUPER_SmoothComp1x", "*.set"))
+        self.assertEqual(len(p21), 7)
+        for p in p21:
+            with open(p, "rb") as f:
+                txt = f.read()[2:].decode("utf-16-le")
+            self.assertIn("InpSmoothComp=true", txt)
+            self.assertIn("InpVaultSkimPct=0.0", txt, f"CRITICAL: Vault must be 0.0 on 8-Eng Smooth 1x ({p})")
+
+        # 3) Stage 27 Track 1B Ultimate Guard: 22_ Dual30D King MUST have InpHmDonDays=30, -1.5%->0.40x!
+        for ph in ("Ph1", "Ph2"):
+            p22 = glob.glob(os.path.join(PRESETS_DIR, f"22_FTMO_100k_HM_Dual30D_King_{ph}", "*.set"))
+            self.assertEqual(len(p22), 3)
+            for p in p22:
+                with open(p, "rb") as f:
+                    txt = f.read()[2:].decode("utf-16-le")
+                self.assertIn("InpHmDonDays=30", txt)
+                self.assertIn("InpHmDnPct=1.5", txt)
+                self.assertIn("InpHmDnMult=0.40", txt)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

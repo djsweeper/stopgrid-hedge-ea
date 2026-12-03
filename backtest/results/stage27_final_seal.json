@@ -1,0 +1,795 @@
+{
+  "track1a_turtle_exit": [
+    {
+      "label": "REF: Pure 3.0 ATR Trailing Stop",
+      "cagr": 6.29,
+      "dd": 8.22,
+      "sharpe": 0.97,
+      "wf_h1": 0.9,
+      "wf_h2": 1.03,
+      "pf": 2.66,
+      "swap_usd": 10090.0,
+      "hold_d": 25.2,
+      "trades": 174,
+      "hm_comb": 99.6,
+      "hm_days": 167,
+      "hm_fd": 0.0
+    },
+    {
+      "label": "Turtle Classic: 20D Channel Exit + 3ATR SL",
+      "cagr": 3.38,
+      "dd": 17.07,
+      "sharpe": 0.36,
+      "wf_h1": 0.48,
+      "wf_h2": 0.28,
+      "pf": 1.85,
+      "swap_usd": 14057.0,
+      "hold_d": 41.9,
+      "trades": 147,
+      "hm_comb": 83.2,
+      "hm_days": 141,
+      "hm_fd": 6.7
+    },
+    {
+      "label": "Turtle Classic: 25D Channel Exit + 3ATR SL",
+      "cagr": 4.04,
+      "dd": 16.4,
+      "sharpe": 0.41,
+      "wf_h1": 0.37,
+      "wf_h2": 0.45,
+      "pf": 2.03,
+      "swap_usd": 15435.0,
+      "hold_d": 49.3,
+      "trades": 134,
+      "hm_comb": 78.5,
+      "hm_days": 128,
+      "hm_fd": 11.3
+    },
+    {
+      "label": "Turtle Classic: 30D Channel Exit + 3ATR SL",
+      "cagr": 4.14,
+      "dd": 16.99,
+      "sharpe": 0.4,
+      "wf_h1": 0.28,
+      "wf_h2": 0.5,
+      "pf": 2.07,
+      "swap_usd": 17605.0,
+      "hold_d": 58.4,
+      "trades": 124,
+      "hm_comb": 78.6,
+      "hm_days": 134,
+      "hm_fd": 7.7
+    },
+    {
+      "label": "Hybrid Tighter: max(3ATR Trail, 20D Ch)",
+      "cagr": 6.11,
+      "dd": 8.8,
+      "sharpe": 0.94,
+      "wf_h1": 0.87,
+      "wf_h2": 1.01,
+      "pf": 2.59,
+      "swap_usd": 10050.0,
+      "hold_d": 24.3,
+      "trades": 179,
+      "hm_comb": 99.2,
+      "hm_days": 176,
+      "hm_fd": 0.0
+    },
+    {
+      "label": "Hybrid Tighter: max(3ATR Trail, 25D Ch)",
+      "cagr": 6.31,
+      "dd": 8.22,
+      "sharpe": 0.97,
+      "wf_h1": 0.91,
+      "wf_h2": 1.03,
+      "pf": 2.69,
+      "swap_usd": 10093.0,
+      "hold_d": 25.0,
+      "trades": 175,
+      "hm_comb": 99.6,
+      "hm_days": 167,
+      "hm_fd": 0.0
+    },
+    {
+      "label": "Hybrid Tighter: max(3ATR Trail, 30D Ch)",
+      "cagr": 6.4,
+      "dd": 8.21,
+      "sharpe": 0.98,
+      "wf_h1": 0.94,
+      "wf_h2": 1.03,
+      "pf": 2.71,
+      "swap_usd": 10190.0,
+      "hold_d": 25.2,
+      "trades": 174,
+      "hm_comb": 99.6,
+      "hm_days": 167,
+      "hm_fd": 0.0
+    }
+  ],
+  "track1b_ultimate_combos": [
+    {
+      "label": "19_HM_King (55D, -2.0%->0.50x)",
+      "ph1": {
+        "pass_pct": 82.0,
+        "fd": 0.0,
+        "ft": 0.0,
+        "to": 18.0,
+        "ev": 100.0,
+        "med": 115,
+        "p90": 280
+      },
+      "ph2": {
+        "pass_pct": 77.7,
+        "fd": 0.0,
+        "ft": 0.3,
+        "to": 22.0,
+        "ev": 99.6,
+        "med": 52,
+        "p90": 144
+      },
+      "comb_pct": 99.6,
+      "tot_days": 167
+    },
+    {
+      "label": "22_HM_Dual30D (55D->30D, -2.0%->0.50x)",
+      "ph1": {
+        "pass_pct": 79.0,
+        "fd": 0.0,
+        "ft": 0.0,
+        "to": 21.0,
+        "ev": 100.0,
+        "med": 112,
+        "p90": 297
+      },
+      "ph2": {
+        "pass_pct": 74.7,
+        "fd": 0.0,
+        "ft": 0.3,
+        "to": 25.0,
+        "ev": 99.6,
+        "med": 41,
+        "p90": 128
+      },
+      "comb_pct": 99.6,
+      "tot_days": 153
+    },
+    {
+      "label": "ULTIMATE: Dual30D + Shield (-1.5%->0.40x)",
+      "ph1": {
+        "pass_pct": 76.3,
+        "fd": 0.0,
+        "ft": 0.0,
+        "to": 23.7,
+        "ev": 100.0,
+        "med": 112,
+        "p90": 300
+      },
+      "ph2": {
+        "pass_pct": 71.7,
+        "fd": 0.0,
+        "ft": 0.0,
+        "to": 28.3,
+        "ev": 100.0,
+        "med": 38,
+        "p90": 119
+      },
+      "comb_pct": 100.0,
+      "tot_days": 150
+    },
+    {
+      "label": "SAFE-MAX: 55D + Shield (-1.5%->0.40x)",
+      "ph1": {
+        "pass_pct": 80.0,
+        "fd": 0.0,
+        "ft": 0.0,
+        "to": 20.0,
+        "ev": 100.0,
+        "med": 112,
+        "p90": 313
+      },
+      "ph2": {
+        "pass_pct": 74.0,
+        "fd": 0.0,
+        "ft": 0.0,
+        "to": 26.0,
+        "ev": 100.0,
+        "med": 48,
+        "p90": 144
+      },
+      "comb_pct": 100.0,
+      "tot_days": 160
+    }
+  ],
+  "track1b_year_by_year": [
+    {
+      "year": 2018,
+      "ph1": {
+        "pass_pct": 100.0,
+        "fd": 0.0,
+        "ft": 0.0,
+        "to": 0.0,
+        "ev": 100.0,
+        "med": 141,
+        "p90": 279
+      },
+      "ph2": {
+        "pass_pct": 75.0,
+        "fd": 0.0,
+        "ft": 0.0,
+        "to": 25.0,
+        "ev": 100.0,
+        "med": 41,
+        "p90": 76
+      },
+      "comb_pct": 100.0
+    },
+    {
+      "year": 2019,
+      "ph1": {
+        "pass_pct": 100.0,
+        "fd": 0.0,
+        "ft": 0.0,
+        "to": 0.0,
+        "ev": 100.0,
+        "med": 106,
+        "p90": 258
+      },
+      "ph2": {
+        "pass_pct": 86.1,
+        "fd": 0.0,
+        "ft": 0.0,
+        "to": 13.9,
+        "ev": 100.0,
+        "med": 35,
+        "p90": 87
+      },
+      "comb_pct": 100.0
+    },
+    {
+      "year": 2020,
+      "ph1": {
+        "pass_pct": 75.0,
+        "fd": 0.0,
+        "ft": 0.0,
+        "to": 25.0,
+        "ev": 100.0,
+        "med": 58,
+        "p90": 136
+      },
+      "ph2": {
+        "pass_pct": 83.3,
+        "fd": 0.0,
+        "ft": 0.0,
+        "to": 16.7,
+        "ev": 100.0,
+        "med": 40,
+        "p90": 122
+      },
+      "comb_pct": 100.0
+    },
+    {
+      "year": 2021,
+      "ph1": {
+        "pass_pct": 91.7,
+        "fd": 0.0,
+        "ft": 0.0,
+        "to": 8.3,
+        "ev": 100.0,
+        "med": 138,
+        "p90": 328
+      },
+      "ph2": {
+        "pass_pct": 58.3,
+        "fd": 0.0,
+        "ft": 0.0,
+        "to": 41.7,
+        "ev": 100.0,
+        "med": 37,
+        "p90": 94
+      },
+      "comb_pct": 100.0
+    },
+    {
+      "year": 2022,
+      "ph1": {
+        "pass_pct": 16.7,
+        "fd": 0.0,
+        "ft": 0.0,
+        "to": 83.3,
+        "ev": 100.0,
+        "med": 27,
+        "p90": 47
+      },
+      "ph2": {
+        "pass_pct": 58.3,
+        "fd": 0.0,
+        "ft": 0.0,
+        "to": 41.7,
+        "ev": 100.0,
+        "med": 35,
+        "p90": 101
+      },
+      "comb_pct": 100.0
+    },
+    {
+      "year": 2023,
+      "ph1": {
+        "pass_pct": 61.1,
+        "fd": 0.0,
+        "ft": 0.0,
+        "to": 38.9,
+        "ev": 100.0,
+        "med": 187,
+        "p90": 334
+      },
+      "ph2": {
+        "pass_pct": 72.2,
+        "fd": 0.0,
+        "ft": 0.0,
+        "to": 27.8,
+        "ev": 100.0,
+        "med": 44,
+        "p90": 142
+      },
+      "comb_pct": 100.0
+    },
+    {
+      "year": 2024,
+      "ph1": {
+        "pass_pct": 77.8,
+        "fd": 0.0,
+        "ft": 0.0,
+        "to": 22.2,
+        "ev": 100.0,
+        "med": 111,
+        "p90": 242
+      },
+      "ph2": {
+        "pass_pct": 66.7,
+        "fd": 0.0,
+        "ft": 0.0,
+        "to": 33.3,
+        "ev": 100.0,
+        "med": 51,
+        "p90": 144
+      },
+      "comb_pct": 100.0
+    },
+    {
+      "year": 2025,
+      "ph1": {
+        "pass_pct": 80.6,
+        "fd": 19.4,
+        "ft": 0.0,
+        "to": 0.0,
+        "ev": 80.6,
+        "med": 71,
+        "p90": 128
+      },
+      "ph2": {
+        "pass_pct": 100.0,
+        "fd": 0.0,
+        "ft": 0.0,
+        "to": 0.0,
+        "ev": 100.0,
+        "med": 36,
+        "p90": 116
+      },
+      "comb_pct": 80.6
+    }
+  ],
+  "track2_cashflow_dryspell": [
+    {
+      "desk": "1-Acc: OH 55D (2.25/1.125)",
+      "surv_pct": 100.0,
+      "avg_3y": 24695.0,
+      "med_3y": 19054.0,
+      "p10_3y": 11625.0,
+      "p90_3y": 48314.0,
+      "hit_mo_pct": 26.0,
+      "med_dry_mo": 8,
+      "p90_dry_mo": 11,
+      "max_dry_mo": 17,
+      "med_worst_12m": 1881.0,
+      "p10_worst_12m": 313.0,
+      "monthly_cv": 2.39
+    },
+    {
+      "desk": "1-Acc: OH 55D (2.50/1.25)",
+      "surv_pct": 100.0,
+      "avg_3y": 28092.0,
+      "med_3y": 21596.0,
+      "p10_3y": 13404.0,
+      "p90_3y": 54718.0,
+      "hit_mo_pct": 26.4,
+      "med_dry_mo": 8,
+      "p90_dry_mo": 11,
+      "max_dry_mo": 16,
+      "med_worst_12m": 2139.0,
+      "p10_worst_12m": 373.0,
+      "monthly_cv": 2.41
+    },
+    {
+      "desk": "1-Acc: OH 40D+Pyr2 (1.8/0.9)",
+      "surv_pct": 99.0,
+      "avg_3y": 21554.0,
+      "med_3y": 14279.0,
+      "p10_3y": 6508.0,
+      "p90_3y": 47685.0,
+      "hit_mo_pct": 22.1,
+      "med_dry_mo": 11,
+      "p90_dry_mo": 20,
+      "max_dry_mo": 36,
+      "med_worst_12m": 802.0,
+      "p10_worst_12m": 0.0,
+      "monthly_cv": 2.67
+    },
+    {
+      "desk": "1-Acc: OH 20D (1.8/0.9)",
+      "surv_pct": 100.0,
+      "avg_3y": 16512.0,
+      "med_3y": 11422.0,
+      "p10_3y": 3128.0,
+      "p90_3y": 38324.0,
+      "hit_mo_pct": 18.4,
+      "med_dry_mo": 13,
+      "p90_dry_mo": 25,
+      "max_dry_mo": 36,
+      "med_worst_12m": 0.0,
+      "p10_worst_12m": 0.0,
+      "monthly_cv": 2.62
+    },
+    {
+      "desk": "4-Acc A: 4x Pure 55D (2.25)",
+      "surv_pct": 100.0,
+      "avg_3y": 98779.0,
+      "med_3y": 76218.0,
+      "p10_3y": 46498.0,
+      "p90_3y": 193256.0,
+      "hit_mo_pct": 26.0,
+      "med_dry_mo": 8,
+      "p90_dry_mo": 11,
+      "max_dry_mo": 17,
+      "med_worst_12m": 7525.0,
+      "p10_worst_12m": 1253.0,
+      "monthly_cv": 2.39
+    },
+    {
+      "desk": "4-Acc B: 4x Pure 55D (2.50)",
+      "surv_pct": 100.0,
+      "avg_3y": 112366.0,
+      "med_3y": 86384.0,
+      "p10_3y": 53617.0,
+      "p90_3y": 218872.0,
+      "hit_mo_pct": 26.4,
+      "med_dry_mo": 8,
+      "p90_dry_mo": 11,
+      "max_dry_mo": 16,
+      "med_worst_12m": 8557.0,
+      "p10_worst_12m": 1492.0,
+      "monthly_cv": 2.41
+    },
+    {
+      "desk": "4-Acc C: 2x 55D(2.5)+1x 40D+1x 20D",
+      "surv_pct": 99.8,
+      "avg_3y": 94249.0,
+      "med_3y": 65411.0,
+      "p10_3y": 36753.0,
+      "p90_3y": 194650.0,
+      "hit_mo_pct": 30.5,
+      "med_dry_mo": 7,
+      "p90_dry_mo": 10,
+      "max_dry_mo": 16,
+      "med_worst_12m": 5231.0,
+      "p10_worst_12m": 746.0,
+      "monthly_cv": 2.4
+    },
+    {
+      "desk": "4-Acc D: 2x 55D(2.5)+2x 40D+Pyr2",
+      "surv_pct": 99.5,
+      "avg_3y": 99291.0,
+      "med_3y": 69906.0,
+      "p10_3y": 39829.0,
+      "p90_3y": 205865.0,
+      "hit_mo_pct": 27.9,
+      "med_dry_mo": 7,
+      "p90_dry_mo": 10,
+      "max_dry_mo": 16,
+      "med_worst_12m": 5463.0,
+      "p10_worst_12m": 746.0,
+      "monthly_cv": 2.47
+    }
+  ],
+  "track3_personal_frontier": [
+    {
+      "label": "8-Eng SUPER | Smooth 1.0x (NoBrake, NoVault)",
+      "is_cent": false,
+      "blown": false,
+      "tot_usd": 238149.5,
+      "vault_usd": 0.0,
+      "cagr": 37.33,
+      "m1_dd": 38.5,
+      "calmar": 0.97,
+      "sharpe": 0.92
+    },
+    {
+      "label": "8-Eng SUPER | Smooth 1.0x + Vault30%",
+      "is_cent": false,
+      "blown": true,
+      "tot_usd": 6373.78,
+      "vault_usd": 6373.78,
+      "cagr": -5.71,
+      "m1_dd": 100.0,
+      "calmar": -99.0,
+      "sharpe": 0.12
+    },
+    {
+      "label": "8-Eng SUPER | Smooth 1.0x + Brake15% + Vault30%",
+      "is_cent": false,
+      "blown": false,
+      "tot_usd": 154140.24,
+      "vault_usd": 21537.34,
+      "cagr": 31.48,
+      "m1_dd": 76.5,
+      "calmar": 0.41,
+      "sharpe": 0.8
+    },
+    {
+      "label": "8-Eng SUPER | Smooth 1.25x (NoBrake, NoVault)",
+      "is_cent": false,
+      "blown": true,
+      "tot_usd": 0.0,
+      "vault_usd": 0.0,
+      "cagr": -100.0,
+      "m1_dd": 100.0,
+      "calmar": -99.0,
+      "sharpe": 0.0
+    },
+    {
+      "label": "8-Eng SUPER | Smooth 1.25x + Brake15% + Vault30%",
+      "is_cent": false,
+      "blown": true,
+      "tot_usd": 1537.88,
+      "vault_usd": 1537.88,
+      "cagr": -48.26,
+      "m1_dd": 100.0,
+      "calmar": -99.0,
+      "sharpe": -0.61
+    },
+    {
+      "label": "8-Eng SUPER | Smooth 1.25x + Brake20% + Vault30%",
+      "is_cent": false,
+      "blown": true,
+      "tot_usd": 10463.88,
+      "vault_usd": 10463.88,
+      "cagr": 0.61,
+      "m1_dd": 100.0,
+      "calmar": -99.0,
+      "sharpe": 0.22
+    },
+    {
+      "label": "8-Eng SUPER | Smooth 1.50x + Brake15% + Vault30%",
+      "is_cent": false,
+      "blown": true,
+      "tot_usd": 1494.05,
+      "vault_usd": 1494.05,
+      "cagr": -48.76,
+      "m1_dd": 100.0,
+      "calmar": -99.0,
+      "sharpe": -0.5
+    },
+    {
+      "label": "8-Eng SUPER | Smooth 1.50x + Brake20% + Vault30%",
+      "is_cent": false,
+      "blown": true,
+      "tot_usd": 14284.5,
+      "vault_usd": 14284.5,
+      "cagr": 4.92,
+      "m1_dd": 100.0,
+      "calmar": -99.0,
+      "sharpe": 0.33
+    },
+    {
+      "label": "6-Eng | Smooth 1.50x + Vault30% (NoBrake)",
+      "is_cent": false,
+      "blown": false,
+      "tot_usd": 315202.79,
+      "vault_usd": 41394.76,
+      "cagr": 41.24,
+      "m1_dd": 55.1,
+      "calmar": 0.75,
+      "sharpe": 0.89
+    },
+    {
+      "label": "6-Eng | Smooth 1.50x + Brake15% + Vault30%",
+      "is_cent": false,
+      "blown": false,
+      "tot_usd": 282757.23,
+      "vault_usd": 33856.62,
+      "cagr": 39.71,
+      "m1_dd": 61.1,
+      "calmar": 0.65,
+      "sharpe": 0.85
+    },
+    {
+      "label": "6-Eng | Smooth 1.50x + Brake20% + Vault30%",
+      "is_cent": false,
+      "blown": false,
+      "tot_usd": 294362.62,
+      "vault_usd": 37696.64,
+      "cagr": 40.28,
+      "m1_dd": 59.3,
+      "calmar": 0.68,
+      "sharpe": 0.86
+    },
+    {
+      "label": "Cent $100 XAUc Dual | Step 2.0x + Vault30% (Ref)",
+      "is_cent": true,
+      "blown": true,
+      "tot_usd": 19.35,
+      "vault_usd": 19.35,
+      "cagr": -24.48,
+      "m1_dd": 100.0,
+      "calmar": -99.0,
+      "sharpe": -0.39
+    },
+    {
+      "label": "Cent $100 XAUc Dual | Smooth 2.0x + Vault30%",
+      "is_cent": true,
+      "blown": true,
+      "tot_usd": 23.4,
+      "vault_usd": 23.4,
+      "cagr": -21.99,
+      "m1_dd": 100.0,
+      "calmar": -99.0,
+      "sharpe": -0.33
+    },
+    {
+      "label": "Cent $100 XAUc Dual | Smooth 2.5x + Brake15% + Vault30%",
+      "is_cent": true,
+      "blown": true,
+      "tot_usd": 33.94,
+      "vault_usd": 33.94,
+      "cagr": -16.87,
+      "m1_dd": 100.0,
+      "calmar": -99.0,
+      "sharpe": -0.14
+    },
+    {
+      "label": "Cent $100 3-Eng (+JPYc) | Step 2.0x + Vault30% (Ref)",
+      "is_cent": true,
+      "blown": true,
+      "tot_usd": 9.96,
+      "vault_usd": 9.96,
+      "cagr": -41.4,
+      "m1_dd": 100.0,
+      "calmar": -99.0,
+      "sharpe": -0.19
+    },
+    {
+      "label": "Cent $100 3-Eng (+JPYc) | Smooth 2.0x + Vault30%",
+      "is_cent": true,
+      "blown": true,
+      "tot_usd": 13.13,
+      "vault_usd": 13.13,
+      "cagr": -37.53,
+      "m1_dd": 100.0,
+      "calmar": -99.0,
+      "sharpe": -0.1
+    },
+    {
+      "label": "Cent $100 3-Eng (+JPYc) | Smooth 2.0x + Brake15%+Vlt30%",
+      "is_cent": true,
+      "blown": true,
+      "tot_usd": 13.01,
+      "vault_usd": 13.01,
+      "cagr": -37.65,
+      "m1_dd": 100.0,
+      "calmar": -99.0,
+      "sharpe": -0.09
+    },
+    {
+      "label": "Cent $100 3-Eng (+JPYc) | Smooth 2.5x + Brake15%+Vlt30%",
+      "is_cent": true,
+      "blown": true,
+      "tot_usd": 17.26,
+      "vault_usd": 17.26,
+      "cagr": -33.76,
+      "m1_dd": 100.0,
+      "calmar": -99.0,
+      "sharpe": -0.14
+    }
+  ],
+  "track3_cent_swapfree_frontier": [
+    {
+      "label": "Cent $100 XAUc Dual | Step 2.0x + Vault30% (Ref)",
+      "blown": false,
+      "tot_usd": 624.98,
+      "vault_usd": 98.43,
+      "cagr": 21.21,
+      "m1_dd": 41.4,
+      "calmar": 0.51,
+      "sharpe": 0.84
+    },
+    {
+      "label": "Cent $100 XAUc Dual | Smooth 2.0x + Vault30%",
+      "blown": false,
+      "tot_usd": 771.08,
+      "vault_usd": 122.07,
+      "cagr": 23.91,
+      "m1_dd": 45.3,
+      "calmar": 0.53,
+      "sharpe": 0.84
+    },
+    {
+      "label": "Cent $100 XAUc Dual | Smooth 2.0x + Brake15% + Vault30%",
+      "blown": false,
+      "tot_usd": 744.9,
+      "vault_usd": 139.89,
+      "cagr": 23.47,
+      "m1_dd": 45.3,
+      "calmar": 0.52,
+      "sharpe": 0.83
+    },
+    {
+      "label": "Cent $100 XAUc Dual | Smooth 2.5x + Vault30%",
+      "blown": false,
+      "tot_usd": 1271.98,
+      "vault_usd": 225.87,
+      "cagr": 30.6,
+      "m1_dd": 47.8,
+      "calmar": 0.64,
+      "sharpe": 0.86
+    },
+    {
+      "label": "Cent $100 XAUc Dual | Smooth 2.5x + Brake15% + Vault30%",
+      "blown": false,
+      "tot_usd": 1246.08,
+      "vault_usd": 251.0,
+      "cagr": 30.32,
+      "m1_dd": 51.6,
+      "calmar": 0.59,
+      "sharpe": 0.85
+    },
+    {
+      "label": "Cent $100 3-Eng (+JPYc) | Step 2.0x + Vault30% (Ref)",
+      "blown": false,
+      "tot_usd": 1059.3,
+      "vault_usd": 146.52,
+      "cagr": 26.64,
+      "m1_dd": 50.5,
+      "calmar": 0.53,
+      "sharpe": 0.69
+    },
+    {
+      "label": "Cent $100 3-Eng (+JPYc) | Smooth 2.0x + Vault30%",
+      "blown": false,
+      "tot_usd": 1377.0,
+      "vault_usd": 197.46,
+      "cagr": 30.01,
+      "m1_dd": 58.6,
+      "calmar": 0.51,
+      "sharpe": 0.68
+    },
+    {
+      "label": "Cent $100 3-Eng (+JPYc) | Smooth 2.0x + Brake15% + Vlt30%",
+      "blown": false,
+      "tot_usd": 1322.63,
+      "vault_usd": 190.43,
+      "cagr": 29.49,
+      "m1_dd": 58.9,
+      "calmar": 0.5,
+      "sharpe": 0.68
+    },
+    {
+      "label": "Cent $100 3-Eng (+JPYc) | Smooth 2.5x + Brake15% + Vlt30%",
+      "blown": false,
+      "tot_usd": 1920.61,
+      "vault_usd": 308.73,
+      "cagr": 34.41,
+      "m1_dd": 71.8,
+      "calmar": 0.48,
+      "sharpe": 0.69
+    }
+  ]
+}
