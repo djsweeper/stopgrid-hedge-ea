@@ -1,0 +1,215 @@
+{
+  "19a_funded_lifecycle": [
+    {
+      "label": "Comm-3 20D | Risk=0.50% | Buffer=$0",
+      "surv2y_pct": 100.0,
+      "avg_cash": 4478.0,
+      "med_cash": 4025.0,
+      "avg_pays": 4.0,
+      "avg_days": 730.0,
+      "ev_net_usd": 3845.0,
+      "roi_fee_pct": 712.0
+    },
+    {
+      "label": "Comm-3 20D | Risk=0.75% | Buffer=$0",
+      "surv2y_pct": 100.0,
+      "avg_cash": 6952.0,
+      "med_cash": 6393.0,
+      "avg_pays": 4.5,
+      "avg_days": 730.0,
+      "ev_net_usd": 6039.0,
+      "roi_fee_pct": 1118.0
+    },
+    {
+      "label": "Comm-3 20D | Risk=1.00% | Buffer=$0",
+      "surv2y_pct": 87.2,
+      "avg_cash": 9153.0,
+      "med_cash": 8341.0,
+      "avg_pays": 4.6,
+      "avg_days": 715.0,
+      "ev_net_usd": 7992.0,
+      "roi_fee_pct": 1480.0
+    },
+    {
+      "label": "Comm-3 20D | Risk=1.25% | Buffer=$0",
+      "surv2y_pct": 74.2,
+      "avg_cash": 11464.0,
+      "med_cash": 10494.0,
+      "avg_pays": 4.6,
+      "avg_days": 669.0,
+      "ev_net_usd": 10042.0,
+      "roi_fee_pct": 1860.0
+    },
+    {
+      "label": "Comm-3 20D | Risk=1.50% | Buffer=$0",
+      "surv2y_pct": 70.8,
+      "avg_cash": 13659.0,
+      "med_cash": 12351.0,
+      "avg_pays": 4.6,
+      "avg_days": 645.0,
+      "ev_net_usd": 11987.0,
+      "roi_fee_pct": 2220.0
+    },
+    {
+      "label": "Comm-3 20D | Risk=1.00% | Buffer=$2,000",
+      "surv2y_pct": 94.5,
+      "avg_cash": 8522.0,
+      "med_cash": 7729.0,
+      "avg_pays": 3.9,
+      "avg_days": 721.0,
+      "ev_net_usd": 7414.0,
+      "roi_fee_pct": 1373.0
+    },
+    {
+      "label": "Comm-3 20D | Risk=1.25% | Buffer=$2,000",
+      "surv2y_pct": 81.8,
+      "avg_cash": 10802.0,
+      "med_cash": 9863.0,
+      "avg_pays": 4.0,
+      "avg_days": 690.0,
+      "ev_net_usd": 9438.0,
+      "roi_fee_pct": 1748.0
+    },
+    {
+      "label": "Comm-3 20D | Risk=1.50% | Buffer=$3,000",
+      "surv2y_pct": 78.2,
+      "avg_cash": 12715.0,
+      "med_cash": 11479.0,
+      "avg_pays": 3.9,
+      "avg_days": 668.0,
+      "ev_net_usd": 11132.0,
+      "roi_fee_pct": 2061.0
+    },
+    {
+      "label": "Comm-3 Multi 5/10/20D | 0.5x | Buf=$0",
+      "surv2y_pct": 45.0,
+      "avg_cash": 5939.0,
+      "med_cash": 5652.0,
+      "avg_pays": 2.9,
+      "avg_days": 539.0,
+      "ev_net_usd": 5112.0,
+      "roi_fee_pct": 947.0
+    },
+    {
+      "label": "Comm-3 Multi 5/10/20D | 0.75x | Buf=$2k",
+      "surv2y_pct": 32.0,
+      "avg_cash": 7054.0,
+      "med_cash": 6189.0,
+      "avg_pays": 2.3,
+      "avg_days": 454.0,
+      "ev_net_usd": 6056.0,
+      "roi_fee_pct": 1121.0
+    },
+    {
+      "label": "Comm-3 Multi 5/10/20D | 1.0x | Buf=$2k",
+      "surv2y_pct": 10.5,
+      "avg_cash": 7102.0,
+      "med_cash": 4124.0,
+      "avg_pays": 1.8,
+      "avg_days": 316.0,
+      "ev_net_usd": 6056.0,
+      "roi_fee_pct": 1122.0
+    }
+  ],
+  "19b_pullback_winners": [
+    {
+      "sym": "USDJPY",
+      "strat": "PB_RSI2_10_EMA50",
+      "trades": 85,
+      "wr": 72.9,
+      "cagr": 0.29,
+      "dd": 1.7,
+      "cal": 0.17,
+      "sh": 0.39,
+      "pf": 1.5
+    },
+    {
+      "sym": "XAUUSD",
+      "strat": "PB_RSI2_20_LongOnly",
+      "trades": 105,
+      "wr": 70.5,
+      "cagr": 0.23,
+      "dd": 2.0,
+      "cal": 0.11,
+      "sh": 0.27,
+      "pf": 1.26
+    },
+    {
+      "sym": "EURUSD",
+      "strat": "PB_RSI2_10_EMA50",
+      "trades": 97,
+      "wr": 68.0,
+      "cagr": 0.2,
+      "dd": 1.9,
+      "cal": 0.11,
+      "sh": 0.26,
+      "pf": 1.27
+    },
+    {
+      "sym": "LIGHTCMDUSD",
+      "strat": "PB_RSI2_15_LongOnly",
+      "trades": 69,
+      "wr": 66.7,
+      "cagr": 0.24,
+      "dd": 2.1,
+      "cal": 0.11,
+      "sh": 0.25,
+      "pf": 1.28
+    },
+    {
+      "sym": "LIGHTCMDUSD",
+      "strat": "PB_RSI2_15_EMA50",
+      "trades": 143,
+      "wr": 62.9,
+      "cagr": 0.29,
+      "dd": 2.6,
+      "cal": 0.11,
+      "sh": 0.23,
+      "pf": 1.19
+    },
+    {
+      "sym": "EURUSD",
+      "strat": "PB_RSI2_20_LongOnly",
+      "trades": 93,
+      "wr": 69.9,
+      "cagr": 0.14,
+      "dd": 2.3,
+      "cal": 0.06,
+      "sh": 0.19,
+      "pf": 1.18
+    },
+    {
+      "sym": "LIGHTCMDUSD",
+      "strat": "PB_RSI2_20_LongOnly",
+      "trades": 99,
+      "wr": 68.7,
+      "cagr": 0.17,
+      "dd": 2.0,
+      "cal": 0.09,
+      "sh": 0.18,
+      "pf": 1.16
+    },
+    {
+      "sym": "EURUSD",
+      "strat": "PB_RSI2_15_LongOnly",
+      "trades": 71,
+      "wr": 66.2,
+      "cagr": 0.14,
+      "dd": 2.2,
+      "cal": 0.06,
+      "sh": 0.18,
+      "pf": 1.19
+    },
+    {
+      "sym": "XAUUSD",
+      "strat": "PB_RSI2_10_EMA50",
+      "trades": 81,
+      "wr": 69.1,
+      "cagr": 0.1,
+      "dd": 2.2,
+      "cal": 0.04,
+      "sh": 0.13,
+      "pf": 1.15
+    }
+  ]
+}
