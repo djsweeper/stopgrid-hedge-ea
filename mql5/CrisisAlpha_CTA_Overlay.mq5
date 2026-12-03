@@ -1,12 +1,12 @@
 //+------------------------------------------------------------------+
 //|                                     CrisisAlpha_CTA_Overlay.mq5  |
-//|   Prop-Firm Native Turtle 55D + Pyramid + Multi-CTA EA v2.11     |
+//|   Prop-Firm Native Turtle 55D + Pyramid + House-Money EA v2.20   |
 //|   ZERO Martingale | Hard SL Every Trade | Auto-Target Lock FTMO  |
 //+------------------------------------------------------------------+
-#property copyright   "Stop-Grid Hedge & Prop-Native Research (Stages 16-22)"
-#property version     "2.11"
+#property copyright   "Stop-Grid Hedge & Prop-Native Research (Stages 16-25)"
+#property version     "2.20"
 #property description "100% Prop-Legal Zero-Martingale CTA EA (FTMO / FundedNext / The5ers) & StopGridHedge Overlay"
-#property description "v2.11 Audit-Hardened: Turtle 55D King, Anti-Martingale Pyramiding, Multi-Chart Shield Sync & Exact SL Cooldown"
+#property description "v2.20: Stage 25 House-Money Optimal Control (99.6% Funded, 0/300 Fail, EV +$14,175) + Oil-Halved 55D + Pyramiding"
 #property strict
 
 #include <Trade/Trade.mqh>
@@ -20,19 +20,19 @@ enum ENUM_CTA_PRESET
    PRESET_FTMO_ZEROFAIL_20D = 1, // [Zero-Fail] Core-4 20D (1.0% Risk, 3.0 ATR) — XAU+WTI+BRENT+JPY
    PRESET_FTMO_FAST_MULTI   = 2, // [Fast 3-in-1] Comm-3 Multi-CTA (5D+10D+20D) — Ph1 ~77d, Ph2 ~27d
    PRESET_SGH_OVERLAY       = 3, // [Live Overlay] Companion for StopGridHedge (Uses Custom Don/Risk, Guards OFF)
-   PRESET_CUSTOM            = 4, // [Custom] Manual Single-Engine + Optional Pyramiding Inputs Below
-   PRESET_FTMO_TURTLE_55D   = 5, // [NEW KING!] Comm-3 Turtle 55D (1.5% Risk, 3.0 ATR, NoPyr) — Sh 1.02, 99.1% Funded!
+   PRESET_CUSTOM            = 4, // [Custom] Manual Single-Engine + Optional Pyramiding & House-Money
+   PRESET_FTMO_TURTLE_55D   = 5, // [Turtle 55D] Comm-3 Turtle 55D (1.5% Risk, 3.0 ATR, NoPyr) — Sh 1.02, 99.1% Funded
    PRESET_FTMO_PYR_BALANCED = 6, // [Pyr Balanced] Comm-3 40D (1.2% + Pyr3 Step 1.5 ATR, 0.5x) — Ph1 77.3%, EvPass 93.2%
-   PRESET_FTMO_PYR_SPEED    = 7  // [Pyr Speed] Comm-3 40D (1.5% + Pyr2 Step 2.0 ATR, 1.0x) — Ph1 110d, Ph2 43d!
+   PRESET_FTMO_PYR_SPEED    = 7  // [Pyr Speed] Comm-3 40D (1.5% + Pyr2 Step 2.0 ATR, 1.0x) — Ph1 110d, Ph2 43d
 };
 
 //+------------------------------------------------------------------+
 //| Input Parameters                                                 |
 //+------------------------------------------------------------------+
 input group "=== 1. Preset & Identity ==="
-input ENUM_CTA_PRESET InpPreset             = PRESET_FTMO_TURTLE_55D; // Strategy Preset (Default = NEW Turtle 55D King!)
+input ENUM_CTA_PRESET InpPreset             = PRESET_FTMO_TURTLE_55D; // Strategy Preset
 input long            InpMagicBase          = 160001;                 // Base Magic (Multi uses +0, +10, +20)
-input string          InpCommentPrefix      = "CTA_v21";              // Order Comment Prefix
+input string          InpCommentPrefix      = "CTA_v22";              // Order Comment Prefix
 
 input group "=== 2. Prop Firm Challenge Rules (FTMO / FundedNext) ==="
 input double          InpChallengeStartBal  = 0.0;                    // Initial Challenge Balance (0 = Auto-detect on first run)
@@ -61,6 +61,12 @@ input int             InpCustomPyrMaxUnits  = 1;                      // Max Pyr
 input double          InpCustomPyrStepAtr   = 1.5;                    // Add Next Pyramid Unit every +X * D1 ATR in profit
 input double          InpCustomPyrScale     = 0.50;                   // Size Multiplier for Pyramid Units (e.g. 0.50 or 1.00)
 input bool            InpCompoundRisk       = false;                  // FALSE = Fixed Start Bal (Prop), TRUE = min(Bal,Eq) (Live Overlay)
+
+input group "=== 4B. House-Money Optimal Control (Stage 25 — Challenge Speed Boost) ==="
+input double          InpHmUpPct            = 0.0;                    // Boost risk when Profit >= +X% (0=Off, 3.0=Ph1, 1.5=Ph2)
+input double          InpHmUpMult           = 1.75;                   // House-Money Risk Multiplier (e.g. 1.75x)
+input double          InpHmDnPct            = 0.0;                    // Defensive risk cut when DD >= X% (0=Off, 2.0=Recommended)
+input double          InpHmDnMult           = 0.50;                   // Defensive Risk Multiplier (e.g. 0.50x)
 
 input group "=== 5. Telegram Bot Alerts (Add https://api.telegram.org to MT5 WebRequest) ==="
 input bool            InpEnableTelegram     = false;                  // Enable Telegram Alerts
@@ -514,7 +520,14 @@ void ProcessHorizon(int h, double atr_d1, int utc_h, int utc_dow, int utc_day)
 
    bool use_comp = (InpPreset == PRESET_SGH_OVERLAY) ? true : InpCompoundRisk;
    double base_eq = use_comp ? MathMin(AccountInfoDouble(ACCOUNT_BALANCE), AccountInfoDouble(ACCOUNT_EQUITY)) : g_startBal;
-   double risk_money   = base_eq * (g_hz[h].risk_pct / 100.0);
+   double hm_mult = 1.0;
+   if(PropGuardsActive() && g_startBal > 0.0)
+   {
+      double ret_pct = (AccountInfoDouble(ACCOUNT_EQUITY) - g_startBal) / g_startBal * 100.0;
+      if(InpHmUpPct > 0.0 && ret_pct >= InpHmUpPct) hm_mult = InpHmUpMult;
+      else if(InpHmDnPct > 0.0 && ret_pct <= -InpHmDnPct) hm_mult = InpHmDnMult;
+   }
+   double risk_money   = base_eq * (g_hz[h].risk_pct / 100.0) * hm_mult;
    double risk_per_lot = MoneyForMove(sl_dist, 1.0);
 
    if(pos_cnt > 0)
@@ -698,13 +711,21 @@ void UpdateHUD(double atr_d1)
    else if(g_dailyHardLock) st_txt = "DAILY HARD FLATTENED";
    else if(g_dailySoftPause) st_txt = "DAILY SOFT PAUSED (-2.5%)";
 
+   string hm_txt = "OFF";
+   if(InpHmUpPct > 0.0 || InpHmDnPct > 0.0)
+   {
+      if(InpHmUpPct > 0.0 && tot_ret >= InpHmUpPct) hm_txt = StringFormat("BOOST %.2fx", InpHmUpMult);
+      else if(InpHmDnPct > 0.0 && tot_ret <= -InpHmDnPct) hm_txt = StringFormat("SHIELD %.2fx", InpHmDnMult);
+      else hm_txt = "NORMAL 1.00x";
+   }
+
    string txt = StringFormat(
-      "=== CrisisAlpha CTA PropFTMO v2.11 (%s) ===\n"
-      "Preset: %s | Status: %s\n"
+      "=== CrisisAlpha CTA PropFTMO v2.20 (%s) ===\n"
+      "Preset: %s | Status: %s | HouseMoney: %s\n"
       "Progress: %+.2f%% / Target +%.1f%% | StartBal: %.2f | Equity: %.2f\n"
       "Daily DD: %.2f%% (Soft %.1f%% / Hard %.1f%%) | Total DD: %.2f%% (Hard %.1f%%) | Days: %d\n"
       "D1 ATR(14): %.4f | Mode: %s\n",
-      _Symbol, EnumToString(InpPreset), st_txt,
+      _Symbol, EnumToString(InpPreset), st_txt, hm_txt,
       tot_ret, InpPropTargetPct, g_startBal, eq,
       MathMax(0.0, day_dd), InpDailyNewTradeCap, InpDailyHardFlatten,
       MathMax(0.0, tot_dd), InpTotalHardFlatten, g_tradingDaysCnt,
@@ -760,8 +781,9 @@ int OnInit()
    g_hAtrD1 = iATR(_Symbol, PERIOD_D1, 14);
    if(g_hAtrD1 == INVALID_HANDLE) return INIT_FAILED;
 
-   PrintFormat("[CrisisAlpha_PropFTMO v2.11] Init %s | Preset=%s | StartBal=%.2f | Target=+%.1f%% | PyrMax=%d",
-               _Symbol, EnumToString(InpPreset), g_startBal, InpPropTargetPct, g_hz[0].pyr_max);
+   PrintFormat("[CrisisAlpha_PropFTMO v2.20] Init %s | Preset=%s | StartBal=%.2f | Target=+%.1f%% | PyrMax=%d | HM=+%.1f%%(%.2fx)/-%.1f%%(%.2fx)",
+               _Symbol, EnumToString(InpPreset), g_startBal, InpPropTargetPct, g_hz[0].pyr_max,
+               InpHmUpPct, InpHmUpMult, InpHmDnPct, InpHmDnMult);
    return INIT_SUCCEEDED;
 }
 

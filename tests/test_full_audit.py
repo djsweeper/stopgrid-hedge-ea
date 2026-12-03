@@ -508,13 +508,15 @@ class TestMQL5StaticAndParityAudit(unittest.TestCase):
         self.assertIn('PropGvKey("dayl")', self.cta_raw)
         self.assertIn("if(g_totalHardLock)\n   {\n      FlattenPositions(false);", self.cta_raw)
         self.assertIn("if(g_dailyHardLock)\n   {\n      FlattenPositions(false);", self.cta_raw)
-        # Verify MQL5-BUG-3 fix: peak-anchored trailing stop & 25.0 max lot!
+        # Verify MQL5-BUG-3 fix: peak-anchored trailing stop & 25.0 max lot + v2.20 House-Money Control!
         self.assertIn('HzGvKey(h, "pk")', self.cta_raw)
         self.assertIn("InpMaxLot             = 25.00;", self.cta_raw)
+        self.assertIn("InpHmUpPct", self.cta_raw)
+        self.assertIn("InpHmDnPct", self.cta_raw)
 
 
 # =========================================================================
-# SUITE 5: ALL 66 MT5 UTF-16LE .SET PRESET FILES AUDIT
+# SUITE 5: ALL 114 MT5 UTF-16LE .SET PRESET FILES AUDIT
 # =========================================================================
 class TestAll66PresetSetFiles(unittest.TestCase):
     def test_all_66_set_files_encoding_keys_and_magics(self):
@@ -567,7 +569,7 @@ class TestAll66PresetSetFiles(unittest.TestCase):
                     self.assertNotIn(mb, magics, f"Duplicate Magic {mb} in {folder}: {magics.get(mb)} vs {fn}")
                     magics[mb] = fn
 
-        self.assertEqual(total, 102, f"Expected 102 verified .set files, found {total}")
+        self.assertEqual(total, 114, f"Expected 114 verified .set files, found {total}")
 
 
 if __name__ == "__main__":

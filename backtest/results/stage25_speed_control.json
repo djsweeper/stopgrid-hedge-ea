@@ -1,0 +1,434 @@
+[
+  {
+    "label": "REF: OH-3 55D Boost (3.0/1.5)",
+    "ph1": {
+      "pass_pct": 81.7,
+      "fd": 0.0,
+      "ft": 1.7,
+      "ev": 98.0,
+      "med": 127,
+      "p25": 71,
+      "u30": 5.3
+    },
+    "ph2": {
+      "pass_pct": 79.3,
+      "fd": 0.0,
+      "ft": 1.7,
+      "ev": 97.9,
+      "med": 56,
+      "p25": 27,
+      "u30": 23.0
+    },
+    "tot_med_days": 183,
+    "p_funded_pct": 95.9,
+    "ev_usd": 13634.0
+  },
+  {
+    "label": "L1-A: TOP-6 55D (3.0x | MaxConc=3)",
+    "ph1": {
+      "pass_pct": 70.7,
+      "fd": 0.3,
+      "ft": 22.0,
+      "ev": 76.0,
+      "med": 128,
+      "p25": 68,
+      "u30": 6.0
+    },
+    "ph2": {
+      "pass_pct": 81.7,
+      "fd": 0.3,
+      "ft": 9.0,
+      "ev": 89.7,
+      "med": 47,
+      "p25": 21,
+      "u30": 29.3
+    },
+    "tot_med_days": 175,
+    "p_funded_pct": 68.2,
+    "ev_usd": 9532.0
+  },
+  {
+    "label": "L1-B: ALL-10 55D (2.5x | MaxConc=3)",
+    "ph1": {
+      "pass_pct": 36.0,
+      "fd": 0.0,
+      "ft": 41.0,
+      "ev": 46.8,
+      "med": 114,
+      "p25": 56,
+      "u30": 3.3
+    },
+    "ph2": {
+      "pass_pct": 60.7,
+      "fd": 0.0,
+      "ft": 17.7,
+      "ev": 77.4,
+      "med": 37,
+      "p25": 19,
+      "u30": 26.3
+    },
+    "tot_med_days": 151,
+    "p_funded_pct": 36.2,
+    "ev_usd": 4812.0
+  },
+  {
+    "label": "L1-C: ALL-10 55D (3.0x | MaxConc=3)",
+    "ph1": {
+      "pass_pct": 41.0,
+      "fd": 0.7,
+      "ft": 47.0,
+      "ev": 46.2,
+      "med": 79,
+      "p25": 38,
+      "u30": 7.0
+    },
+    "ph2": {
+      "pass_pct": 67.0,
+      "fd": 0.3,
+      "ft": 25.0,
+      "ev": 72.6,
+      "med": 35,
+      "p25": 16,
+      "u30": 30.0
+    },
+    "tot_med_days": 114,
+    "p_funded_pct": 33.5,
+    "ev_usd": 4415.0
+  },
+  {
+    "label": "L1-D: ALL-10 20D (2.5x | MaxConc=3)",
+    "ph1": {
+      "pass_pct": 36.3,
+      "fd": 0.3,
+      "ft": 52.0,
+      "ev": 41.0,
+      "med": 130,
+      "p25": 66,
+      "u30": 3.3
+    },
+    "ph2": {
+      "pass_pct": 53.7,
+      "fd": 0.3,
+      "ft": 29.7,
+      "ev": 64.1,
+      "med": 39,
+      "p25": 18,
+      "u30": 22.0
+    },
+    "tot_med_days": 169,
+    "p_funded_pct": 26.3,
+    "ev_usd": 3343.0
+  },
+  {
+    "label": "L1-E: ALL-10 20D (3.5x | MaxConc=2)",
+    "ph1": {
+      "pass_pct": 41.7,
+      "fd": 3.7,
+      "ft": 54.0,
+      "ev": 41.9,
+      "med": 74,
+      "p25": 40,
+      "u30": 6.3
+    },
+    "ph2": {
+      "pass_pct": 63.7,
+      "fd": 1.3,
+      "ft": 30.0,
+      "ev": 67.0,
+      "med": 31,
+      "p25": 15,
+      "u30": 30.7
+    },
+    "tot_med_days": 105,
+    "p_funded_pct": 28.1,
+    "ev_usd": 3608.0
+  },
+  {
+    "label": "L2-A: OH-3 55D (3.0) + HouseMoney (+3%->1.75x / -2%->0.5x)",
+    "ph1": {
+      "pass_pct": 82.0,
+      "fd": 0.0,
+      "ft": 0.0,
+      "ev": 100.0,
+      "med": 115,
+      "p25": 66,
+      "u30": 7.0
+    },
+    "ph2": {
+      "pass_pct": 77.7,
+      "fd": 0.0,
+      "ft": 0.3,
+      "ev": 99.6,
+      "med": 52,
+      "p25": 25,
+      "u30": 24.3
+    },
+    "tot_med_days": 167,
+    "p_funded_pct": 99.6,
+    "ev_usd": 14175.0
+  },
+  {
+    "label": "L2-B: OH-3 55D (3.0) + ProxTight (70%->1.5 ATR)",
+    "ph1": {
+      "pass_pct": 77.7,
+      "fd": 0.0,
+      "ft": 1.7,
+      "ev": 97.9,
+      "med": 152,
+      "p25": 92,
+      "u30": 2.7
+    },
+    "ph2": {
+      "pass_pct": 73.3,
+      "fd": 0.0,
+      "ft": 1.7,
+      "ev": 97.8,
+      "med": 59,
+      "p25": 28,
+      "u30": 19.3
+    },
+    "tot_med_days": 211,
+    "p_funded_pct": 95.7,
+    "ev_usd": 13606.0
+  },
+  {
+    "label": "L2-C: OH-3 55D (3.5) + HouseMoney + ProxTight",
+    "ph1": {
+      "pass_pct": 82.0,
+      "fd": 5.0,
+      "ft": 0.3,
+      "ev": 93.9,
+      "med": 119,
+      "p25": 60,
+      "u30": 8.7
+    },
+    "ph2": {
+      "pass_pct": 76.7,
+      "fd": 2.7,
+      "ft": 0.3,
+      "ev": 96.2,
+      "med": 42,
+      "p25": 21,
+      "u30": 27.0
+    },
+    "tot_med_days": 161,
+    "p_funded_pct": 90.3,
+    "ev_usd": 12806.0
+  },
+  {
+    "label": "L2-D: OH-3 20D (3.0) + HouseMoney (+3%->2.0x / -2%->0.5x)",
+    "ph1": {
+      "pass_pct": 60.7,
+      "fd": 10.3,
+      "ft": 0.0,
+      "ev": 85.4,
+      "med": 101,
+      "p25": 49,
+      "u30": 7.0
+    },
+    "ph2": {
+      "pass_pct": 64.0,
+      "fd": 2.3,
+      "ft": 0.0,
+      "ev": 96.5,
+      "med": 33,
+      "p25": 15,
+      "u30": 30.0
+    },
+    "tot_med_days": 134,
+    "p_funded_pct": 82.4,
+    "ev_usd": 11635.0
+  },
+  {
+    "label": "L3-A: OH-3 H1-72h (3D hourly | 3.0/1.5, Tr 2.0)",
+    "ph1": {
+      "pass_pct": 51.7,
+      "fd": 5.0,
+      "ft": 42.7,
+      "ev": 52.0,
+      "med": 67,
+      "p25": 25,
+      "u30": 14.0
+    },
+    "ph2": {
+      "pass_pct": 68.3,
+      "fd": 2.0,
+      "ft": 27.7,
+      "ev": 69.7,
+      "med": 20,
+      "p25": 10,
+      "u30": 42.7
+    },
+    "tot_med_days": 87,
+    "p_funded_pct": 36.2,
+    "ev_usd": 4815.0
+  },
+  {
+    "label": "L3-B: OH-3 H1-120h (5D hourly | 3.0/1.5, Tr 2.5)",
+    "ph1": {
+      "pass_pct": 53.3,
+      "fd": 1.3,
+      "ft": 45.0,
+      "ev": 53.5,
+      "med": 84,
+      "p25": 40,
+      "u30": 9.3
+    },
+    "ph2": {
+      "pass_pct": 68.3,
+      "fd": 1.3,
+      "ft": 26.3,
+      "ev": 71.2,
+      "med": 32,
+      "p25": 12,
+      "u30": 32.3
+    },
+    "tot_med_days": 116,
+    "p_funded_pct": 38.1,
+    "ev_usd": 5088.0
+  },
+  {
+    "label": "L3-C: OH-3 H1-168h (7D hourly | 3.5/1.75, Tr 2.5)",
+    "ph1": {
+      "pass_pct": 49.0,
+      "fd": 9.3,
+      "ft": 41.7,
+      "ev": 49.0,
+      "med": 52,
+      "p25": 28,
+      "u30": 13.7
+    },
+    "ph2": {
+      "pass_pct": 65.7,
+      "fd": 7.3,
+      "ft": 26.3,
+      "ev": 66.1,
+      "med": 23,
+      "p25": 11,
+      "u30": 38.7
+    },
+    "tot_med_days": 75,
+    "p_funded_pct": 32.4,
+    "ev_usd": 4245.0
+  },
+  {
+    "label": "L3-D: ALL-10 H1-168h (7D hourly | 2.5x, MaxConc=3, Tr 2.5)",
+    "ph1": {
+      "pass_pct": 28.7,
+      "fd": 0.0,
+      "ft": 61.7,
+      "ev": 31.7,
+      "med": 85,
+      "p25": 42,
+      "u30": 5.7
+    },
+    "ph2": {
+      "pass_pct": 51.7,
+      "fd": 0.0,
+      "ft": 37.7,
+      "ev": 57.8,
+      "med": 32,
+      "p25": 13,
+      "u30": 25.7
+    },
+    "tot_med_days": 117,
+    "p_funded_pct": 18.3,
+    "ev_usd": 2167.0
+  },
+  {
+    "label": "COMBO-1: TOP-6 55D (3.5x MC=3) + HouseMoney + ProxTight",
+    "ph1": {
+      "pass_pct": 60.0,
+      "fd": 14.0,
+      "ft": 9.0,
+      "ev": 72.3,
+      "med": 79,
+      "p25": 41,
+      "u30": 11.3
+    },
+    "ph2": {
+      "pass_pct": 73.0,
+      "fd": 3.7,
+      "ft": 4.0,
+      "ev": 90.5,
+      "med": 31,
+      "p25": 14,
+      "u30": 35.7
+    },
+    "tot_med_days": 110,
+    "p_funded_pct": 65.4,
+    "ev_usd": 9127.0
+  },
+  {
+    "label": "COMBO-2: TOP-6 20D (3.0x MC=3) + Pyr2 + HouseMoney + Prox",
+    "ph1": {
+      "pass_pct": 42.3,
+      "fd": 31.3,
+      "ft": 25.7,
+      "ev": 42.6,
+      "med": 28,
+      "p25": 12,
+      "u30": 24.3
+    },
+    "ph2": {
+      "pass_pct": 67.3,
+      "fd": 8.0,
+      "ft": 18.3,
+      "ev": 71.9,
+      "med": 14,
+      "p25": 7,
+      "u30": 49.7
+    },
+    "tot_med_days": 42,
+    "p_funded_pct": 30.6,
+    "ev_usd": 3985.0
+  },
+  {
+    "label": "COMBO-3: ALL-10 20D (3.0x MC=3) + HouseMoney + ProxTight",
+    "ph1": {
+      "pass_pct": 35.3,
+      "fd": 10.0,
+      "ft": 41.3,
+      "ev": 40.8,
+      "med": 49,
+      "p25": 28,
+      "u30": 11.7
+    },
+    "ph2": {
+      "pass_pct": 52.7,
+      "fd": 4.7,
+      "ft": 21.3,
+      "ev": 66.9,
+      "med": 19,
+      "p25": 8,
+      "u30": 35.3
+    },
+    "tot_med_days": 68,
+    "p_funded_pct": 27.3,
+    "ev_usd": 3493.0
+  },
+  {
+    "label": "COMBO-4: OH-3 55D (3.0) + Pyr2(1.2,0.75x) + HouseMoney",
+    "ph1": {
+      "pass_pct": 75.3,
+      "fd": 10.3,
+      "ft": 0.3,
+      "ev": 87.6,
+      "med": 87,
+      "p25": 47,
+      "u30": 10.0
+    },
+    "ph2": {
+      "pass_pct": 80.7,
+      "fd": 3.3,
+      "ft": 0.0,
+      "ev": 96.0,
+      "med": 34,
+      "p25": 18,
+      "u30": 36.0
+    },
+    "tot_med_days": 121,
+    "p_funded_pct": 84.1,
+    "ev_usd": 11884.0
+  }
+]
