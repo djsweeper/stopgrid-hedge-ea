@@ -1,0 +1,74 @@
+[
+  {
+    "label": "Comm-3 20D (1.5%) | FTMO SWING (Hold Wknd) | BE=Off",
+    "pass_pct": 67.8,
+    "fd": 0.0,
+    "ft": 7.2,
+    "to": 25.0,
+    "ev_pass": 90.4,
+    "med_days": 192
+  },
+  {
+    "label": "Comm-3 20D (1.5%) | FTMO SWING (Hold Wknd) | BE=1.5R",
+    "pass_pct": 67.8,
+    "fd": 0.0,
+    "ft": 7.2,
+    "to": 25.0,
+    "ev_pass": 90.4,
+    "med_days": 192
+  },
+  {
+    "label": "Comm-3 20D (1.5%) | FTMO SWING (Hold Wknd) | BE=2.0R",
+    "pass_pct": 67.8,
+    "fd": 0.0,
+    "ft": 7.2,
+    "to": 25.0,
+    "ev_pass": 90.4,
+    "med_days": 192
+  },
+  {
+    "label": "Comm-3 20D (1.5%) | FTMO STANDARD (Fri20h) | BE=Off",
+    "pass_pct": 27.0,
+    "fd": 0.0,
+    "ft": 16.4,
+    "to": 56.6,
+    "ev_pass": 62.2,
+    "med_days": 225
+  },
+  {
+    "label": "Comm-3 Multi 5/10/20D | FTMO SWING | BE=Off",
+    "pass_pct": 61.2,
+    "fd": 1.2,
+    "ft": 36.8,
+    "to": 0.8,
+    "ev_pass": 61.7,
+    "med_days": 77
+  },
+  {
+    "label": "Comm-3 Multi 5/10/20D | FTMO SWING | BE=1.5R",
+    "pass_pct": 61.2,
+    "fd": 1.2,
+    "ft": 36.8,
+    "to": 0.8,
+    "ev_pass": 61.7,
+    "med_days": 77
+  },
+  {
+    "label": "Comm-3 Multi 5/10/20D | FTMO SWING | BE=2.0R",
+    "pass_pct": 61.2,
+    "fd": 1.2,
+    "ft": 36.8,
+    "to": 0.8,
+    "ev_pass": 61.7,
+    "med_days": 77
+  },
+  {
+    "label": "Comm-3 Multi 5/10/20D | FTMO STANDARD (Fri20h)",
+    "pass_pct": 52.0,
+    "fd": 3.6,
+    "ft": 43.6,
+    "to": 0.8,
+    "ev_pass": 52.4,
+    "med_days": 100
+  }
+]
